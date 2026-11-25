@@ -325,5 +325,9 @@
   "Remind me to tell others I’m recording": "Remind me to tell others I’m recording",
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Start and finish recordings yourself. Yogurt won’t open when a call starts.",
   "System notifications": "System notifications",
-  "Microphone access": "Microphone access"
+  "Microphone access": "Microphone access",
+  "Added {count} meetings": {
+    "one": "Added 1 meeting",
+    "other": "Added {count} meetings"
+  }
 }
