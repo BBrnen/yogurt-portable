@@ -37,6 +37,7 @@ function reveal(target: HTMLElement) {
       }
     }
   }
+  if (target.matches('button.settings-disclosure[aria-expanded="false"]')) flushSync(() => target.click())
   const row = target.closest<HTMLElement>('.settings-row') ?? target
   const control = target instanceof HTMLLabelElement && target.control instanceof HTMLElement ? target.control : target
   if (!control.matches('input, select, button, a[href], [tabindex]')) control.tabIndex = -1
