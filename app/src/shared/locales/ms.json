@@ -789,5 +789,8 @@
   "Remind me to tell others I’m recording": "Ingatkan saya untuk memberitahu orang lain bahawa saya sedang merakam",
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Mulakan dan tamatkan rakaman sendiri. Yogurt tidak akan dibuka apabila panggilan bermula.",
   "System notifications": "Pemberitahuan sistem",
-  "Microphone access": "Akses mikrofon"
+  "Microphone access": "Akses mikrofon",
+  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Matikan untuk menjimatkan bateri semasa panggilan. Yogurt menyediakan transkrip dan nota selepas anda berhenti merakam.",
+  "Yogurt will transcribe this call after you stop recording.": "Yogurt akan menyediakan transkrip panggilan ini selepas anda berhenti merakam.",
+  "Available when the transcript is ready.": "Tersedia apabila transkrip siap."
 }

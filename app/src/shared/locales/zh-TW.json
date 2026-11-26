@@ -789,5 +789,8 @@
   "Remind me to tell others I’m recording": "提醒我告知其他人正在錄音",
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "請手動開始和結束錄音。通話開始時，Yogurt 不會開啟。",
   "System notifications": "系統通知",
-  "Microphone access": "麥克風存取權限"
+  "Microphone access": "麥克風存取權限",
+  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "關閉此選項可節省通話時的電量。停止錄音後，Yogurt 會產生逐字稿和筆記。",
+  "Yogurt will transcribe this call after you stop recording.": "停止錄音後，Yogurt 會為這通電話製作逐字稿。",
+  "Available when the transcript is ready.": "逐字稿完成後即可使用。"
 }
