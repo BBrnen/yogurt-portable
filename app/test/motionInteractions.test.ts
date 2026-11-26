@@ -1538,3 +1538,26 @@ it('indexes the Markdown folder setting in Storage & backup in every language', 
     }
   } finally { setLanguage('en') }
 })
+
+
+it('indexes Live transcript in Recording & notes in every language', async () => {
+  const { Settings } = await import('../src/renderer/src/screens/Settings')
+  const { LOCALES, setLanguage, t } = await import('../src/shared/i18n')
+  vi.stubGlobal('window', { yogurt: { capabilities: {} } })
+  try {
+    for (const { id } of LOCALES) {
+      setLanguage(id)
+      const page = find(renderer(() => Settings({ focus: 'general', indexing: true }))(), 'settings-page-recording')
+      expect(page.props.hidden).toBe(true)
+      const control = find(page, 'live-transcript')
+      expect(control.props['aria-checked']).toBe(true)
+      const group = find(page, 'LoadingContent').props.children
+      const row = group.find((child: ReactElement<any>) => child.props.children?.[1]?.props?.id === 'live-transcript')
+      const label = row.props.children[0].props.children[0].props
+      expect(label.htmlFor).toBe(control.props.id)
+      expect(label.children).toBe(t('Live transcript'))
+      expect(label['data-settings-keywords']).toBe(t('Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.'))
+      expect(find(page, 'live-transcript-description').props.children).toBe(t('Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.'))
+    }
+  } finally { setLanguage('en') }
+})
