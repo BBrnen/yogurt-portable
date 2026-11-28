@@ -3,7 +3,7 @@ import type { Track } from '../capture'
 import type { Chunk } from './chunker'
 import { languageName } from './appleSpeech'
 import { tokens } from './echo'
-import { joinSaid, unspaced } from '../../shared/transcript'
+import { joinSaid, unspaced } from '../../shared/said'
 import { isPromptEcho, isSilenceGuess, isSubtitleCredit, withoutPromptLabel } from './hallucination'
 
 /** What a chunk turns into: lines on meeting time. The meeting and the speaker are added where they are saved. */
