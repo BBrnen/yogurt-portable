@@ -7,7 +7,7 @@ import { transcriptSpeaker } from './transcript'
 import { language, t } from './i18n'
 import { projectWebsite } from './project'
 import { docToMd, escapeText, mdToDoc, type PMNode } from './markdown'
-import { clock, turns } from './transcript'
+import { clock, joinSaid, turns } from './transcript'
 import type { Meeting, NoteStatus, Segment } from './types'
 
 const kids = (n: PMNode) => n.content ?? []
@@ -126,7 +126,7 @@ export function transcriptDoc(lines: Segment[], o: { gap?: boolean } = {}): PMNo
     content.push(para(text(whoSaid(turn[0]), true), text(` (${clock(turn[0].startMs)})`)))
     // in the file a blank line keeps viewers from running the name into the words
     if (o.gap) content.push(para())
-    content.push(para(text(turn.map((l) => l.text.trim()).join(' '))))
+    content.push(para(text(joinSaid(turn.map((l) => l.text)))))
   }
   return { type: 'doc', content: content.length ? content : [para()] }
 }

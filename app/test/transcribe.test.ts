@@ -304,4 +304,46 @@ describe('the language lock is reported', () => {
     await tr(chunk('them', 3000))
     expect(heard).toEqual([['spanish', false], ['spanish', true]])
   })
+
+  // whisper-server (with VAD) ends a segment where a timestamp falls, even inside a word: only a leading space starts a new word
+  it('joins a segment that carries on a word to the one before it', async () => {
+    const s = await stub([{ language: 'german', segments: [
+      { start: 4.26, end: 8.05, text: ' Für die besten Aussichten auf Hongkong sollten sie die In', words: [{ word: ' die', start: 3.39, end: 3.63 }, { word: ' In', start: 3.63, end: 3.79 }] },
+      { start: 8.05, end: 12.6, text: 'sel verlassen und zum gegenüberliegenden Ufer von Kowloon', words: [{ word: 'sel', start: 3.79, end: 4.02 }, { word: ' verl', start: 4.02, end: 4.34 }] },
+      { start: 12.6, end: 13.63, text: ' fahren.' },
+    ] }])
+    const out = await createTranscriber({ url: async () => s.url })(chunk('them', 1000, 14))
+    expect(out.map((l) => [l.startMs, l.endMs, l.text])).toEqual([
+      [5260, 13_600, 'Für die besten Aussichten auf Hongkong sollten sie die Insel verlassen und zum gegenüberliegenden Ufer von Kowloon'],
+      [13_600, 14_630, 'fahren.'],
+    ])
+    expect(out[0].words?.map((w) => w.text)).toEqual([' die', ' In', 'sel', ' verl'])
+  })
+  it('joins a segment that starts with a comma, an ending or the rest of a hyphenated word', async () => {
+    const texts = async (...segments: string[]) => {
+      const s = await stub([{ segments: segments.map((text, i) => ({ start: i, end: i + 1, text })) }])
+      const out = (await createTranscriber({ url: async () => s.url })(chunk('them', 0, 4))).map((l) => l.text)
+      await new Promise<void>((r) => server!.close(() => r())); server = undefined
+      return out
+    }
+    expect(await texts(' so-and-so spoke of that', ', you know, some sort of research group.')).toEqual(['so-and-so spoke of that, you know, some sort of research group.'])
+    expect(await texts(' I like it, but it', "'s interesting.")).toEqual(["I like it, but it's interesting."])
+    expect(await texts(' over 28% year-on', '-year to 19')).toEqual(['over 28% year-on-year to 19'])
+    expect(await texts(' that thing from TF-', 'IDF, right?')).toEqual(['that thing from TF-IDF, right?'])
+  })
+  it('keeps sentences that start with a space as lines of their own', async () => {
+    const s = await stub([{ segments: [{ start: 0, end: 1, text: ' Hello there.' }, { start: 1, end: 2, text: ' How are you?' }, { start: 2, end: 3, text: '[BLANK_AUDIO]' }, { start: 3, end: 4, text: ' Fine' }] }])
+    expect((await createTranscriber({ url: async () => s.url })(chunk('them', 0, 4))).map((l) => l.text)).toEqual(['Hello there.', 'How are you?', 'Fine'])
+  })
+  it('keeps Japanese and Chinese segments, which never start with a space, as lines of their own', async () => {
+    const ja = await stub([{ language: 'japanese', segments: [{ start: 2.15, end: 5.11, text: 'その長い顎には70本以上の鋭い歯が並び' }, { start: 5.11, end: 6.79, text: '郊外には別の手術があり' }] }])
+    const heard: number[] = []
+    const out = await createTranscriber({ url: async () => ja.url, onLanguage: (_t, _l, chars) => heard.push(chars) })(chunk('them', 0, 8))
+    expect(out.map((l) => [l.startMs, l.text])).toEqual([[2150, 'その長い顎には70本以上の鋭い歯が並び'], [5110, '郊外には別の手術があり']])
+    // no space is counted between them either
+    expect(heard).toEqual(['その長い顎には70本以上の鋭い歯が並び郊外には別の手術があり'.length])
+    await new Promise<void>((r) => server!.close(() => r())); server = undefined
+    const zh = await stub([{ language: 'chinese', segments: [{ start: 0.87, end: 10.64, text: '学生们可以找到自己的立场' }, { start: 10.64, end: 13.43, text: ',并能够提出自己的观点。' }, { start: 13.43, end: 15, text: '钙甲等元素属于金属' }] }])
+    expect((await createTranscriber({ url: async () => zh.url })(chunk('them', 0, 16))).map((l) => [l.startMs, l.endMs, l.text])).toEqual([[870, 13_430, '学生们可以找到自己的立场,并能够提出自己的观点。'], [13_430, 15_000, '钙甲等元素属于金属']])
+  })
 })

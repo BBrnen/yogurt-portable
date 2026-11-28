@@ -3,6 +3,7 @@ import type { Track } from '../capture'
 import type { Chunk } from './chunker'
 import { languageName } from './appleSpeech'
 import { tokens } from './echo'
+import { joinSaid, unspaced } from '../../shared/transcript'
 import { isPromptEcho, isSilenceGuess, isSubtitleCredit, withoutPromptLabel } from './hallucination'
 
 /** What a chunk turns into: lines on meeting time. The meeting and the speaker are added where they are saved. */
@@ -35,9 +36,33 @@ export function isGarbled(text: string): boolean {
 /** Noise tags and silence guesses whisper writes when nothing was said */
 const NOISE = /^[[(♪*].*[\])♪*]$|^[♪\s.]+$/
 
-type Verbose = {
-  detected_language?: string; language?: string; detected_language_probability?: number
-  segments?: Array<{ start: number; end: number; text: string; avg_logprob?: number; no_speech_prob?: number; words?: Array<{ word: string; start: number; end: number }> }>
+type Heard = { start: number; end: number; text: string; avg_logprob?: number; no_speech_prob?: number; words?: Array<{ word: string; start: number; end: number }> }
+type Verbose = { detected_language?: string; language?: string; detected_language_probability?: number; segments?: Heard[] }
+
+/** how a segment starts when it carries on the one before: a letter or digit, or what closes a word or a clause */
+const WORD_ON = /^[\p{L}\p{N}\p{M}]/u, WORD_END = /[\p{L}\p{N}\p{M}'’-]$/u
+const CLOSES = /^[,.!?;:%'’\-…、。，．！？：；％]/u
+
+/**
+ * whisper ends a segment where a timestamp falls, which can be inside a word (" die In" + "sel verlassen") or before
+ * a comma. Only a leading space starts a new word, so a segment without one belongs to the line before it.
+ * Japanese and Chinese have no spaces at all: there a segment is its own line, unless it starts with a comma or a full stop.
+ */
+export function wholeSegments(segments: Heard[]): Heard[] {
+  const out: Heard[] = []
+  for (const s of segments) {
+    const prev = out[out.length - 1]
+    const on = prev && !/\s$/.test(prev.text) && prev.text.trim() && (CLOSES.test(s.text)
+      || (WORD_ON.test(s.text) && WORD_END.test(prev.text) && !unspaced([...s.text][0]) && !unspaced([...prev.text].at(-1))))
+    if (!prev || !on) { out.push({ ...s }); continue }
+    prev.text += s.text
+    prev.end = s.end
+    if (prev.words || s.words) prev.words = [...(prev.words ?? []), ...(s.words ?? [])]
+    // dropped as silence only when both parts would be
+    if (prev.avg_logprob !== undefined && s.avg_logprob !== undefined) prev.avg_logprob = Math.max(prev.avg_logprob, s.avg_logprob)
+    if (prev.no_speech_prob !== undefined && s.no_speech_prob !== undefined) prev.no_speech_prob = Math.min(prev.no_speech_prob, s.no_speech_prob)
+  }
+  return out
 }
 
 type Opts = {
@@ -119,7 +144,7 @@ export function createTranscriber(o: Opts): Transcribe {
     if (!res.ok) throw new Error(`whisper-server answered ${res.status}`)
     const body = (await res.json()) as Verbose
     const lines: Line[] = []
-    for (const s of body.segments ?? []) {
+    for (const s of wholeSegments(body.segments ?? [])) {
       const said = s.text.replace(/\s+/g, ' ').trim()
       // names from the prompt read back as a speaker label ("Eric and Sam Lee: so..."): the speech after it stays
       const text = withoutPromptLabel(said, prompt)
@@ -133,7 +158,7 @@ export function createTranscriber(o: Opts): Transcribe {
       const words = kept?.map((w) => ({ text: w.word, startMs: Math.round(c.startMs + w.start * 1000), endMs: Math.round(c.startMs + w.end * 1000) }))
       lines.push({ track: c.track, startMs: Math.round(c.startMs + s.start * 1000), endMs: Math.round(c.startMs + s.end * 1000), text, ...(words?.length ? { words } : {}) })
     }
-    return { lines, text: lines.map((l) => l.text).join(' '), language: body.detected_language ?? body.language ?? 'auto', prob: body.detected_language_probability ?? 0 }
+    return { lines, text: joinSaid(lines.map((l) => l.text)), language: body.detected_language ?? body.language ?? 'auto', prob: body.detected_language_probability ?? 0 }
   }
 
   return async (c, opt) => {
