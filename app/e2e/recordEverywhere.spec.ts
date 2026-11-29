@@ -43,18 +43,26 @@ for (const platform of platforms) {
       await page.evaluate(() => window.yogurt.settings.setLiveTranscript(false))
       const id = await record(page)
       await expect(page.getByTestId('transcript-empty')).toContainText('after you stop recording')
+      for (const scheme of ['light', 'dark'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(300); await page.screenshot({ path: test.info().outputPath(`after-call-1-during-call-${platform}-${scheme}.png`) }) }
+      await page.emulateMedia({ colorScheme: null })
       await page.getByTestId('chat-open').click()
       await expect(page.getByTestId('chat-input')).toHaveAccessibleDescription('Available when the transcript is ready.')
       await expect(page.getByTestId('chat-send')).toBeDisabled()
       await expect(page.getByTestId('chat-suggestion')).toHaveCount(0)
+      for (const scheme of ['light', 'dark'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(300); await page.screenshot({ path: test.info().outputPath(`after-call-2-ask-disabled-${platform}-${scheme}.png`) }) }
+      await page.emulateMedia({ colorScheme: null })
       await page.getByTestId('chat-close').click()
       await page.evaluate(() => window.yogurt.settings.setLiveTranscript(true))
       await expect.poll(() => page.evaluate(async () => (await window.yogurt.widget.state())?.elapsedMs ?? 0), { timeout: 15_000 }).toBeGreaterThan(5000)
       expect(await page.evaluate(id => window.yogurt.transcript.get(id), id)).toHaveLength(0)
       await page.getByTestId('note-stop').click()
+      for (const scheme of ['light', 'dark'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(300); await page.screenshot({ path: test.info().outputPath(`after-call-3-just-stopped-${platform}-${scheme}.png`) }) }
+      await page.emulateMedia({ colorScheme: null })
       await expect.poll(() => page.evaluate(id => window.yogurt.transcript.get(id), id), { timeout: 30_000 }).not.toHaveLength(0)
       await expect(page.getByTestId('note-summary-tab')).toHaveAttribute('aria-selected', 'true')
       await expect(page.getByTestId('note-enhanced')).toHaveAttribute('data-status', 'done', { timeout: 30_000 })
+      for (const scheme of ['light', 'dark'] as const) { await page.emulateMedia({ colorScheme: scheme }); await page.waitForTimeout(300); await page.screenshot({ path: test.info().outputPath(`after-call-4-notes-ready-${platform}-${scheme}.png`) }) }
+      await page.emulateMedia({ colorScheme: null })
       await page.getByTestId('chat-open').click()
       await expect(page.getByTestId('chat-input')).toBeEditable()
     } finally { await app.close() }
