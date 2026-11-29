@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Builds whisper-server for Windows (x64) and Linux (x86_64) into resources/bin, and fetches the Silero VAD model into
-// resources/vad. The Mac build stays in native.sh; this one uses the same pinned whisper.cpp and the same patch,
+// Builds whisper-server and parakeet-server (native/parakeet-server, Parakeet through the same whisper.cpp's parakeet.h)
+// for Windows (x64) and Linux (x86_64) into resources/bin, and fetches the Silero VAD model into resources/vad. The Mac build stays in native.sh; this one uses the same pinned whisper.cpp and the same patch,
 // plus native/whisper-vad-threads.patch: VAD ran on a fixed 4 threads, which on a 2-core computer made it so slow the
 // first chunk never came back (Macs have 8 cores or more, so native.sh does without it).
 //
@@ -13,7 +13,7 @@
 // --cpu-only builds without Vulkan, for a quick local build without the SDK.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -33,6 +33,8 @@ const vadPatch = join(app, 'native', 'whisper-vad-threads.patch')
 const dir = join(app, 'native', '.whisper-build')
 const bin = join(app, 'resources', 'bin')
 const out = join(bin, win ? 'whisper-server.exe' : 'whisper-server')
+const pkSrc = join(app, 'native', 'parakeet-server')
+const pkOut = join(bin, win ? 'parakeet-server.exe' : 'parakeet-server')
 
 const run = (cmd, args, opts = {}) => {
   const r = spawnSync(cmd, args, { stdio: 'inherit', ...opts })
@@ -42,7 +44,7 @@ const run = (cmd, args, opts = {}) => {
 const git = (...args) => run('git', ['-C', dir, ...args])
 const newer = (a, b) => statSync(a).mtimeMs > statSync(b).mtimeMs
 
-if (!existsSync(out) || newer(script, out) || newer(patch, out) || newer(vadPatch, out)) {
+if (!existsSync(out) || !existsSync(pkOut) || newer(script, out) || newer(patch, out) || newer(vadPatch, out) || newer(join(pkSrc, 'server.cpp'), pkOut) || newer(join(pkSrc, 'CMakeLists.txt'), pkOut)) {
   if (!cpuOnly && !process.env.VULKAN_SDK && win) { console.error('the Vulkan SDK is needed (set VULKAN_SDK), or pass --cpu-only'); process.exit(1) }
   if (!existsSync(join(dir, '.git'))) run('git', ['clone', '--quiet', 'https://github.com/ggml-org/whisper.cpp.git', dir])
   git('checkout', '--quiet', '--force', WHISPER_COMMIT)
@@ -50,6 +52,10 @@ if (!existsSync(out) || newer(script, out) || newer(patch, out) || newer(vadPatc
   if (head !== WHISPER_COMMIT) { console.error(`whisper.cpp is not at ${WHISPER_COMMIT}`); process.exit(1) }
   git('apply', patch)
   git('apply', vadPatch)
+  // parakeet-server is one more example in the same tree
+  rmSync(join(dir, 'examples', 'parakeet-server'), { recursive: true, force: true })
+  cpSync(pkSrc, join(dir, 'examples', 'parakeet-server'), { recursive: true })
+  appendFileSync(join(dir, 'examples', 'CMakeLists.txt'), '\nadd_subdirectory(parakeet-server)\n')
 
   const build = join(dir, 'build')
   rmSync(build, { recursive: true, force: true })
@@ -67,7 +73,7 @@ if (!existsSync(out) || newer(script, out) || newer(patch, out) || newer(vadPatc
   }
   run('cmake', ['-S', dir, '-B', build, ...flags])
   // ggml depends on its backends (GGML_BACKEND_DL), so this builds them too
-  run('cmake', ['--build', build, '--config', 'Release', '--target', 'whisper-server', '-j', String(cpus().length)])
+  run('cmake', ['--build', build, '--config', 'Release', '--target', 'whisper-server', 'parakeet-server', '-j', String(cpus().length)])
 
   const built = win ? join(build, 'bin', 'Release') : join(build, 'bin')
   mkdirSync(bin, { recursive: true })
@@ -75,8 +81,9 @@ if (!existsSync(out) || newer(script, out) || newer(patch, out) || newer(vadPatc
   for (const f of readdirSync(bin)) if (isWhisperLib(f, win)) rmSync(join(bin, f))
   for (const f of libs) copyFileSync(join(built, f), join(bin, f))
   copyFileSync(join(built, win ? 'whisper-server.exe' : 'whisper-server'), out)
-  if (win) utf8Manifest(out)
-  console.log(`built ${out} with ${libs.join(', ')}`)
+  copyFileSync(join(built, win ? 'parakeet-server.exe' : 'parakeet-server'), pkOut)
+  if (win) { utf8Manifest(out); utf8Manifest(pkOut) }
+  console.log(`built ${out} and ${pkOut} with ${libs.join(', ')}`)
 }
 
 // Silero VAD, the same file and checksum as native.sh

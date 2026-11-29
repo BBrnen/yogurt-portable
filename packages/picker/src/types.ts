@@ -59,6 +59,16 @@ export interface CatalogAsr {
   lastResort?: boolean
 }
 
+/**
+ * Parakeet TDT (a ggml file run by parakeet-server): the speech model for the languages it covers. languageId names the
+ * small whisper in `asr` that hears which language a track is in, so Parakeet only gets the ones it knows.
+ */
+export interface CatalogParakeet extends CatalogAsr {
+  languageId: string
+  /** the credit its licence asks for (CC-BY-4.0), with the note that the weights are converted */
+  attribution: string
+}
+
 /** The embedding model for meaning search across meetings: one GGUF file, run by the notes model's worker */
 export interface CatalogEmbedding {
   id: string
@@ -98,7 +108,10 @@ export interface Catalog {
   models: CatalogModel[]
   whisperCpp: { tag: string; commit: string }
   asr: CatalogAsr[]
+  /** left out: whisper reads every language */
+  parakeet?: CatalogParakeet
   whisperServer: CatalogBinary
+  parakeetServer?: CatalogBinary
   embedding: CatalogEmbedding
 }
 

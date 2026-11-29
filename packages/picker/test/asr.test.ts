@@ -166,3 +166,19 @@ describe('speedKey: the speed check runs again only when the computer changes', 
     expect(speedKey({ ...machines.linux3060, cores: 6 })).not.toBe(speedKey({ ...machines.linux3060, cores: 12 }))
   })
 })
+
+describe('Parakeet in the speed check', () => {
+  it('is judged by the rule the whisper models are: it reads live only where it keeps up with two voices', async () => {
+    const { parakeetKeepsUp } = await import('../src/asr')
+    expect(parakeetKeepsUp(0.21)).toBe(true)
+    expect(parakeetKeepsUp(KEEPS_UP_RTF)).toBe(true)
+    expect(parakeetKeepsUp(0.51)).toBe(false)
+    // out of time, or not timed yet
+    expect(parakeetKeepsUp(null)).toBe(false)
+    expect(parakeetKeepsUp(undefined)).toBe(false)
+  })
+  it('is no whisper candidate: the whisper models are picked from the same list as before', () => {
+    expect(catalog.asr.map((a) => a.id)).not.toContain(catalog.parakeet!.id)
+    expect(asrCandidates(machines.m1max32, catalog)).toEqual([])
+  })
+})

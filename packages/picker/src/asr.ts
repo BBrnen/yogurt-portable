@@ -28,6 +28,13 @@ export const KEEPS_UP_RTF = 0.5
  * transcript ends at most about a quarter of its length after the meeting does.
  */
 export const LAGS_A_LITTLE_RTF = 1.25
+/**
+ * Parakeet is timed like the whisper models (the same clip, threads and warm-up, a careful reading, on the processor)
+ * and judged by the same rule: it reads live only where it keeps up with two voices. Slower than that, or out of time
+ * (null), and whisper is picked as before.
+ */
+export const parakeetKeepsUp = (rtf: number | null | undefined): boolean => typeof rtf === 'number' && rtf <= KEEPS_UP_RTF
+
 /** part of the speed check's key: a change to how it picks measures every computer again, once */
 export const SPEED_CHECK_VERSION = 'v3'
 /**

@@ -26,6 +26,8 @@ check(existsSync(join(a.resources, 'dict', 'words')), 'the word list is installe
 if (process.platform === 'linux') check(existsSync(bin('libyogurt-bigalloc.so')), 'the notes engine\'s allocator shim is installed', bin('libyogurt-bigalloc.so'))
 if (!a['no-whisper']) {
   check(existsSync(bin('whisper-server')), 'whisper-server is installed', bin('whisper-server'))
+  check(existsSync(bin('parakeet-server')), 'parakeet-server is installed', bin('parakeet-server'))
+  check(run(bin('parakeet-server'), ['--help']).status === 0, 'parakeet-server starts')
   check(existsSync(join(a.resources, 'vad', 'ggml-silero-v6.2.0.bin')), 'the VAD model is installed')
   const libs = readdirSync(join(a.resources, 'bin')).filter((f) => (win ? /^ggml.*\.dll$/ : /^libggml.*\.so$/).test(f))
   check(libs.some((f) => /cpu/i.test(f)), "whisper-server's CPU backends are installed", libs.join(' '))

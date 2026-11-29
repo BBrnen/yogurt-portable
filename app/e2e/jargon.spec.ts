@@ -6,8 +6,8 @@ import { join } from 'node:path'
 
 const main = join(import.meta.dirname, '../out/main/index.js')
 
-async function launch(userData = mkdtempSync(join(tmpdir(), 'yogurt-e2e-'))) {
-  const app = await electron.launch({ args: [main], env: { ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: userData } })
+async function launch(userData = mkdtempSync(join(tmpdir(), 'yogurt-e2e-')), env: Record<string, string> = {}) {
+  const app = await electron.launch({ args: [main], env: { ...process.env, YOGURT_FAKE: '1', YOGURT_USER_DATA: userData, ...env } })
   const page = await app.firstWindow()
   await expect(page.getByTestId('home')).toBeVisible()
   return { app, page, userData }
@@ -63,8 +63,10 @@ test('personal jargon: added with Enter or the suggestion, removed with × or Ba
   } finally { await b.app.close() }
 })
 
+// whisper takes the meeting's words as its prompt; Parakeet takes none (its lines are respelled after), so this one
+// runs with whisper reading everything (YOGURT_ASR=whisper)
 test('personal jargon reaches whisper and the notes', async () => {
-  const { app, page } = await launch()
+  const { app, page } = await launch(undefined, { YOGURT_ASR: 'whisper' })
   try {
     await openFromCorner(page, 'settings-open')
     const input = page.getByTestId('jargon-input')
