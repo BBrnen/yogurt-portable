@@ -866,6 +866,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt działa dalej po zamknięciu okna.",
   "Detect meetings automatically": "Automatycznie wykrywaj spotkania",
   "Automatic meeting detection is off.": "Automatyczne wykrywanie spotkań jest wyłączone.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Aby używać tej opcji, włącz „Automatycznie wykrywaj spotkania” w Powiadomieniach.",
   "Recording & notes": "Nagrywanie i notatki",
   "Back to app": "Wróć do aplikacji",
   "Search settings": "Szukaj w ustawieniach",

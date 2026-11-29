@@ -813,6 +813,7 @@
   "Closing the window keeps Yogurt running.": "Az ablak bezárása után a Yogurt tovább fut.",
   "Detect meetings automatically": "Értekezletek automatikus észlelése",
   "Automatic meeting detection is off.": "Az értekezletek automatikus észlelése ki van kapcsolva.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Ehhez kapcsolja be az „Értekezletek automatikus észlelése” beállítást az Értesítések alatt.",
   "Recording & notes": "Felvétel és jegyzetek",
   "Back to app": "Vissza az alkalmazásba",
   "Search settings": "Keresés a beállításokban",

@@ -828,6 +828,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt kører videre, når du lukker vinduet.",
   "Detect meetings automatically": "Registrer møder automatisk",
   "Automatic meeting detection is off.": "Automatisk registrering af møder er slået fra.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Slå “Registrer møder automatisk” til under Notifikationer for at bruge dette.",
   "Recording & notes": "Optagelse og noter",
   "Back to app": "Tilbage til appen",
   "Search settings": "Søg i indstillinger",

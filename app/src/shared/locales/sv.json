@@ -828,6 +828,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt fortsätter att köras när du stänger fönstret.",
   "Detect meetings automatically": "Upptäck möten automatiskt",
   "Automatic meeting detection is off.": "Automatisk mötesidentifiering är avstängd.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Slå på “Upptäck möten automatiskt” under Notiser för att använda detta.",
   "Recording & notes": "Inspelning och anteckningar",
   "Back to app": "Tillbaka till appen",
   "Search settings": "Sök i inställningarna",

@@ -834,6 +834,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt jää käyntiin, kun suljet ikkunan.",
   "Detect meetings automatically": "Tunnista kokoukset automaattisesti",
   "Automatic meeting detection is off.": "Automaattinen kokousten tunnistus on pois käytöstä.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Ota “Tunnista kokoukset automaattisesti” käyttöön Ilmoitukset-osiossa käyttääksesi tätä.",
   "Recording & notes": "Tallennus ja muistiinpanot",
   "Back to app": "Takaisin sovellukseen",
   "Search settings": "Hae asetuksista",
