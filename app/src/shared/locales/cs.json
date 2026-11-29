@@ -860,6 +860,7 @@
   "Closing the window keeps Yogurt running.": "Po zavření okna zůstane Yogurt spuštěný.",
   "Detect meetings automatically": "Automaticky rozpoznávat schůzky",
   "Automatic meeting detection is off.": "Automatické rozpoznávání schůzek je vypnuté.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Chcete-li tuto funkci používat, zapněte v Oznámení možnost „Automaticky rozpoznávat schůzky“.",
   "Recording & notes": "Nahrávání a poznámky",
   "Back to app": "Zpět do aplikace",
   "Search settings": "Hledat v nastavení",

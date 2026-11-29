@@ -857,6 +857,7 @@
   "Closing the window keeps Yogurt running.": "После закрытия окна Yogurt продолжает работать.",
   "Detect meetings automatically": "Автоматически определять встречи",
   "Automatic meeting detection is off.": "Автоматическое определение встреч выключено.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Чтобы использовать эту функцию, включите «Автоматически определять встречи» в разделе «Уведомления».",
   "Recording & notes": "Запись и заметки",
   "Back to app": "Вернуться в приложение",
   "Search settings": "Поиск по настройкам",
