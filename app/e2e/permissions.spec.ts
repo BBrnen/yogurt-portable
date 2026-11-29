@@ -97,7 +97,7 @@ test('settings: granted permissions offer Manage, with open at login and theme c
     await expect(rows.nth(1).getByTestId('permission-open')).toHaveText('Manage')
     await rows.nth(1).getByTestId('permission-open').click()
     expect((await fake(app, 'main') as { systemSettings: string[] }).systemSettings).toEqual([expect.stringContaining('Privacy_ScreenCapture')])
-    await page.getByTestId('settings-nav-notifications').click()
+    await page.getByTestId('settings-nav-recording').click()
     await expect(page.getByRole('switch', { name: 'Stop recording when the call ends', exact: true })).toBeChecked()
     await expect(page.getByTestId('settings')).toContainText('Automatically end the recording a few seconds after you hang up.')
     await page.getByTestId('settings-nav-general').click()

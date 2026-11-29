@@ -827,6 +827,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt fortsetter å kjøre når du lukker vinduet.",
   "Detect meetings automatically": "Oppdag møter automatisk",
   "Automatic meeting detection is off.": "Automatisk møtegjenkjenning er slått av.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Slå på “Oppdag møter automatisk” under Varslinger for å bruke dette.",
   "Recording & notes": "Opptak og notater",
   "Back to app": "Tilbake til appen",
   "Search settings": "Søk i innstillingene",

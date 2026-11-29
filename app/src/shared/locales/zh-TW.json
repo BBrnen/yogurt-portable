@@ -782,6 +782,7 @@
   "Closing the window keeps Yogurt running.": "關閉視窗後，Yogurt 會繼續執行。",
   "Detect meetings automatically": "自動偵測會議",
   "Automatic meeting detection is off.": "會議自動偵測已關閉。",
+  "Turn on Detect meetings automatically in Notifications to use this.": "若要使用此功能，請在通知中開啟「自動偵測會議」。",
   "Recording & notes": "錄音與筆記",
   "Back to app": "返回應用程式",
   "Search settings": "搜尋設定",

@@ -782,6 +782,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt ยังทำงานต่อเมื่อคุณปิดหน้าต่าง",
   "Detect meetings automatically": "ตรวจหาการประชุมโดยอัตโนมัติ",
   "Automatic meeting detection is off.": "ปิดการตรวจหาการประชุมโดยอัตโนมัติอยู่",
+  "Turn on Detect meetings automatically in Notifications to use this.": "เปิด “ตรวจหาการประชุมโดยอัตโนมัติ” ในการแจ้งเตือนเพื่อใช้ตัวเลือกนี้",
   "Recording & notes": "การบันทึกเสียงและโน้ต",
   "Back to app": "กลับไปที่แอป",
   "Search settings": "ค้นหาในการตั้งค่า",

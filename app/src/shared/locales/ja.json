@@ -782,6 +782,7 @@
   "Closing the window keeps Yogurt running.": "ウインドウを閉じても Yogurt は動作し続けます。",
   "Detect meetings automatically": "会議を自動検出",
   "Automatic meeting detection is off.": "会議の自動検出はオフです。",
+  "Turn on Detect meetings automatically in Notifications to use this.": "使用するには、通知で「会議を自動検出」をオンにしてください。",
   "Recording & notes": "録音とメモ",
   "Back to app": "アプリに戻る",
   "Search settings": "設定を検索",
