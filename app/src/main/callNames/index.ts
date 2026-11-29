@@ -140,7 +140,7 @@ export function hookCallNames(p: {
       if (!s.errors.has(why)) { s.errors.add(why); log(`call names: ${why}`) }
       return
     }
-    const { byMute, ...r } = readCall(kind, l.windows)
+    const { byMute, ...r } = readCall(kind, l.windows, { myNames: p.myNames() })
     // The first reading of each meeting goes to the log in short, so a real call shows what its app gives. Teams opens
     // the mic on its join screen, minutes before the call (#138), so the first reading with people in it goes there too.
     // Meet's lobby shows people too (#112), so the first reading with someone marked talking goes there as well, long
@@ -303,7 +303,7 @@ export function hookCallNames(p: {
           if (now() - since > ms) return end()
           if (l.error || !l.app || !l.windows) return
           const kind = kindFor(l.app, l.windows, app)
-          if (!kind || !readCall(kind, l.windows).participants.length) return
+          if (!kind || !readCall(kind, l.windows, { myNames: p.myNames() }).participants.length) return
           log(`call names: the ${kind} call window is back after the recording stopped`)
           end(); back()
         }, pids?.length ? pids : undefined)
