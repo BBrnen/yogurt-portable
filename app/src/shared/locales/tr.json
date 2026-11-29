@@ -812,6 +812,7 @@
   "Closing the window keeps Yogurt running.": "Pencereyi kapattığınızda Yogurt çalışmaya devam eder.",
   "Detect meetings automatically": "Toplantıları otomatik algıla",
   "Automatic meeting detection is off.": "Toplantıların otomatik algılanması kapalı.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Bunu kullanmak için Bildirimler bölümünde “Toplantıları otomatik algıla” seçeneğini açın.",
   "Recording & notes": "Kayıt ve notlar",
   "Back to app": "Uygulamaya dön",
   "Search settings": "Ayarlarda ara",

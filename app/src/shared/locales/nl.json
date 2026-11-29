@@ -827,6 +827,7 @@
   "Closing the window keeps Yogurt running.": "Yogurt blijft actief als je het venster sluit.",
   "Detect meetings automatically": "Vergaderingen automatisch detecteren",
   "Automatic meeting detection is off.": "Automatische vergaderdetectie staat uit.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "Zet “Vergaderingen automatisch detecteren” aan onder Berichtgeving om dit te gebruiken.",
   "Recording & notes": "Opname en notities",
   "Back to app": "Terug naar de app",
   "Search settings": "Zoeken in instellingen",

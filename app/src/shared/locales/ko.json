@@ -782,6 +782,7 @@
   "Closing the window keeps Yogurt running.": "창을 닫아도 Yogurt는 계속 실행됩니다.",
   "Detect meetings automatically": "회의 자동 감지",
   "Automatic meeting detection is off.": "회의 자동 감지가 꺼져 있습니다.",
+  "Turn on Detect meetings automatically in Notifications to use this.": "사용하려면 알림에서 “회의 자동 감지”를 켜세요.",
   "Recording & notes": "녹음 및 메모",
   "Back to app": "앱으로 돌아가기",
   "Search settings": "설정 검색",

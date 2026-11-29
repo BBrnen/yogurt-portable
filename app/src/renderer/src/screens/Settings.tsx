@@ -256,6 +256,16 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">
+                <p className="settings-label" data-settings-keywords={detectionOffText}>{t('Stop recording when the call ends')}</p>
+                <p id="auto-stop-description" className="settings-description">{detectionOff ? t('Turn on Detect meetings automatically in Notifications to use this.') : t('Automatically end the recording a few seconds after you hang up.')}</p>
+              </div>
+              <SettingsToggle data-testid="autostop-toggle" aria-describedby="auto-stop-description" disabled={!prefs || detectionOff} role="switch" aria-checked={!!prefs?.stopWhenCallEnds} aria-label={t('Stop recording when the call ends')} onClick={autoStop}
+                className="settings-toggle">
+                <span className="settings-toggle-knob" />
+              </SettingsToggle>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
                 <label htmlFor="settings-name" className="settings-label">{t('Your name')}</label>
                 <p className="settings-description">{t('Yogurt uses your name to identify you in calls.')}</p>
               </div>
@@ -304,16 +314,6 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
                   await window.yogurt.settings.setDetectMeetingsAutomatically(detectionOff)
                   setPrefs(p => p && { ...p, detectMeetingsAutomatically: detectionOff })
                 }, 'detect-meetings-retry')}><span className="settings-toggle-knob" /></SettingsToggle>
-            </div>
-            <div className="settings-row">
-              <div className="settings-row-copy">
-                <p className="settings-label">{t('Stop recording when the call ends')}</p>
-                <p id="auto-stop-description" className="settings-description">{detectionOff ? detectionOffText : t('Automatically end the recording a few seconds after you hang up.')}</p>
-              </div>
-              <SettingsToggle data-testid="autostop-toggle" aria-describedby="auto-stop-description" disabled={!prefs || detectionOff} role="switch" aria-checked={!!prefs?.stopWhenCallEnds} aria-label={t('Stop recording when the call ends')} onClick={autoStop}
-                className="settings-toggle">
-                <span className="settings-toggle-knob" />
-              </SettingsToggle>
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">
