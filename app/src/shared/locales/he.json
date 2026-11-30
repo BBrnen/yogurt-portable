@@ -234,7 +234,6 @@
   "Light": "בהיר",
   "Light theme": "ערכת נושא בהירה",
   "Listening for speech…": "ממתין לדיבור…",
-  "Live transcript": "תמלול חי",
   "Loading calendars…": "טוען יומנים…",
   "Loading…": "טוען…",
   "Looking at your calendar…": "בודק את היומן…",
@@ -847,7 +846,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "יש להתחיל ולסיים את ההקלטה ידנית. Yogurt לא ייפתח בתחילת שיחה.",
   "System notifications": "התראות המערכת",
   "Microphone access": "גישה למיקרופון",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "כדי לחסוך בסוללה בזמן שיחות, אפשר לכבות את האפשרות הזו. לאחר עצירת ההקלטה Yogurt יכין את התמליל ואת ההערות.",
   "Yogurt will transcribe this call after you stop recording.": "לאחר עצירת ההקלטה Yogurt יתמלל את השיחה הזו.",
   "Available when the transcript is ready.": "זמין כשהתמליל מוכן.",
   "API key": "מפתח API",
@@ -889,5 +887,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "עבור Granola Business ו־Enterprise. ב־Granola, פתחו Settings → Connectors → API keys וצרו מפתח.",
   "Finish signing in to Granola in your browser.": "השלימו את הכניסה ל־Granola בדפדפן.",
   "Import again": "ייבוא מחדש",
-  "Import cancelled.": "הייבוא בוטל."
+  "Import cancelled.": "הייבוא בוטל.",
+  "During the call": "במהלך השיחה",
+  "After the call": "אחרי השיחה",
+  "Manually": "ידנית",
+  "Yogurt transcribes while you record.": "Yogurt מתמלל במהלך ההקלטה.",
+  "Yogurt transcribes after you stop recording.": "Yogurt מתמלל אחרי עצירת ההקלטה.",
+  "You can transcribe each call when you are ready.": "אפשר לתמלל כל שיחה בזמן שנוח לך.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt כותב סיכום כשהתמלול מוכן.",
+  "You can generate each summary when you are ready.": "אפשר ליצור כל סיכום בזמן שנוח לך.",
+  "You can transcribe this call when you are ready.": "אפשר לתמלל את השיחה הזו בזמן שנוח לך.",
+  "You can generate a summary when you are ready.": "אפשר ליצור סיכום בזמן שנוח לך.",
+  "Battery, live transcript": "סוללה, תמלול חי"
 }

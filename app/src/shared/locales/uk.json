@@ -236,7 +236,6 @@
   "Light": "Світлий",
   "Light theme": "Світла тема",
   "Listening for speech…": "Чекаємо на мовлення…",
-  "Live transcript": "Розшифровка наживо",
   "Loading calendars…": "Завантажуємо календарі…",
   "Loading…": "Завантаження…",
   "Looking at your calendar…": "Переглядаємо ваш календар…",
@@ -866,7 +865,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Починайте й завершуйте запис вручну. Yogurt не відкриватиметься на початку виклику.",
   "System notifications": "Системні сповіщення",
   "Microphone access": "Доступ до мікрофона",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Вимкніть цю функцію, щоб заощаджувати заряд під час дзвінків. Yogurt підготує розшифровку й нотатки, коли ви зупините запис.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt розшифрує цей дзвінок, коли ви зупините запис.",
   "Available when the transcript is ready.": "Доступно, коли розшифровка буде готова.",
   "API key": "Ключ API",
@@ -909,5 +907,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Для Granola Business і Enterprise. У Granola відкрийте Settings → Connectors → API keys і створіть ключ.",
   "Finish signing in to Granola in your browser.": "Завершіть вхід у Granola в браузері.",
   "Import again": "Імпортувати знову",
-  "Import cancelled.": "Імпорт скасовано."
+  "Import cancelled.": "Імпорт скасовано.",
+  "During the call": "Під час дзвінка",
+  "After the call": "Після дзвінка",
+  "Manually": "Вручну",
+  "Yogurt transcribes while you record.": "Yogurt розшифровує мовлення під час запису.",
+  "Yogurt transcribes after you stop recording.": "Yogurt розшифровує мовлення після зупинки запису.",
+  "You can transcribe each call when you are ready.": "Ви можете розшифрувати кожен дзвінок, коли будете готові.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt пише підсумок, коли розшифровка готова.",
+  "You can generate each summary when you are ready.": "Ви можете створити кожен підсумок, коли будете готові.",
+  "You can transcribe this call when you are ready.": "Ви можете розшифрувати цей дзвінок, коли будете готові.",
+  "You can generate a summary when you are ready.": "Ви можете створити підсумок, коли будете готові.",
+  "Battery, live transcript": "батарея, розшифровка наживо"
 }

@@ -153,6 +153,8 @@ export function App() {
     // Let fields and dialogs consume Escape before handling it as Settings Back.
     const escapeSettings = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.repeat || !isSettingsRoute(routeRef.current)) return
+      // Native select popups can pass Escape through without marking it handled.
+      if (document.activeElement?.tagName === 'SELECT') return
       if (document.querySelector('dialog[open], [aria-modal="true"], [role="menu"], [role="dialog"]:not(dialog)')) return
       e.preventDefault()
       back()

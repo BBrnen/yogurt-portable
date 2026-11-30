@@ -1053,7 +1053,7 @@ html:not(.widget) button:focus-visible, html:not(.widget) input:focus-visible { 
 /* The shared empty state sits 12px above centre. */
 #transcript-lines > .empty-state > .empty-state-content { grid-row:2;margin-block-end:24px;overflow-wrap:anywhere; }
 .transcript-empty-notice { display:grid;justify-items:center;gap:8px; }
-.transcript-empty-notice .workspace-button { max-width:100%;min-height:var(--button-height);height:auto;white-space:normal; }
+.transcript-empty-notice .workspace-button { max-width:100%;min-height:var(--button-height);height:auto;white-space:nowrap; }
 
 /* Floating surfaces keep their solid theme fills until the display permits transparency. */
 @supports (backdrop-filter:blur(1px)) and (background:color-mix(in srgb,white,transparent)) {

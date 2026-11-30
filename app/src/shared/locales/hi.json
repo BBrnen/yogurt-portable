@@ -232,7 +232,6 @@
   "Light": "लाइट",
   "Light theme": "लाइट थीम",
   "Listening for speech…": "बोलने का इंतज़ार…",
-  "Live transcript": "लाइव ट्रांसक्रिप्ट",
   "Loading calendars…": "कैलेंडर लोड हो रहे हैं…",
   "Loading…": "लोड हो रहा है…",
   "Looking at your calendar…": "आपका कैलेंडर देखा जा रहा है…",
@@ -821,7 +820,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "रिकॉर्डिंग खुद शुरू और खत्म करें। कॉल शुरू होने पर Yogurt नहीं खुलेगा।",
   "System notifications": "सिस्टम सूचनाएँ",
   "Microphone access": "माइक्रोफ़ोन का ऐक्सेस",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "कॉल के दौरान बैटरी बचाने के लिए इसे बंद करें। रिकॉर्डिंग रोकने के बाद Yogurt ट्रांसक्रिप्ट और नोट्स तैयार करेगा।",
   "Yogurt will transcribe this call after you stop recording.": "रिकॉर्डिंग रोकने के बाद Yogurt इस कॉल का ट्रांसक्रिप्ट तैयार करेगा।",
   "Available when the transcript is ready.": "ट्रांसक्रिप्ट तैयार होने पर उपलब्ध होगा।",
   "API key": "API कुंजी",
@@ -862,5 +860,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business और Enterprise के लिए। Granola में Settings → Connectors → API keys खोलकर कुंजी बनाएँ।",
   "Finish signing in to Granola in your browser.": "अपने ब्राउज़र में Granola में साइन इन करना पूरा करें।",
   "Import again": "फिर से आयात करें",
-  "Import cancelled.": "आयात रद्द कर दिया गया।"
+  "Import cancelled.": "आयात रद्द कर दिया गया।",
+  "During the call": "कॉल के दौरान",
+  "After the call": "कॉल के बाद",
+  "Manually": "मैन्युअल रूप से",
+  "Yogurt transcribes while you record.": "Yogurt रिकॉर्डिंग के दौरान ट्रांसक्रिप्ट बनाता है।",
+  "Yogurt transcribes after you stop recording.": "Yogurt रिकॉर्डिंग बंद होने के बाद ट्रांसक्रिप्ट बनाता है।",
+  "You can transcribe each call when you are ready.": "आप तैयार होने पर हर कॉल का ट्रांसक्रिप्ट बना सकते हैं।",
+  "Yogurt writes a summary when the transcript is ready.": "ट्रांसक्रिप्ट तैयार होने पर Yogurt सारांश लिखता है।",
+  "You can generate each summary when you are ready.": "आप तैयार होने पर हर सारांश बना सकते हैं।",
+  "You can transcribe this call when you are ready.": "आप तैयार होने पर इस कॉल का ट्रांसक्रिप्ट बना सकते हैं।",
+  "You can generate a summary when you are ready.": "आप तैयार होने पर सारांश बना सकते हैं।",
+  "Battery, live transcript": "बैटरी, लाइव ट्रांसक्रिप्ट"
 }

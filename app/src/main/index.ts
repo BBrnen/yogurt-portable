@@ -697,7 +697,7 @@ app.whenReady().then(() => {
   storeRef = store
   store.markInterrupted()
   const settingsFile = join(userDataDir(), 'settings.json')
-  initMeetings(store, () => loadSettings(settingsFile).liveTranscript !== false)
+  initMeetings(store, () => loadSettings(settingsFile))
   // the person's own names, never given to the other side: the one in Settings and the Mac's
   setCalendarSelection(() => loadSettings(settingsFile))
   setCalendarOwnEmail(email => {
@@ -873,7 +873,7 @@ app.whenReady().then(() => {
     changed: (id,replaced) => {
       win?.webContents.send('meetings:changed');if(replaced){win?.webContents.send('transcript:replaced',id);void indexer.schedule()}
       // read again with the bigger whisper: notes nobody edited were written from the small one's transcript, so they are written again
-      if(replaced&&rereads?.reread(id)&&store.notes(id).enhanced?.trim()&&!store.notes(id).edited)void notes.writeAgain(id)
+      if(replaced&&!store.meeting(id)?.summaryManual&&rereads?.reread(id)&&store.notes(id).enhanced?.trim()&&!store.notes(id).edited)void notes.writeAgain(id)
     },
     summarize: id => {void notes.writeAgain(id); conversations.refresh()},
   })
@@ -1061,6 +1061,8 @@ app.whenReady().then(() => {
     setJargon: (terms) => preferences.setJargon(terms),
     setSpoken: (v) => preferences.setSpoken(v),
     setSummaryLanguage: (v) => preferences.setSummaryLanguage(v),
+    setTranscriptionTiming: v => preferences.setTranscriptionTiming(v),
+    setSummaryTiming: v => preferences.setSummaryTiming(v),
   }
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
   hookGranola({

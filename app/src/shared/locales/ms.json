@@ -226,7 +226,6 @@
   "Light": "Cerah",
   "Light theme": "Tema cerah",
   "Listening for speech…": "Menunggu pertuturan…",
-  "Live transcript": "Transkrip langsung",
   "Loading calendars…": "Memuatkan kalendar…",
   "Loading…": "Memuatkan…",
   "Looking at your calendar…": "Melihat kalendar anda…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Mulakan dan tamatkan rakaman sendiri. Yogurt tidak akan dibuka apabila panggilan bermula.",
   "System notifications": "Pemberitahuan sistem",
   "Microphone access": "Akses mikrofon",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Matikan untuk menjimatkan bateri semasa panggilan. Yogurt menyediakan transkrip dan nota selepas anda berhenti merakam.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt akan menyediakan transkrip panggilan ini selepas anda berhenti merakam.",
   "Available when the transcript is ready.": "Tersedia apabila transkrip siap.",
   "API key": "Kunci API",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Untuk Granola Business dan Enterprise. Dalam Granola, buka Settings → Connectors → API keys dan cipta kunci.",
   "Finish signing in to Granola in your browser.": "Selesaikan log masuk ke Granola dalam pelayar anda.",
   "Import again": "Import semula",
-  "Import cancelled.": "Import dibatalkan."
+  "Import cancelled.": "Import dibatalkan.",
+  "During the call": "Semasa panggilan",
+  "After the call": "Selepas panggilan",
+  "Manually": "Secara manual",
+  "Yogurt transcribes while you record.": "Yogurt mentranskripsikan semasa anda merakam.",
+  "Yogurt transcribes after you stop recording.": "Yogurt mentranskripsikan selepas anda berhenti merakam.",
+  "You can transcribe each call when you are ready.": "Anda boleh mentranskripsikan setiap panggilan apabila bersedia.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt menulis ringkasan apabila transkrip sudah sedia.",
+  "You can generate each summary when you are ready.": "Anda boleh menjana setiap ringkasan apabila bersedia.",
+  "You can transcribe this call when you are ready.": "Anda boleh mentranskripsikan panggilan ini apabila bersedia.",
+  "You can generate a summary when you are ready.": "Anda boleh menjana ringkasan apabila bersedia.",
+  "Battery, live transcript": "bateri, transkrip langsung"
 }

@@ -232,7 +232,6 @@
   "Light": "Világos",
   "Light theme": "Világos téma",
   "Listening for speech…": "Beszédre vár…",
-  "Live transcript": "Élő átirat",
   "Loading calendars…": "Naptárak betöltése…",
   "Loading…": "Betöltés…",
   "Looking at your calendar…": "A naptárad átnézése…",
@@ -821,7 +820,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "A felvételt kézzel indíthatja el és állíthatja le. A Yogurt nem nyílik meg a hívás kezdetekor.",
   "System notifications": "Rendszerértesítések",
   "Microphone access": "Mikrofon-hozzáférés",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Kapcsold ki, ha hívás közben kímélni szeretnéd az akkumulátort. A Yogurt a felvétel leállítása után készíti el az átiratot és a jegyzeteket.",
   "Yogurt will transcribe this call after you stop recording.": "A Yogurt a felvétel leállítása után készíti el a hívás átiratát.",
   "Available when the transcript is ready.": "Akkor érhető el, amikor elkészült az átirat.",
   "API key": "API-kulcs",
@@ -862,5 +860,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business és Enterprise csomagokhoz. A Granolában nyissa meg a Settings → Connectors → API keys menüt, és hozzon létre egy kulcsot.",
   "Finish signing in to Granola in your browser.": "Fejezze be a Granolába való bejelentkezést a böngészőben.",
   "Import again": "Újraimportálás",
-  "Import cancelled.": "Az importálás megszakítva."
+  "Import cancelled.": "Az importálás megszakítva.",
+  "During the call": "Hívás közben",
+  "After the call": "Hívás után",
+  "Manually": "Kézzel",
+  "Yogurt transcribes while you record.": "A Yogurt felvétel közben készít átiratot.",
+  "Yogurt transcribes after you stop recording.": "A Yogurt a felvétel leállítása után készít átiratot.",
+  "You can transcribe each call when you are ready.": "Minden hívás átiratát elkészítheti, amikor készen áll.",
+  "Yogurt writes a summary when the transcript is ready.": "A Yogurt az átirat elkészülte után ír összefoglalót.",
+  "You can generate each summary when you are ready.": "Minden összefoglalót elkészíthet, amikor készen áll.",
+  "You can transcribe this call when you are ready.": "Ennek a hívásnak az átiratát elkészítheti, amikor készen áll.",
+  "You can generate a summary when you are ready.": "Összefoglalót készíthet, amikor készen áll.",
+  "Battery, live transcript": "akkumulátor, élő átirat"
 }

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { isLocale } from '../shared/i18n'
 import { spokenOf, type Spoken } from '../shared/spoken'
+import type { TranscriptionTiming, SummaryTiming } from '../shared/types'
 
 /** theme: light or dark regardless of the system; follows the system when left out. language: the interface's, the computer's when left out */
 export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what the person is called in their meetings; their Mac's full name when left out */ myName?: string
@@ -56,6 +57,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   /** a quiet reminder to ask everyone before recording; on unless turned off */
   recordingReminder?: boolean
   liveTranscript?: boolean
+  transcriptionTiming?: TranscriptionTiming
+  summaryTiming?: SummaryTiming
   /** Credit on copied summaries and saved Markdown; on unless turned off. */
   includeRecordingCredit?: boolean
   /** keep audio after its transcript and summary are saved; on unless turned off */
@@ -86,6 +89,10 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
 
 /** "English only" unless Multi-language was picked */
 export const spokenSetting = (s: Settings): Spoken => spokenOf(s.spoken)
+
+export const transcriptionTimingSetting = (s: Settings): TranscriptionTiming =>
+  s.transcriptionTiming === 'manual' || s.transcriptionTiming === 'after-call' || s.transcriptionTiming === 'live' ? s.transcriptionTiming : s.liveTranscript === false ? 'after-call' : 'live'
+export const summaryTimingSetting = (s: Settings): SummaryTiming => s.summaryTiming === 'manual' ? 'manual' : 'after-call'
 
 export const summaryLanguageSetting = (s: Settings): string => isLocale(s.summaryLanguage) ? s.summaryLanguage : ''
 

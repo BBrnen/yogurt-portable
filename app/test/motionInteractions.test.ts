@@ -1546,7 +1546,7 @@ it('indexes the Markdown folder setting in Storage & backup in every language', 
 })
 
 
-it('indexes Live transcript in Recording & notes in every language', async () => {
+it('indexes transcription timing in Recording & notes in every language', async () => {
   const { Settings } = await import('../src/renderer/src/screens/Settings')
   const { LOCALES, setLanguage, t } = await import('../src/shared/i18n')
   vi.stubGlobal('window', { yogurt: { capabilities: {} } })
@@ -1555,15 +1555,69 @@ it('indexes Live transcript in Recording & notes in every language', async () =>
       setLanguage(id)
       const page = find(renderer(() => Settings({ focus: 'general', indexing: true }))(), 'settings-page-recording')
       expect(page.props.hidden).toBe(true)
-      const control = find(page, 'live-transcript')
-      expect(control.props['aria-checked']).toBe(true)
-      const group = find(page, 'LoadingContent').props.children
-      const row = group.find((child: ReactElement<any>) => child.props.children?.[1]?.props?.id === 'live-transcript')
-      const label = row.props.children[0].props.children[0].props
-      expect(label.htmlFor).toBe(control.props.id)
-      expect(label.children).toBe(t('Live transcript'))
-      expect(label['data-settings-keywords']).toBe(t('Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.'))
-      expect(find(page, 'live-transcript-description').props.children).toBe(t('Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.'))
+      const control = find(page, 'settings-transcription-timing')
+      expect(control.props.value).toBe('live')
+      expect(control.props['aria-describedby']).toBe('transcription-timing-description')
+      expect(find(page, 'transcription-timing-description').props.children).toBe(t('Yogurt transcribes while you record.'))
+      const summary = find(page, 'settings-summary-timing')
+      expect(summary.props.value).toBe('after-call')
+      expect(find(page, 'summary-timing-description').props.children).toBe(t('Yogurt writes a summary when the transcript is ready.'))
     }
   } finally { setLanguage('en') }
+})
+
+it('keeps Settings open when Escape dismisses a native select, then allows Back outside the select', async () => {
+  vi.useFakeTimers()
+  const go = vi.fn(), addEventListener = vi.fn(), removeEventListener = vi.fn()
+  const doc = { activeElement: { tagName: 'SELECT' }, querySelector: () => null }
+  vi.stubGlobal('document', doc)
+  vi.stubGlobal('window', { innerWidth: 1100, addEventListener, removeEventListener, yogurt: {
+    nav: { go }, setup: { state: async () => ({ phase: 'ready' }), onState: vi.fn() },
+    onboarding: { plan: async () => ({ steps: [], intro: false }) },
+  } })
+  const draw = renderer(App)
+  draw()
+  const [setup, plan] = vi.mocked(useEffect).mock.calls.slice(2, 4)
+  setup[0](); plan[0](); await Promise.resolve()
+  draw();vi.mocked(useEffect).mock.calls[4][0]();vi.runAllTimers()
+  find(draw(), 'Workspace').props.go('/settings/recording')
+  draw()
+  const cleanup = vi.mocked(useEffect).mock.calls.at(-1)![0]()
+  const escape = addEventListener.mock.calls.find(([name, , capture]) => name === 'keydown' && !capture)![1]
+  go.mockClear()
+  const event = { key: 'Escape', preventDefault: vi.fn() }
+  escape(event)
+  expect(go).not.toHaveBeenCalled()
+  expect(event.preventDefault).not.toHaveBeenCalled()
+  expect(find(draw(), 'Workspace').props.route).toBe('/settings/recording')
+  doc.activeElement = { tagName: 'BUTTON' }
+  escape(event)
+  expect(go).toHaveBeenCalledExactlyOnceWith('')
+  expect(event.preventDefault).toHaveBeenCalledOnce()
+  if (cleanup) cleanup()
+})
+
+it('associates both timing selects with their exact visible names before and after clearing Settings search', async () => {
+  const { Settings } = await import('../src/renderer/src/screens/Settings')
+  vi.stubGlobal('window', { yogurt: { capabilities: {} } })
+  let indexing = true
+  const draw = renderer(() => Settings({ focus: 'recording', indexing }))
+  for (const searching of [true, false]) {
+    indexing = searching
+    const page = find(draw(), 'settings-page-recording')
+    const labels: ReactElement<any>[] = []
+    const visit = (node: ReactNode) => {
+      if (Array.isArray(node)) { node.forEach(visit); return }
+      if (!node || typeof node !== 'object' || !('props' in node)) return
+      const element = node as ReactElement<any>
+      if (element.type === 'label') labels.push(element)
+      visit(element.props.children)
+    }
+    visit(page)
+    for (const [id, name] of [['settings-transcription-timing', 'Transcribe'], ['settings-summary-timing', 'Summary']]) {
+      const control = find(page, id)
+      expect(control.type).toBe('select')
+      expect(labels.filter(label => label.props.htmlFor === control.props.id).map(label => label.props.children)).toEqual([name])
+    }
+  }
 })
