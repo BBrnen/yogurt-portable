@@ -228,15 +228,6 @@ Meeting data stays local; Yogurt goes online for model downloads and update chec
 
 - [Build and run locally](docs/building.md)
 
-## Thanks
-
-To everyone who has found and fixed bugs in Yogurt, among them:
-
-- [Davy De Coster](https://github.com/DavyDeCoster): Teams speaker names in any language, searching for dates with the day first, and Yogurt staying open when a call card closes.
-- [jgdharcourt](https://github.com/jgdharcourt): catching the echo when the microphone runs late.
-- [Kuljeet Singh](https://github.com/KuljeetSinghXDA): searching for dates with the day first.
-- [Yousef Shanawany](https://github.com/AskYous): the recording pill fitting its timer.
-
 ---
 
 Made by [Frigade](https://frigade.com?utm_source=github&utm_medium=readme&utm_campaign=yogurt), [MIT license](LICENSE).
