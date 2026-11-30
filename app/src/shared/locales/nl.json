@@ -232,7 +232,6 @@
   "Light": "Licht",
   "Light theme": "Licht thema",
   "Listening for speech…": "Wachten op spraak…",
-  "Live transcript": "Live transcript",
   "Loading calendars…": "Agenda's laden…",
   "Loading…": "Laden…",
   "Looking at your calendar…": "Je agenda bekijken…",
@@ -836,7 +835,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Start en stop opnamen zelf. Yogurt opent niet wanneer een gesprek begint.",
   "System notifications": "Systeemmeldingen",
   "Microphone access": "Microfoontoegang",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Schakel dit uit om tijdens gesprekken batterij te besparen. Yogurt maakt het transcript en de notities zodra je stopt met opnemen.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt transcribeert dit gesprek zodra je stopt met opnemen.",
   "Available when the transcript is ready.": "Beschikbaar zodra het transcript klaar is.",
   "API key": "API-sleutel",
@@ -877,5 +875,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Voor Granola Business en Enterprise. Open in Granola Settings → Connectors → API keys en maak een sleutel.",
   "Finish signing in to Granola in your browser.": "Rond het aanmelden bij Granola af in je browser.",
   "Import again": "Opnieuw importeren",
-  "Import cancelled.": "Import geannuleerd."
+  "Import cancelled.": "Import geannuleerd.",
+  "During the call": "Tijdens het gesprek",
+  "After the call": "Na het gesprek",
+  "Manually": "Handmatig",
+  "Yogurt transcribes while you record.": "Yogurt transcribeert tijdens het opnemen.",
+  "Yogurt transcribes after you stop recording.": "Yogurt transcribeert nadat je de opname stopt.",
+  "You can transcribe each call when you are ready.": "Je kunt elk gesprek transcriberen wanneer je wilt.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt schrijft een samenvatting zodra het transcript klaar is.",
+  "You can generate each summary when you are ready.": "Je kunt elke samenvatting genereren wanneer je wilt.",
+  "You can transcribe this call when you are ready.": "Je kunt dit gesprek transcriberen wanneer je wilt.",
+  "You can generate a summary when you are ready.": "Je kunt een samenvatting genereren wanneer je wilt.",
+  "Battery, live transcript": "batterij, live transcript"
 }

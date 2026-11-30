@@ -226,7 +226,6 @@
   "Light": "浅色",
   "Light theme": "浅色主题",
   "Listening for speech…": "正在等待说话…",
-  "Live transcript": "实时文字记录",
   "Loading calendars…": "正在载入日历…",
   "Loading…": "正在加载…",
   "Looking at your calendar…": "正在查看你的日历…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "请手动开始和结束录音。通话开始时，Yogurt 不会打开。",
   "System notifications": "系统通知",
   "Microphone access": "麦克风访问权限",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "关闭此选项可节省通话时的电量。停止录音后，Yogurt 会生成转录文本和笔记。",
   "Yogurt will transcribe this call after you stop recording.": "停止录音后，Yogurt 会转录本次通话。",
   "Available when the transcript is ready.": "转录完成后即可使用。",
   "API key": "API 密钥",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "适用于 Granola Business 和 Enterprise。在 Granola 中打开 Settings → Connectors → API keys 并创建密钥。",
   "Finish signing in to Granola in your browser.": "请在浏览器中完成 Granola 登录。",
   "Import again": "重新导入",
-  "Import cancelled.": "导入已取消。"
+  "Import cancelled.": "导入已取消。",
+  "During the call": "通话期间",
+  "After the call": "通话结束后",
+  "Manually": "手动",
+  "Yogurt transcribes while you record.": "Yogurt 会在录音时转写。",
+  "Yogurt transcribes after you stop recording.": "Yogurt 会在停止录音后转写。",
+  "You can transcribe each call when you are ready.": "你可以在准备好后转写每次通话。",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt 会在转写完成后生成摘要。",
+  "You can generate each summary when you are ready.": "你可以在准备好后生成每份摘要。",
+  "You can transcribe this call when you are ready.": "你可以在准备好后转写这次通话。",
+  "You can generate a summary when you are ready.": "你可以在准备好后生成摘要。",
+  "Battery, live transcript": "电池、实时转写"
 }

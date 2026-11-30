@@ -234,7 +234,6 @@
   "Light": "Chiaro",
   "Light theme": "Tema chiaro",
   "Listening for speech…": "In ascolto…",
-  "Live transcript": "Trascrizione in diretta",
   "Loading calendars…": "Caricamento calendari…",
   "Loading…": "Caricamento…",
   "Looking at your calendar…": "Controllo del calendario…",
@@ -856,7 +855,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Avvia e termina le registrazioni manualmente. Yogurt non si aprirà all’inizio di una chiamata.",
   "System notifications": "Notifiche di sistema",
   "Microphone access": "Accesso al microfono",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Disattiva questa opzione per risparmiare batteria durante le chiamate. Yogurt prepara la trascrizione e le note quando interrompi la registrazione.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt trascriverà questa chiamata quando interrompi la registrazione.",
   "Available when the transcript is ready.": "Disponibile quando la trascrizione è pronta.",
   "API key": "Chiave API",
@@ -898,5 +896,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Per Granola Business ed Enterprise. In Granola, apri Settings → Connectors → API keys e crea una chiave.",
   "Finish signing in to Granola in your browser.": "Completa l’accesso a Granola nel browser.",
   "Import again": "Importa di nuovo",
-  "Import cancelled.": "Importazione annullata."
+  "Import cancelled.": "Importazione annullata.",
+  "During the call": "Durante la chiamata",
+  "After the call": "Dopo la chiamata",
+  "Manually": "Manualmente",
+  "Yogurt transcribes while you record.": "Yogurt trascrive durante la registrazione.",
+  "Yogurt transcribes after you stop recording.": "Yogurt trascrive quando interrompi la registrazione.",
+  "You can transcribe each call when you are ready.": "Puoi trascrivere ogni chiamata quando vuoi.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt scrive un riepilogo quando la trascrizione è pronta.",
+  "You can generate each summary when you are ready.": "Puoi generare ogni riepilogo quando vuoi.",
+  "You can transcribe this call when you are ready.": "Puoi trascrivere questa chiamata quando vuoi.",
+  "You can generate a summary when you are ready.": "Puoi generare un riepilogo quando vuoi.",
+  "Battery, live transcript": "batteria, trascrizione dal vivo"
 }
