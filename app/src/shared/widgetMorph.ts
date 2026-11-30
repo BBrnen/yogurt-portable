@@ -27,6 +27,17 @@ export function widgetSizedPill({ pill, open, bounds }: WidgetLayout, measured: 
   return { ...pill, x: clamp(x, 0, bounds.width - width), width }
 }
 
+/**
+ * The width the pill last fitted its row to. The clock's digits are all one width, but the row can still change
+ * without the clock gaining a character: a font that arrives late, another display scale, a wider badge. The first
+ * report from a watcher, and any repeat of the same width, asks for nothing, so fitting can never loop.
+ */
+export class WidgetRow {
+  width = 0
+  fitted(width: number) { this.width = width }
+  moved(width: number) { return this.width > 0 && width > 0 && Math.abs(width - this.width) >= 0.01 }
+}
+
 /** Keep the dragged surface under the pointer and enough native space for the card to reopen. */
 export function widgetDragLayout(frame: WidgetLayout, surface: WidgetRect, dx: number, dy: number, area: WidgetRect): WidgetLayout {
   const x = clamp(frame.bounds.x + Math.round(dx), area.x - surface.x, area.x + area.width - surface.x - surface.width)

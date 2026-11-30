@@ -179,6 +179,42 @@ test('each visible recorder frame fits its contents across hover, mute and unmut
   } finally { await app.close() }
 })
 
+test('the pill follows its row when the row widens without the clock gaining a character', async () => {
+  const { app, page } = await launch()
+  try {
+    const w = await record(app, page), pill = w.getByTestId('widget')
+    // The row sits 12px inside the pill on both sides (the pill's width is rounded, so allow a pixel).
+    const fit = () => pill.evaluate(el => {
+      const row = el.querySelector('.widget-readout')!.getBoundingClientRect(), bounds = el.getBoundingClientRect()
+      return { width: bounds.width, chars: el.querySelector('.widget-time')!.textContent!.length, inset: bounds.right - row.right, inside: row.width > 0 && row.left >= bounds.left && row.right <= bounds.right }
+    })
+    await expect.poll(async () => (await fit()).inside).toBe(true)
+    const before = await fit()
+    expect(before.inset).toBeGreaterThan(11)
+    // A wider font at another display scale, or a wider badge: the row grows by 30px (18px after its 12px gap) and
+    // the clock stays as long.
+    // React doesn't know this node, so put it back if a render drops it.
+    const widen = () => pill.evaluate(el => {
+      const row = el.querySelector('.widget-readout')!
+      if (row.querySelector('[data-testid="widget-wide"]')) return
+      const wide = document.createElement('span')
+      wide.dataset.testid = 'widget-wide'
+      wide.style.cssText = 'flex:none;width:18px;height:1px'
+      row.append(wide)
+    })
+    await expect.poll(async () => { await widen(); return (await fit()).width }).toBe(before.width + 30)
+    const after = await fit()
+    expect(after.chars).toBe(before.chars)
+    expect(after.inside).toBe(true)
+    expect(after.inset).toBeGreaterThan(11)
+    // The app's own record of the pill follows, so hover and clicks land on what is drawn.
+    await expect.poll(async () => (await snap(app)).bounds?.width).toBe(before.width + 30)
+    // And back: the pill never stays wider than its row either.
+    await pill.evaluate(el => el.querySelector('[data-testid="widget-wide"]')!.remove())
+    await expect.poll(async () => (await fit()).width).toBe(before.width)
+  } finally { await app.close() }
+})
+
 test('the header and expanded card share confirmed mute, across collapse, reload and pause', async ({}, testInfo) => {
   const { app, page } = await launch(undefined, 'slow', '--force-device-scale-factor=2')
   try {

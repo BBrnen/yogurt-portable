@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WidgetIntent, widgetContains, widgetDragLayout, widgetExpanded, widgetLayout, widgetRestLayout, widgetSettings, widgetSizedPill } from '../src/shared/widgetMorph'
+import { WidgetIntent, WidgetRow, widgetContains, widgetDragLayout, widgetExpanded, widgetLayout, widgetRestLayout, widgetSettings, widgetSizedPill } from '../src/shared/widgetMorph'
 import { WidgetModel } from '../src/main/widgetModel'
 
 describe('recorder hover intent', () => {
@@ -51,6 +51,35 @@ describe('recorder hover intent', () => {
     expect(intent.tick(1000)).toBeNull()
     intent.warning = false; intent.leave(1000)
     expect(intent.tick(1480)).toBe(false)
+  })
+})
+
+describe('recorder row width', () => {
+  it('asks for a new fit only when the row really changed width', () => {
+    const row = new WidgetRow()
+    row.fitted(49.3)
+    // The watcher's first report, and any repeat of it, is the width the pill already fits.
+    expect(row.moved(49.3)).toBe(false)
+    expect(row.moved(49.3004)).toBe(false)
+    // A wider font or badge while the clock keeps four characters.
+    expect(row.moved(52.1)).toBe(true)
+    row.fitted(52.1)
+    expect(row.moved(52.1)).toBe(false)
+    expect(row.moved(49.3)).toBe(true)
+  })
+  it('never asks for a fit before the first one, or for a row with no width', () => {
+    const row = new WidgetRow()
+    expect(row.moved(49.3)).toBe(false)
+    row.fitted(49.3)
+    expect(row.moved(0)).toBe(false)
+    expect(row.moved(Number.NaN)).toBe(false)
+  })
+  it('settles after one fit per width, however often the watcher reports', () => {
+    const row = new WidgetRow()
+    row.fitted(49.3)
+    let fits = 0
+    for (const width of [52.1, 52.1, 52.1, 52.1]) if (row.moved(width)) { fits++; row.fitted(width) }
+    expect(fits).toBe(1)
   })
 })
 

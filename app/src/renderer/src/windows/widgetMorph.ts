@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { WidgetIntent, widgetContains, widgetExpanded, widgetSizedPill, type WidgetLayout, type WidgetSurface } from '../../../shared/widgetMorph'
+import { WidgetIntent, WidgetRow, widgetContains, widgetExpanded, widgetSizedPill, type WidgetLayout, type WidgetSurface } from '../../../shared/widgetMorph'
 
 export function useWidgetMorph(card: React.RefObject<HTMLDivElement | null>, warning: boolean, time: string, muted: boolean) {
   const intent = useRef(new WidgetIntent()).current
@@ -9,6 +9,7 @@ export function useWidgetMorph(card: React.RefObject<HTMLDivElement | null>, war
   const keyboardFocus = useRef(false)
   const surface = useRef<WidgetSurface | null>(null)
   const collapsedWidth = useRef(0)
+  const row = useRef(new WidgetRow()).current
   const wake = useRef(() => {})
 
   useEffect(() => {
@@ -33,18 +34,30 @@ export function useWidgetMorph(card: React.RefObject<HTMLDivElement | null>, war
   useLayoutEffect(() => {
     const el = card.current
     if (!el || !layout) return
+    const readout = el.querySelector<HTMLElement>('.widget-readout')!
     // Measure the mounted row, including its badge, before the same React commit paints.
-    const box = open ? widgetExpanded(layout, warning)
-      : widgetSizedPill(layout, 26 + el.querySelector<HTMLElement>('.widget-readout')!.getBoundingClientRect().width)
-    Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, visibility: 'visible' })
-    if (!open) {
-      collapsedWidth.current = box.width
-      if (!intent.pressed && box.width !== layout.pill.width) window.yogurt.widget.size(box.width, 42)
+    const fit = () => {
+      const measured = readout.getBoundingClientRect().width
+      const box = open ? widgetExpanded(layout, warning) : widgetSizedPill(layout, 26 + measured)
+      Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, visibility: 'visible' })
+      if (!open) {
+        row.fitted(measured)
+        collapsedWidth.current = box.width
+        if (!intent.pressed && box.width !== layout.pill.width) window.yogurt.widget.size(box.width, 42)
+      }
+      surface.current = { ...box, radius: open ? 16 : 10 }
+      window.yogurt.widget.surface(surface.current)
+      wake.current()
     }
-    surface.current = { ...box, radius: open ? 16 : 10 }
-    window.yogurt.widget.surface(surface.current)
-    wake.current()
-  }, [layout, open, warning, muted, time.length]) // Tabular digits only change width when the clock gains a character.
+    fit()
+    if (open) return
+    // The clock's digits are all one width, so the clock only widens the row when it gains a character. A font that
+    // loads late, another display scale or a wider badge widens it too: watch the row, or the pill cuts the clock
+    // off until then. The row's width never follows the pill's, so fitting again cannot loop.
+    const watcher = new ResizeObserver(() => { if (row.moved(readout.getBoundingClientRect().width)) fit() })
+    watcher.observe(readout)
+    return () => watcher.disconnect()
+  }, [layout, open, warning, muted, time.length])
 
   useEffect(() => {
     let frame = 0, lastPoint = { x: -1, y: -1 }
