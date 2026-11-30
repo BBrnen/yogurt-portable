@@ -200,7 +200,7 @@ function Preview({ view, open }: { view: WidgetView; open: boolean }) {
   }
   const note = view.note
   const permission = widgetSettings(note)
-  return <div data-testid="widget-preview" className="widget-preview" role="region" aria-label={t('Live transcript')} inert={!open} aria-hidden={!open}>
+  return <div data-testid="widget-preview" className="widget-preview" role="region" aria-label={t('Transcript')} inert={!open} aria-hidden={!open}>
     <MicFeedback state={view.micState} />
     {note && <div className="widget-preview-warning" role="status">
       <p data-testid="widget-note" data-tone={note.tone}><TriangleAlert data-testid="widget-warning" size={14} aria-hidden="true" />{note.text}</p>
@@ -215,7 +215,7 @@ function Preview({ view, open }: { view: WidgetView; open: boolean }) {
       setBehind(!stick.current)
     }}>
       <div ref={content}>
-      {!loaded ? <Loading layout="transcript" testId="widget-preview-loading" /> : !grouped.length && <p className="widget-preview-empty">{failed ? t("Couldn't load the transcript. Open Yogurt to try again.") : view.transcriptionDeferred ? t('Yogurt will transcribe this call after you stop recording.') : t('Listening for speech…')}</p>}
+      {!loaded ? <Loading layout="transcript" testId="widget-preview-loading" /> : !grouped.length && <p className="widget-preview-empty">{failed ? t("Couldn't load the transcript. Open Yogurt to try again.") : view.transcriptionManual ? t('You can transcribe this call when you are ready.') : view.transcriptionDeferred ? t('Yogurt will transcribe this call after you stop recording.') : t('Listening for speech…')}</p>}
       {grouped.map((turn, i) => {
         const first = turn[0], me = first.track === 'me'
         const who = transcriptSpeaker(first)

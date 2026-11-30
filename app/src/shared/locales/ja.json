@@ -226,7 +226,6 @@
   "Light": "ライト",
   "Light theme": "ライトテーマ",
   "Listening for speech…": "話し声を待っています…",
-  "Live transcript": "ライブ文字起こし",
   "Loading calendars…": "カレンダーを読み込み中…",
   "Loading…": "読み込み中…",
   "Looking at your calendar…": "カレンダーを確認しています…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "録音の開始と終了は手動で行います。通話が始まっても Yogurt は開きません。",
   "System notifications": "システム通知",
   "Microphone access": "マイクへのアクセス",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "通話中のバッテリー消費を抑えるには、オフにします。録音を停止すると、Yogurt が文字起こしとノートを作成します。",
   "Yogurt will transcribe this call after you stop recording.": "録音を停止すると、Yogurt がこの通話を文字起こしします。",
   "Available when the transcript is ready.": "文字起こしが完了すると利用できます。",
   "API key": "API キー",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola BusinessとEnterprise向けです。GranolaでSettings → Connectors → API keysを開き、キーを作成してください。",
   "Finish signing in to Granola in your browser.": "ブラウザでGranolaへのサインインを完了してください。",
   "Import again": "再インポート",
-  "Import cancelled.": "インポートをキャンセルしました。"
+  "Import cancelled.": "インポートをキャンセルしました。",
+  "During the call": "通話中",
+  "After the call": "通話後",
+  "Manually": "手動",
+  "Yogurt transcribes while you record.": "Yogurtは録音中に文字起こしします。",
+  "Yogurt transcribes after you stop recording.": "Yogurtは録音停止後に文字起こしします。",
+  "You can transcribe each call when you are ready.": "各通話は好きなときに文字起こしできます。",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurtは文字起こしが完了すると要約を作成します。",
+  "You can generate each summary when you are ready.": "各要約は好きなときに作成できます。",
+  "You can transcribe this call when you are ready.": "この通話は好きなときに文字起こしできます。",
+  "You can generate a summary when you are ready.": "要約は好きなときに作成できます。",
+  "Battery, live transcript": "バッテリー、リアルタイム文字起こし"
 }

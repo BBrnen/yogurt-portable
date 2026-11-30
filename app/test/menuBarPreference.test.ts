@@ -102,5 +102,5 @@ it.each([
   expect(loadSettings(file)).toMatchObject({ theme: 'dark', [key]: false })
   set(true)
   expect(get()).toBe(true)
-  expect(loadSettings(file)).toEqual({ theme: 'dark' })
+  expect(loadSettings(file)).toEqual({ theme: 'dark', ...(key === 'liveTranscript' ? { transcriptionTiming: 'live' } : {}) })
 })

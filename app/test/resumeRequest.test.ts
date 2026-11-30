@@ -3,7 +3,7 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Ask } from '../src/renderer/src/components/Chat'
 import { NoteMenu } from '../src/renderer/src/components/NoteMenu'
-import { Note } from '../src/renderer/src/screens/Note'
+import { Note, ManualSummary } from '../src/renderer/src/screens/Note'
 import type { MeetingView, NoteView, SetupState } from '../src/shared/types'
 
 // Run the note's effects and handlers without mounting editors, a browser, or capture.
@@ -45,7 +45,7 @@ async function render() {
   }
   for (let i = 0; i < 6; i++) await Promise.resolve()
 }
-function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask): ReactElement<Record<string, unknown>> | undefined {
+function find(node: ReactNode, id: string | typeof NoteMenu | typeof Ask | typeof ManualSummary): ReactElement<Record<string, unknown>> | undefined {
   if (Array.isArray(node)) return node.map(child => find(child, id)).find(Boolean)
   if (!isValidElement<Record<string, unknown>>(node)) return
   return node.type === id || node.props.className === id || node.props.id === id || node.props['data-testid'] === id || node.props.testId === id ? node : find(node.props.children as ReactNode, id)
@@ -282,4 +282,28 @@ it.each(['waiting', 'writing', 'failed', 'empty', 'stopped', 'done'] as const)('
     expect(resume).toHaveBeenCalledExactlyOnceWith(meeting.id)
     expect(stopSummary).not.toHaveBeenCalled()
   }
+})
+
+it('offers manual generation in Summary and uses the same write path as the menu', async () => {
+  requested = undefined
+  meeting = { ...meeting, summaryManual: true }
+  notes = { ...notes, status: 'idle', mine: 'Keep this decision.' }
+  const writeAgain = vi.fn()
+  window.yogurt.notes.writeAgain = writeAgain
+  await render(); await render()
+  expect(find(tree, 'note-summary-tab')).toBeDefined()
+  ;(find(tree, 'note-summary-tab')!.props.onClick as (e: { detail: number }) => void)({ detail: 0 })
+  await render()
+  const empty = find(tree, ManualSummary)!
+  expect(empty.props.disabled).toBe(false)
+  const props = empty.props as Parameters<typeof ManualSummary>[0]
+  const html = renderToStaticMarkup(ManualSummary(props))
+  expect(html).toContain('workspace-button primary')
+  expect(html).toContain('Generate summary')
+  props.onGenerate()
+  await render()
+  expect(writeAgain).toHaveBeenCalledExactlyOnceWith(meeting.id, undefined)
+  meeting = { ...meeting, state: 'recording' }; meetingChanged()
+  await render(); await render()
+  expect(find(tree, 'note-summary-tab')).toBeUndefined()
 })

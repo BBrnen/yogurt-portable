@@ -232,7 +232,6 @@
   "Light": "Açık",
   "Light theme": "Açık tema",
   "Listening for speech…": "Konuşma bekleniyor…",
-  "Live transcript": "Canlı transkript",
   "Loading calendars…": "Takvimler yükleniyor…",
   "Loading…": "Yükleniyor…",
   "Looking at your calendar…": "Takviminize bakılıyor…",
@@ -821,7 +820,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Kayıtları kendiniz başlatıp bitirin. Bir arama başladığında Yogurt açılmaz.",
   "System notifications": "Sistem bildirimleri",
   "Microphone access": "Mikrofon erişimi",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Aramalarda pil tasarrufu yapmak için kapatın. Yogurt, kaydı durdurduğunuzda konuşma dökümünü ve notları hazırlar.",
   "Yogurt will transcribe this call after you stop recording.": "Kaydı durdurduğunuzda Yogurt bu aramanın dökümünü hazırlayacak.",
   "Available when the transcript is ready.": "Döküm hazır olduğunda kullanılabilir.",
   "API key": "API anahtarı",
@@ -862,5 +860,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business ve Enterprise içindir. Granola’da Settings → Connectors → API keys bölümünü açıp bir anahtar oluşturun.",
   "Finish signing in to Granola in your browser.": "Tarayıcınızda Granola’ya giriş yapmayı tamamlayın.",
   "Import again": "Yeniden içe aktar",
-  "Import cancelled.": "İçe aktarma iptal edildi."
+  "Import cancelled.": "İçe aktarma iptal edildi.",
+  "During the call": "Arama sırasında",
+  "After the call": "Aramadan sonra",
+  "Manually": "Elle",
+  "Yogurt transcribes while you record.": "Yogurt, kayıt sırasında konuşmayı yazıya döker.",
+  "Yogurt transcribes after you stop recording.": "Yogurt, kaydı durdurduktan sonra konuşmayı yazıya döker.",
+  "You can transcribe each call when you are ready.": "Hazır olduğunuzda her aramayı yazıya dökebilirsiniz.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt, döküm hazır olduğunda bir özet yazar.",
+  "You can generate each summary when you are ready.": "Hazır olduğunuzda her özeti oluşturabilirsiniz.",
+  "You can transcribe this call when you are ready.": "Hazır olduğunuzda bu aramayı yazıya dökebilirsiniz.",
+  "You can generate a summary when you are ready.": "Hazır olduğunuzda bir özet oluşturabilirsiniz.",
+  "Battery, live transcript": "pil, canlı döküm"
 }

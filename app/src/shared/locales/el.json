@@ -232,7 +232,6 @@
   "Light": "Ανοιχτό",
   "Light theme": "Ανοιχτό θέμα",
   "Listening for speech…": "Αναμονή για ομιλία…",
-  "Live transcript": "Ζωντανή απομαγνητοφώνηση",
   "Loading calendars…": "Φόρτωση ημερολογίων…",
   "Loading…": "Φόρτωση…",
   "Looking at your calendar…": "Έλεγχος του ημερολογίου σας…",
@@ -839,7 +838,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Ξεκινήστε και τερματίστε εσείς τις εγγραφές. Το Yogurt δεν θα ανοίγει όταν ξεκινά μια κλήση.",
   "System notifications": "Ειδοποιήσεις συστήματος",
   "Microphone access": "Πρόσβαση στο μικρόφωνο",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Απενεργοποιήστε αυτή την επιλογή για εξοικονόμηση μπαταρίας στις κλήσεις. Το Yogurt ετοιμάζει την απομαγνητοφώνηση και τις σημειώσεις αφού σταματήσετε την εγγραφή.",
   "Yogurt will transcribe this call after you stop recording.": "Το Yogurt θα απομαγνητοφωνήσει την κλήση αφού σταματήσετε την εγγραφή.",
   "Available when the transcript is ready.": "Διαθέσιμο μόλις ολοκληρωθεί η απομαγνητοφώνηση.",
   "API key": "Κλειδί API",
@@ -880,5 +878,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Για Granola Business και Enterprise. Στο Granola, ανοίξτε Settings → Connectors → API keys και δημιουργήστε ένα κλειδί.",
   "Finish signing in to Granola in your browser.": "Ολοκληρώστε τη σύνδεση στο Granola στο πρόγραμμα περιήγησης.",
   "Import again": "Εισαγωγή ξανά",
-  "Import cancelled.": "Η εισαγωγή ακυρώθηκε."
+  "Import cancelled.": "Η εισαγωγή ακυρώθηκε.",
+  "During the call": "Κατά την κλήση",
+  "After the call": "Μετά την κλήση",
+  "Manually": "Μη αυτόματα",
+  "Yogurt transcribes while you record.": "Το Yogurt απομαγνητοφωνεί όσο ηχογραφείτε.",
+  "Yogurt transcribes after you stop recording.": "Το Yogurt απομαγνητοφωνεί αφού σταματήσετε την ηχογράφηση.",
+  "You can transcribe each call when you are ready.": "Μπορείτε να απομαγνητοφωνήσετε κάθε κλήση όταν είστε έτοιμοι.",
+  "Yogurt writes a summary when the transcript is ready.": "Το Yogurt γράφει μια σύνοψη όταν η απομαγνητοφώνηση είναι έτοιμη.",
+  "You can generate each summary when you are ready.": "Μπορείτε να δημιουργήσετε κάθε σύνοψη όταν είστε έτοιμοι.",
+  "You can transcribe this call when you are ready.": "Μπορείτε να απομαγνητοφωνήσετε αυτή την κλήση όταν είστε έτοιμοι.",
+  "You can generate a summary when you are ready.": "Μπορείτε να δημιουργήσετε μια σύνοψη όταν είστε έτοιμοι.",
+  "Battery, live transcript": "μπαταρία, ζωντανή απομαγνητοφώνηση"
 }

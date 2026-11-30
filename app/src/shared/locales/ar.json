@@ -240,7 +240,6 @@
   "Light": "فاتح",
   "Light theme": "المظهر الفاتح",
   "Listening for speech…": "في انتظار الكلام…",
-  "Live transcript": "النص المباشر",
   "Loading calendars…": "جارٍ تحميل التقويمات…",
   "Loading…": "جارٍ التحميل…",
   "Looking at your calendar…": "جارٍ الاطلاع على تقويمك…",
@@ -896,7 +895,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "ابدأ التسجيلات وأنهِها بنفسك. لن يُفتح Yogurt عند بدء مكالمة.",
   "System notifications": "إشعارات النظام",
   "Microphone access": "الوصول إلى الميكروفون",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "أوقف هذا الخيار لتوفير شحن البطارية أثناء المكالمات. يكتب Yogurt النص والملاحظات بعد إيقاف التسجيل.",
   "Yogurt will transcribe this call after you stop recording.": "سيفرّغ Yogurt هذه المكالمة نصيًا بعد إيقاف التسجيل.",
   "Available when the transcript is ready.": "متاح عندما يصبح النص جاهزًا.",
   "API key": "مفتاح API",
@@ -941,5 +939,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "لخطتي Granola Business وEnterprise. في Granola، افتح Settings → Connectors → API keys وأنشئ مفتاحًا.",
   "Finish signing in to Granola in your browser.": "أكمل تسجيل الدخول إلى Granola في متصفحك.",
   "Import again": "استيراد مجددًا",
-  "Import cancelled.": "أُلغي الاستيراد."
+  "Import cancelled.": "أُلغي الاستيراد.",
+  "During the call": "أثناء المكالمة",
+  "After the call": "بعد المكالمة",
+  "Manually": "يدويًا",
+  "Yogurt transcribes while you record.": "يفرّغ Yogurt الكلام أثناء التسجيل.",
+  "Yogurt transcribes after you stop recording.": "يفرّغ Yogurt الكلام بعد إيقاف التسجيل.",
+  "You can transcribe each call when you are ready.": "يمكنك تفريغ كل مكالمة عندما تكون مستعدًا.",
+  "Yogurt writes a summary when the transcript is ready.": "يكتب Yogurt ملخصًا عندما يصبح النص جاهزًا.",
+  "You can generate each summary when you are ready.": "يمكنك إنشاء كل ملخص عندما تكون مستعدًا.",
+  "You can transcribe this call when you are ready.": "يمكنك تفريغ هذه المكالمة عندما تكون مستعدًا.",
+  "You can generate a summary when you are ready.": "يمكنك إنشاء ملخص عندما تكون مستعدًا.",
+  "Battery, live transcript": "البطارية، التفريغ المباشر"
 }

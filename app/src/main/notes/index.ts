@@ -238,7 +238,7 @@ export function hookNotes(p: {
   const afterStop = new Map<string, Promise<void>>()
   p.onStop((m) => {
     // The saved recording queues its notes when the full transcript is ready.
-    if (m.transcriptionDeferred) return
+    if (m.transcriptionDeferred || m.summaryManual) return
     stopped.delete(m.id)
     set(m.id, 'waiting')
     const done = Promise.resolve().then(async () => {
@@ -302,6 +302,7 @@ export function hookNotes(p: {
      * again on their own, once the changes settle, out of sight. Edited notes keep the "People changed" hint instead.
      */
     applyPeople(id: string, retitle = true) {
+      if (p.store.meeting(id)?.summaryManual) { p.send(view(id)); return }
       const refreshTitle = retitle || rewriteTimers.has(id)
       clearTimeout(rewriteTimers.get(id)); rewriteTimers.delete(id)
       const due = () => { const n = currentNotes(id); return !resuming.has(id) && p.store.meeting(id)?.state !== 'recording' && n.enhanced != null && !n.edited && !live.has(id) && !rewriting.has(id) && changedMembership(id) != null }
@@ -356,7 +357,7 @@ export function hookNotes(p: {
     },
     /** at launch: meetings a quit or crash left without notes get them now, one at a time */
     recover() {
-      for (const m of p.store.unenhancedMeetings()) if (!live.has(m.id) && !resuming.has(m.id)) void queueWrite(m.id)
+      for (const m of p.store.unenhancedMeetings()) if (!m.summaryManual && !live.has(m.id) && !resuming.has(m.id)) void queueWrite(m.id)
     },
   }
   return notes

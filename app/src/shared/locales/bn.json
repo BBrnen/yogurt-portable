@@ -232,7 +232,6 @@
   "Light": "লাইট",
   "Light theme": "লাইট থিম",
   "Listening for speech…": "কথার অপেক্ষায়…",
-  "Live transcript": "লাইভ ট্রান্সক্রিপ্ট",
   "Loading calendars…": "ক্যালেন্ডার লোড হচ্ছে…",
   "Loading…": "লোড হচ্ছে…",
   "Looking at your calendar…": "আপনার ক্যালেন্ডার দেখা হচ্ছে…",
@@ -821,7 +820,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "নিজেই রেকর্ডিং শুরু ও শেষ করুন। কল শুরু হলে Yogurt খুলবে না।",
   "System notifications": "সিস্টেম বিজ্ঞপ্তি",
   "Microphone access": "মাইক্রোফোন ব্যবহারের অনুমতি",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "কল চলাকালীন ব্যাটারি বাঁচাতে এটি বন্ধ রাখুন। রেকর্ডিং থামালে Yogurt প্রতিলিপি ও নোট লিখবে।",
   "Yogurt will transcribe this call after you stop recording.": "রেকর্ডিং থামালে Yogurt এই কলের প্রতিলিপি লিখবে।",
   "Available when the transcript is ready.": "প্রতিলিপি তৈরি হলে ব্যবহার করা যাবে।",
   "API key": "API কী",
@@ -862,5 +860,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business ও Enterprise-এর জন্য। Granola-তে Settings → Connectors → API keys খুলে একটি কী তৈরি করুন।",
   "Finish signing in to Granola in your browser.": "ব্রাউজারে Granola-তে সাইন ইন করা শেষ করুন।",
   "Import again": "আবার আমদানি করুন",
-  "Import cancelled.": "আমদানি বাতিল করা হয়েছে।"
+  "Import cancelled.": "আমদানি বাতিল করা হয়েছে।",
+  "During the call": "কল চলাকালীন",
+  "After the call": "কলের পরে",
+  "Manually": "নিজে থেকে",
+  "Yogurt transcribes while you record.": "আপনি রেকর্ড করার সময় Yogurt প্রতিলিপি তৈরি করে।",
+  "Yogurt transcribes after you stop recording.": "রেকর্ডিং বন্ধ করার পরে Yogurt প্রতিলিপি তৈরি করে।",
+  "You can transcribe each call when you are ready.": "আপনি প্রস্তুত হলে প্রতিটি কলের প্রতিলিপি তৈরি করতে পারেন।",
+  "Yogurt writes a summary when the transcript is ready.": "প্রতিলিপি প্রস্তুত হলে Yogurt সারাংশ লেখে।",
+  "You can generate each summary when you are ready.": "আপনি প্রস্তুত হলে প্রতিটি সারাংশ তৈরি করতে পারেন।",
+  "You can transcribe this call when you are ready.": "আপনি প্রস্তুত হলে এই কলের প্রতিলিপি তৈরি করতে পারেন।",
+  "You can generate a summary when you are ready.": "আপনি প্রস্তুত হলে একটি সারাংশ তৈরি করতে পারেন।",
+  "Battery, live transcript": "ব্যাটারি, সরাসরি প্রতিলিপি"
 }
