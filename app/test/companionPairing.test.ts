@@ -67,6 +67,32 @@ describe('companion pairing', () => {
     expect(c.status()).toEqual({ paired: null, pairing: null, pairingClosed: null, error: null, connected: false, syncing: false })
   })
 
+  it('clears the network hint when announcements recover or an authenticated phone connects', async () => {
+    const advertiser: Advertiser = { publish: () => {}, stop: () => {} }
+    const { c } = await make({ advertiser })
+    const { code } = await c.startPairing()
+    advertiser.onFailure?.()
+    expect(c.status().error).toBe('network')
+    advertiser.onRecovery?.()
+    expect(c.status().error).toBeNull()
+    advertiser.onFailure?.()
+    const phone = generateKeyPair()
+    const paired = await pairAsPhone(c.port()!, code, phone)
+    expect(paired.result).toEqual({ type: 'pairOk' })
+    const connected = await session(c.port()!, phone, paired.desktop!.key)
+    try {
+      expect(c.status()).toMatchObject({ connected: false, error: 'network' })
+      expect((await connected.request('hello', { appVersion: '1', schema: 1 })).type).toBe('ok')
+      expect(c.status()).toMatchObject({ connected: true, error: null })
+      // An advertisement failure cannot say the phone cannot see a computer it is connected to.
+      advertiser.onFailure?.()
+      expect(c.status().error).toBeNull()
+    } finally {
+      connected.close()
+      await connected.raw.closed
+    }
+  })
+
   it('pairs with the right code: the phone is stored, the advert says pairing=0 and the phone has the desktop key', async () => {
     const { c, store, adverts } = await make()
     const { code } = await c.startPairing()
