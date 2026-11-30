@@ -406,7 +406,7 @@ it('backs up and restores meetings without audio, retaining text, folders and pe
   const absent = fill(from, 'No audio folder', 'launch'), empty = fill(from, 'Deleted audio', 'design')
   mkdirSync(join(meetingsDir, empty.id), { recursive: true })
   const folder = from.createFolder('Work'); from.addToFolder(folder.id, absent.id)
-  from.updateMeeting(absent.id, { transcriptionPending: true })
+  from.updateMeeting(absent.id, { transcriptionPending: true, transcriptionDeferred: true, transcriptionState: 'manual', summaryManual: true })
   const zip = join(root, 'backup.zip'), restored = join(tmp(), 'meetings')
   await exportBackup({ db: from.db, meetingsDir, out: zip, appVersion: 'test' })
   expect(await importBackup({ db: into.db, meetingsDir: restored, zip })).toEqual({ ok: true, added: 2, skipped: 0 })
@@ -420,7 +420,7 @@ it('backs up and restores meetings without audio, retaining text, folders and pe
     expect(into.notes(m.id)).toEqual(from.notes(m.id))
   }
   expect(into.folders()[0].count).toBe(1)
-  expect(into.meeting(absent.id)?.transcriptionPending).toBe(true)
+  expect(into.meeting(absent.id)).toMatchObject({ transcriptionPending: true, transcriptionDeferred: true, transcriptionState: 'manual', summaryManual: true })
   expect(into.search('launch plan', 10).map(h => h.meetingId)).toContain(absent.id)
 })
 

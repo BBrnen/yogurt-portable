@@ -4,6 +4,7 @@ import type { Meeting, Person, Store } from './store'
 import type { MeetingView } from '../shared/types'
 import { t } from '../shared/i18n'
 import { sourceOf } from './titles'
+import { transcriptionTimingSetting, summaryTimingSetting, type Settings } from './settings'
 
 /**
  * A meeting's life: optionally prepare a note, start recording, then stop (state stopped, end time).
@@ -36,12 +37,21 @@ function run(list: Hook[], m: RecordingStart) {
   for (const fn of [...list]) { try { fn(m) } catch (e) { console.error('meeting hook failed', e) } }
 }
 
-let liveTranscript = () => true
-export function initMeetings(s: Store, live = () => true) { store = s; liveTranscript = live; active = null; clock = null; pendingStops.clear() }
+let timing: () => Settings = () => ({})
+export function initMeetings(s: Store, settings: () => Settings | boolean = () => ({})) {
+  store = s; timing = () => { const value = settings(); return typeof value === 'boolean' ? { liveTranscript: value } : value }
+  active = null; clock = null; pendingStops.clear()
+}
 function recordingMode(previous?: Meeting) {
+  const settings = timing(), transcribe = transcriptionTimingSetting(settings)
+  const pending = previous?.transcriptionDeferred && previous.transcriptionPending
   // Appending live lines beyond an unfinished batch would skip the earlier audio on its next pass.
-  if (!liveTranscript() || (previous?.transcriptionDeferred && previous.transcriptionPending)) return { transcriptionDeferred: true, transcriptionPending: true }
-  return { transcriptionDeferred: false }
+  return {
+    summaryManual: summaryTimingSetting(settings) === 'manual',
+    transcriptionDeferred: transcribe !== 'live' || !!pending,
+    ...(transcribe !== 'live' || pending ? { transcriptionPending: true } : {}),
+    transcriptionState: transcribe === 'manual' || (pending && previous.transcriptionState === 'manual') ? 'manual' as const : null,
+  }
 }
 export const activeMeeting = (): Meeting | null => active
 export const stopSavePending = (id: string): boolean => pendingStops.has(id)
@@ -182,7 +192,7 @@ export function retryStopSave(id: string): boolean {
   const m = latestStopped(pending)
   pendingStops.set(id, m)
   try {
-    store!.updateMeeting(id, { state: 'stopped', endedAt: m.endedAt, ...(m.transcriptionDeferred ? { transcriptionState: 'queued' } : {}), ...(m.durationMs == null ? {} : { durationMs: m.durationMs }) })
+    store!.updateMeeting(id, { state: 'stopped', endedAt: m.endedAt, ...(m.transcriptionDeferred ? { transcriptionState: m.transcriptionState === 'manual' ? 'manual' : 'queued' } : {}), ...(m.durationMs == null ? {} : { durationMs: m.durationMs }) })
     pendingStops.delete(id)
   } catch (e) {
     console.error('recording stopped but its end time was not saved', id, e)

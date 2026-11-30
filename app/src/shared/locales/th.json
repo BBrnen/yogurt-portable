@@ -226,7 +226,6 @@
   "Light": "สว่าง",
   "Light theme": "ธีมสว่าง",
   "Listening for speech…": "กำลังรอเสียงพูด…",
-  "Live transcript": "ถอดความสด",
   "Loading calendars…": "กำลังโหลดปฏิทิน…",
   "Loading…": "กำลังโหลด…",
   "Looking at your calendar…": "กำลังดูปฏิทินของคุณ…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "เริ่มและหยุดบันทึกเสียงด้วยตนเอง Yogurt จะไม่เปิดขึ้นเมื่อเริ่มการโทร",
   "System notifications": "การแจ้งเตือนของระบบ",
   "Microphone access": "การเข้าถึงไมโครโฟน",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "ปิดเพื่อประหยัดแบตเตอรี่ระหว่างการโทร Yogurt จะถอดเสียงและเขียนโน้ตหลังจากที่คุณหยุดบันทึก",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt จะถอดเสียงสายนี้หลังจากที่คุณหยุดบันทึก",
   "Available when the transcript is ready.": "ใช้งานได้เมื่อถอดเสียงเสร็จแล้ว",
   "API key": "คีย์ API",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "สำหรับ Granola Business และ Enterprise ใน Granola ให้เปิด Settings → Connectors → API keys แล้วสร้างคีย์",
   "Finish signing in to Granola in your browser.": "ลงชื่อเข้าใช้ Granola ในเบราว์เซอร์ให้เสร็จ",
   "Import again": "นำเข้าอีกครั้ง",
-  "Import cancelled.": "ยกเลิกการนำเข้าแล้ว"
+  "Import cancelled.": "ยกเลิกการนำเข้าแล้ว",
+  "During the call": "ระหว่างการโทร",
+  "After the call": "หลังการโทร",
+  "Manually": "ด้วยตนเอง",
+  "Yogurt transcribes while you record.": "Yogurt ถอดเสียงขณะคุณบันทึก",
+  "Yogurt transcribes after you stop recording.": "Yogurt ถอดเสียงหลังคุณหยุดบันทึก",
+  "You can transcribe each call when you are ready.": "คุณสามารถถอดเสียงแต่ละสายได้เมื่อพร้อม",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt เขียนสรุปเมื่อถอดเสียงเสร็จ",
+  "You can generate each summary when you are ready.": "คุณสามารถสร้างสรุปแต่ละรายการได้เมื่อพร้อม",
+  "You can transcribe this call when you are ready.": "คุณสามารถถอดเสียงสายนี้ได้เมื่อพร้อม",
+  "You can generate a summary when you are ready.": "คุณสามารถสร้างสรุปได้เมื่อพร้อม",
+  "Battery, live transcript": "แบตเตอรี่, การถอดเสียงสด"
 }

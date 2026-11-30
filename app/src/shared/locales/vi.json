@@ -226,7 +226,6 @@
   "Light": "Sáng",
   "Light theme": "Giao diện sáng",
   "Listening for speech…": "Đang chờ giọng nói…",
-  "Live transcript": "Chép lời trực tiếp",
   "Loading calendars…": "Đang tải lịch…",
   "Loading…": "Đang tải…",
   "Looking at your calendar…": "Đang xem lịch của bạn…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Tự bắt đầu và kết thúc bản ghi. Yogurt sẽ không mở khi cuộc gọi bắt đầu.",
   "System notifications": "Thông báo hệ thống",
   "Microphone access": "Quyền truy cập micrô",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Tắt để tiết kiệm pin trong cuộc gọi. Yogurt sẽ tạo bản chép lời và ghi chú sau khi bạn dừng ghi âm.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt sẽ chép lời cuộc gọi này sau khi bạn dừng ghi âm.",
   "Available when the transcript is ready.": "Có thể sử dụng khi bản chép lời đã sẵn sàng.",
   "API key": "Khóa API",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Dành cho Granola Business và Enterprise. Trong Granola, mở Settings → Connectors → API keys và tạo khóa.",
   "Finish signing in to Granola in your browser.": "Hoàn tất đăng nhập Granola trong trình duyệt.",
   "Import again": "Nhập lại",
-  "Import cancelled.": "Đã hủy nhập."
+  "Import cancelled.": "Đã hủy nhập.",
+  "During the call": "Trong cuộc gọi",
+  "After the call": "Sau cuộc gọi",
+  "Manually": "Thủ công",
+  "Yogurt transcribes while you record.": "Yogurt chép lời trong khi bạn ghi âm.",
+  "Yogurt transcribes after you stop recording.": "Yogurt chép lời sau khi bạn dừng ghi âm.",
+  "You can transcribe each call when you are ready.": "Bạn có thể chép lời từng cuộc gọi khi sẵn sàng.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt viết bản tóm tắt khi bản chép lời đã sẵn sàng.",
+  "You can generate each summary when you are ready.": "Bạn có thể tạo từng bản tóm tắt khi sẵn sàng.",
+  "You can transcribe this call when you are ready.": "Bạn có thể chép lời cuộc gọi này khi sẵn sàng.",
+  "You can generate a summary when you are ready.": "Bạn có thể tạo bản tóm tắt khi sẵn sàng.",
+  "Battery, live transcript": "pin, chép lời trực tiếp"
 }
