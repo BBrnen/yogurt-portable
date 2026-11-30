@@ -46,6 +46,26 @@ describe('proxyAwareFetch', () => {
     expect(system).not.toHaveBeenCalled()
     expect(node).toHaveBeenCalledTimes(2)
   })
+  it('goes straight out when the proxy itself is not there (a proxy app that was closed, an old HTTPS_PROXY)', async () => {
+    for (const code of ['net::ERR_PROXY_CONNECTION_FAILED', 'net::ERR_TUNNEL_CONNECTION_FAILED', 'net::ERR_SOCKS_CONNECTION_FAILED']) {
+      const node = vi.fn(async () => ok()); const log = vi.fn(); const init = { headers: { Range: 'bytes=5-' } }
+      const f = proxyAwareFetch({ resolveProxy: async () => 'PROXY 127.0.0.1:9', systemFetch: async () => { throw new Error(code) }, nodeFetch: node, log })
+      await f('https://x.test/f.bin', init); await f('https://x.test/f.bin', init)
+      expect(node).toHaveBeenCalledTimes(2)
+      expect(node).toHaveBeenCalledWith('https://x.test/f.bin', init)
+      // the route, then once that the proxy did not answer
+      expect(log.mock.calls.map((c) => c[0]).filter((l) => l.includes(code))).toHaveLength(1)
+    }
+  })
+  it('does not go around a proxy that works: other errors, and a cancelled download, stay errors', async () => {
+    const node = vi.fn(async () => ok())
+    const reset = proxyAwareFetch({ resolveProxy: async () => 'PROXY 127.0.0.1:7890', systemFetch: async () => { throw new Error('net::ERR_CONNECTION_RESET') }, nodeFetch: node, log: () => {} })
+    await expect(reset('https://x.test/f.bin')).rejects.toThrow('ERR_CONNECTION_RESET')
+    const ac = new AbortController(); ac.abort()
+    const cancelled = proxyAwareFetch({ resolveProxy: async () => 'PROXY 127.0.0.1:9', systemFetch: async () => { throw new Error('net::ERR_PROXY_CONNECTION_FAILED') }, nodeFetch: node, log: () => {} })
+    await expect(cancelled('https://x.test/f.bin', { signal: ac.signal })).rejects.toThrow('ERR_PROXY_CONNECTION_FAILED')
+    expect(node).not.toHaveBeenCalled()
+  })
   it('logs the route once, and again only when it changes', async () => {
     const log = vi.fn(); let answer = 'PROXY 127.0.0.1:7890'
     const f = proxyAwareFetch({ resolveProxy: async () => answer, systemFetch: async () => ok(), nodeFetch: async () => ok(), log })

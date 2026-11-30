@@ -14,14 +14,19 @@ export type ProxyDeps = {
 
 export const usesProxy = (answer: string): boolean => !!answer.trim() && !/^\s*DIRECT\b/i.test(answer)
 
+/** the proxy could not be reached or would not carry the request; never an error from the site itself */
+const PROXY_DOWN = /net::ERR_(PROXY_CONNECTION_FAILED|TUNNEL_CONNECTION_FAILED|SOCKS_CONNECTION_FAILED|SOCKS_CONNECTION_HOST_UNREACHABLE|NO_SUPPORTED_PROXIES|MANDATORY_PROXY_CONFIGURATION_FAILED|PROXY_AUTH_UNSUPPORTED|PROXY_AUTH_REQUESTED|PROXY_CERTIFICATE_INVALID)/
+
 /**
  * Node's own fetch never looks at the system proxy. Behind Clash, v2rayN or a company proxy in "system proxy" mode the
  * browser worked while the model downloads went straight out and were cut (#199). So each request asks the system
  * first: with a proxy it goes through the system's network, without one it stays on Node's fetch exactly as before.
+ * A proxy that isn't there falls back to Node's fetch too, so a stale setting never breaks what worked without it.
  */
 export function proxyAwareFetch(deps: ProxyDeps): Fetch {
   const log = deps.log ?? ((line) => console.info('NET', line))
   let last: string | undefined
+  let lastDown: string | undefined
   return async (url, init) => {
     let answer = 'DIRECT'
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -32,7 +37,17 @@ export function proxyAwareFetch(deps: ProxyDeps): Fetch {
     const route = proxied ? `downloads go through the system proxy (${answer.trim()})` : 'downloads go straight out: the system has no proxy set'
     if (route !== last) { last = route; log(route) }
     // no-store: the system's network would otherwise keep its own copy of what it downloads
-    return proxied ? deps.systemFetch(url, { ...init, cache: 'no-store' }) : (deps.nodeFetch ?? fetch)(url, init)
+    const node = deps.nodeFetch ?? fetch
+    if (!proxied) return node(url, init)
+    try {
+      return await deps.systemFetch(url, { ...init, cache: 'no-store' })
+    } catch (err) {
+      const down = PROXY_DOWN.exec(err instanceof Error ? err.message : String(err))
+      if (!down || init?.signal?.aborted) throw err
+      // the proxy itself isn't there (its app was closed, an old HTTPS_PROXY): what worked without it still does
+      if (down[0] !== lastDown) { lastDown = down[0]; log(`the system proxy did not answer (${down[0]}): downloads go straight out`) }
+      return node(url, init)
+    }
   }
 }
 
