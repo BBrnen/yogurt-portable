@@ -585,3 +585,18 @@ it('keeps where an imported meeting came from, and its id there, so it is brough
   expect(s.meetingFromSource('import', 'granola-123')?.id).toBe(m.id)
   expect(s.meetingFromSource('import', 'other')).toBeUndefined()
 })
+
+it.each(['manual', 'queued', 'stopped'] as const)('recording startup clears obsolete transcription work while respecting %s', state => {
+  const s = fresh()
+  const m = s.createMeeting({ ...base, startedAt: 1, transcriptionPending: true, transcriptionState: state })
+  const line = { meetingId: m.id, track: 'them' as const, startMs: 0, endMs: 1000, text: 'Saved words.', speaker: null }
+  s.addSegments([line])
+  s.beginTranscriptionReplacement(m.id)
+  s.addTranscriptionDraft(m.id, [{ ...line, text: 'Unfinished replacement.' }])
+  s.clearTranscriptionState(m.id)
+  expect(s.meeting(m.id)?.transcriptionState).toBe(state === 'manual' ? 'manual' : undefined)
+  expect(s.meeting(m.id)?.transcriptionAgain).toBeUndefined()
+  expect(s.meeting(m.id)?.transcriptionPending).toBe(true)
+  expect(s.transcriptionDraft(m.id)).toEqual([])
+  expect(s.segments(m.id)).toMatchObject([line])
+})

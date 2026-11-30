@@ -232,7 +232,6 @@
   "Light": "Vaalea",
   "Light theme": "Vaalea teema",
   "Listening for speech…": "Odotetaan puhetta…",
-  "Live transcript": "Reaaliaikainen litterointi",
   "Loading calendars…": "Ladataan kalentereita…",
   "Loading…": "Ladataan…",
   "Looking at your calendar…": "Katsotaan kalenteriasi…",
@@ -842,7 +841,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Aloita ja lopeta tallennukset itse. Yogurt ei avaudu puhelun alkaessa.",
   "System notifications": "Järjestelmän ilmoitukset",
   "Microphone access": "Mikrofonin käyttöoikeus",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Poista käytöstä säästääksesi akkua puheluiden aikana. Yogurt tekee litteroinnin ja muistiinpanot, kun lopetat tallennuksen.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt litteroi tämän puhelun, kun lopetat tallennuksen.",
   "Available when the transcript is ready.": "Käytettävissä, kun litterointi on valmis.",
   "API key": "API-avain",
@@ -883,5 +881,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business- ja Enterprise-tilauksille. Avaa Granolassa Settings → Connectors → API keys ja luo avain.",
   "Finish signing in to Granola in your browser.": "Viimeistele Granolaan kirjautuminen selaimessa.",
   "Import again": "Tuo uudelleen",
-  "Import cancelled.": "Tuonti peruutettu."
+  "Import cancelled.": "Tuonti peruutettu.",
+  "During the call": "Puhelun aikana",
+  "After the call": "Puhelun jälkeen",
+  "Manually": "Manuaalisesti",
+  "Yogurt transcribes while you record.": "Yogurt litteroi tallennuksen aikana.",
+  "Yogurt transcribes after you stop recording.": "Yogurt litteroi, kun lopetat tallennuksen.",
+  "You can transcribe each call when you are ready.": "Voit litteroida kunkin puhelun, kun olet valmis.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt kirjoittaa yhteenvedon, kun litterointi on valmis.",
+  "You can generate each summary when you are ready.": "Voit luoda kunkin yhteenvedon, kun olet valmis.",
+  "You can transcribe this call when you are ready.": "Voit litteroida tämän puhelun, kun olet valmis.",
+  "You can generate a summary when you are ready.": "Voit luoda yhteenvedon, kun olet valmis.",
+  "Battery, live transcript": "akku, reaaliaikainen litterointi"
 }

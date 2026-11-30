@@ -226,7 +226,6 @@
   "Light": "라이트",
   "Light theme": "밝은 테마",
   "Listening for speech…": "말소리를 기다리는 중…",
-  "Live transcript": "실시간 녹취록",
   "Loading calendars…": "캘린더를 불러오는 중…",
   "Loading…": "불러오는 중…",
   "Looking at your calendar…": "캘린더를 확인하는 중…",
@@ -791,7 +790,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "녹음을 직접 시작하고 종료하세요. 통화가 시작되어도 Yogurt가 열리지 않습니다.",
   "System notifications": "시스템 알림",
   "Microphone access": "마이크 접근 권한",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "통화 중 배터리를 절약하려면 끄세요. 녹음을 멈추면 Yogurt가 대화록과 노트를 작성합니다.",
   "Yogurt will transcribe this call after you stop recording.": "녹음을 멈추면 Yogurt가 이 통화의 대화록을 작성합니다.",
   "Available when the transcript is ready.": "대화록이 준비되면 사용할 수 있습니다.",
   "API key": "API 키",
@@ -829,5 +827,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Granola Business 및 Enterprise용입니다. Granola에서 Settings → Connectors → API keys를 열고 키를 만드세요.",
   "Finish signing in to Granola in your browser.": "브라우저에서 Granola 로그인을 완료하세요.",
   "Import again": "다시 가져오기",
-  "Import cancelled.": "가져오기가 취소되었습니다."
+  "Import cancelled.": "가져오기가 취소되었습니다.",
+  "During the call": "통화 중",
+  "After the call": "통화 후",
+  "Manually": "수동",
+  "Yogurt transcribes while you record.": "Yogurt가 녹음 중에 텍스트로 변환합니다.",
+  "Yogurt transcribes after you stop recording.": "Yogurt가 녹음을 중지한 후 텍스트로 변환합니다.",
+  "You can transcribe each call when you are ready.": "준비되면 각 통화를 텍스트로 변환할 수 있습니다.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt가 텍스트 변환이 완료되면 요약을 작성합니다.",
+  "You can generate each summary when you are ready.": "준비되면 각 요약을 생성할 수 있습니다.",
+  "You can transcribe this call when you are ready.": "준비되면 이 통화를 텍스트로 변환할 수 있습니다.",
+  "You can generate a summary when you are ready.": "준비되면 요약을 생성할 수 있습니다.",
+  "Battery, live transcript": "배터리, 실시간 녹취록"
 }

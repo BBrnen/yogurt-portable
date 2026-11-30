@@ -437,14 +437,14 @@ describe('when whisper cannot keep up', () => {
   }
   const quietly = () => { const w = vi.spyOn(console, 'warn').mockImplementation(() => {}); return () => w.mockRestore() }
 
-  it.each<{ name: string; installed: Installed; spoken: Spoken; parakeet?: { model: string; lid: string } }>([
+  it.each([
     { name: 'live-capable whisper', installed: { asr: '/model.bin' }, spoken: 'en' },
-    { name: 'automatic after-meeting whisper', installed: { asr: '/model.bin', asrAfterMeeting: true }, spoken: 'en' },
-    { name: 'stronger multilingual whisper on the processor', installed: { asr: '/base.bin', asrMulti: '/small.bin', asrMultiCpu: true }, spoken: 'multi' },
-    { name: 'Parakeet with after-meeting whisper', installed: { asr: '/model.bin', asrAfterMeeting: true }, spoken: 'en', parakeet: { model: '/parakeet.bin', lid: '/base.bin' } },
-  ])('Live transcript off with $name uses the saved queue once and starts no speech until Stop', async ({ installed, spoken, parakeet }) => {
+    { name: 'automatic after-meeting whisper', installed: { asr: '/model.bin', asrAfterMeeting: true as const }, spoken: 'en' },
+    { name: 'stronger multilingual whisper on the processor', installed: { asr: '/base.bin', asrMulti: '/small.bin', asrMultiCpu: true as const }, spoken: 'multi' },
+    { name: 'Parakeet with after-meeting whisper', installed: { asr: '/model.bin', asrAfterMeeting: true as const }, spoken: 'en', parakeet: { model: '/parakeet.bin', lid: '/base.bin' } },
+  ].flatMap(config => (['after-call', 'manual'] as const).map(timing => ({ ...config, timing }))))('$timing with $name uses the saved queue once without live speech', async ({ installed, spoken, parakeet, timing }) => {
     let live = false
-    initMeetings(store, () => live)
+    initMeetings(store, () => ({ transcriptionTiming: live ? 'live' : timing }))
     const speech = vi.fn(() => 'en-US')
     const server = servers('http://speech.test', Infinity)
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
@@ -455,10 +455,10 @@ describe('when whisper cannot keep up', () => {
     const start = vi.fn(() => new Capture(proc.proc))
     hookCapture({ dirOf: () => '/synthetic', onStart: fn => disposers.push(onMeetingStart(fn)),
       onStop: fn => disposers.push(onMeetingStop(fn)), stopMeeting, speech, start, join: async () => {} })
-    const selected = asrFor(installed, spoken)
+    const selected = asrFor(installed, spoken as Spoken)
     const warn = vi.fn()
     disposers.push(hookTranscription({ store, modelPath: () => selected.path, cpuOnly: () => selected.cpu,
-      afterMeeting: () => selected.afterMeeting, spoken: () => spoken, parakeet: () => parakeet,
+      afterMeeting: () => selected.afterMeeting, spoken: () => spoken as Spoken, parakeet: () => parakeet,
       server: server.make, warn, send: () => {} }))
     const summarize = vi.fn()
     const jobs = createSavedTranscriptions({ store, ready: () => true, recording: () => !!activeMeeting(),
@@ -477,6 +477,12 @@ describe('when whisper cannot keep up', () => {
       expect(store.segments(m.id)).toEqual([])
       expect(summarize).not.toHaveBeenCalled()
       stopMeeting(m.id)
+      if (timing === 'manual') {
+        await recordingFinished(m.id);await jobs.pump()
+        expect(server.made).toHaveLength(0);expect(fetch).not.toHaveBeenCalled()
+        expect(summarize).not.toHaveBeenCalled()
+        await jobs.start(m.id)
+      }
       await vi.waitFor(() => expect(summarize).toHaveBeenCalledExactlyOnceWith(m.id))
       expect(server.made.map(s => s.model)).toEqual(parakeet ? [selected.path, parakeet.model, parakeet.lid] : [selected.path])
       expect(warn).not.toHaveBeenCalled()

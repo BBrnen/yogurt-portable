@@ -1046,14 +1046,15 @@ html:not(.widget) button:focus-visible, html:not(.widget) input:focus-visible { 
 .audio-upload-date-picker .audio-upload-month button:focus-visible { outline:none; }
 #transcript-lines:has(> .empty-state) { padding-block:0;scrollbar-gutter:stable both-edges; }
 /* Equal space above and below while it fits. In a short pane, give the player clearance first. */
-#transcript-lines > .empty-state {
+.note-empty.empty-state {
   padding-block:0;
-  grid-template-rows:minmax(16px,1fr) auto minmax(max(16px,var(--playback-inset)),1fr);
+  grid-template-rows:minmax(16px,1fr) auto minmax(max(16px,var(--playback-inset,0px)),1fr);
 }
 /* The shared empty state sits 12px above centre. */
-#transcript-lines > .empty-state > .empty-state-content { grid-row:2;margin-block-end:24px;overflow-wrap:anywhere; }
-.transcript-empty-notice { display:grid;justify-items:center;gap:8px; }
-.transcript-empty-notice .workspace-button { max-width:100%;min-height:var(--button-height);height:auto;white-space:normal; }
+.note-empty.empty-state > .empty-state-content { grid-row:2;margin-block-end:24px;overflow-wrap:anywhere; }
+.note-empty p { text-wrap:balance; }
+.transcript-empty-notice { display:grid;justify-items:center;gap:20px; }
+.transcript-empty-notice .workspace-button { max-width:100%;min-height:var(--button-height);height:auto;white-space:nowrap; }
 
 /* Floating surfaces keep their solid theme fills until the display permits transparency. */
 @supports (backdrop-filter:blur(1px)) and (background:color-mix(in srgb,white,transparent)) {

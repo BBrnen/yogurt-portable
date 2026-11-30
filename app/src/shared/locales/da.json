@@ -232,7 +232,6 @@
   "Light": "Lys",
   "Light theme": "Lyst tema",
   "Listening for speech…": "Venter på tale…",
-  "Live transcript": "Live-transskription",
   "Loading calendars…": "Indlæser kalendere…",
   "Loading…": "Indlæser…",
   "Looking at your calendar…": "Kigger i din kalender…",
@@ -836,7 +835,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Start og afslut selv optagelser. Yogurt åbner ikke, når et opkald starter.",
   "System notifications": "Systemnotifikationer",
   "Microphone access": "Adgang til mikrofon",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Slå fra for at spare på batteriet under opkald. Yogurt laver udskriften og noterne, når du stopper optagelsen.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt transskriberer opkaldet, når du stopper optagelsen.",
   "Available when the transcript is ready.": "Tilgængelig, når udskriften er klar.",
   "API key": "API-nøgle",
@@ -877,5 +875,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Til Granola Business og Enterprise. Åbn Settings → Connectors → API keys i Granola, og opret en nøgle.",
   "Finish signing in to Granola in your browser.": "Afslut login på Granola i din browser.",
   "Import again": "Importér igen",
-  "Import cancelled.": "Importen blev annulleret."
+  "Import cancelled.": "Importen blev annulleret.",
+  "During the call": "Under opkaldet",
+  "After the call": "Efter opkaldet",
+  "Manually": "Manuelt",
+  "Yogurt transcribes while you record.": "Yogurt transskriberer, mens du optager.",
+  "Yogurt transcribes after you stop recording.": "Yogurt transskriberer, når du stopper optagelsen.",
+  "You can transcribe each call when you are ready.": "Du kan transskribere hvert opkald, når du er klar.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt skriver et resumé, når transskriptionen er klar.",
+  "You can generate each summary when you are ready.": "Du kan generere hvert resumé, når du er klar.",
+  "You can transcribe this call when you are ready.": "Du kan transskribere dette opkald, når du er klar.",
+  "You can generate a summary when you are ready.": "Du kan generere et resumé, når du er klar.",
+  "Battery, live transcript": "batteri, live-transskription"
 }

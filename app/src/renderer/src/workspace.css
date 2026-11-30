@@ -640,6 +640,7 @@
 .main-window .note-reading-clip>.note-notes-pane { height:100%;scrollbar-width:auto;scrollbar-gutter:stable; }
 /* The reserved 4px thumb completes the end padding without narrowing or shifting the text column. */
 .note-reading-frame .note-notes-body { max-width:none;padding-block:22px 40px;padding-inline:12px 8px; }
+.note-reading-frame .note-notes-body:has(>.empty-state) { display:flex;height:100%;padding-block:0; }
 .note-reading-clip>.note-notes-pane::-webkit-scrollbar { width:4px; }
 .note-reading-clip>.note-notes-pane::-webkit-scrollbar-track,.note-reading-clip>.note-notes-pane::-webkit-scrollbar-thumb { background:transparent; }
 .note-reading-clip>.note-notes-pane[data-scrolling]::-webkit-scrollbar-thumb { background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:3px; }

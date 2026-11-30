@@ -236,7 +236,6 @@
   "Light": "Světlý",
   "Light theme": "Světlý motiv",
   "Listening for speech…": "Čekání na řeč…",
-  "Live transcript": "Živý přepis",
   "Loading calendars…": "Načítání kalendářů…",
   "Loading…": "Načítání…",
   "Looking at your calendar…": "Prohlížení kalendáře…",
@@ -869,7 +868,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Nahrávání spouštíte a ukončujete sami. Při zahájení hovoru se Yogurt neotevře.",
   "System notifications": "Systémová oznámení",
   "Microphone access": "Přístup k mikrofonu",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Vypnutím šetříte baterii během hovorů. Yogurt připraví přepis a poznámky po ukončení nahrávání.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt tento hovor přepíše, až ukončíte nahrávání.",
   "Available when the transcript is ready.": "K dispozici po dokončení přepisu.",
   "API key": "Klíč API",
@@ -912,5 +910,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Pro Granola Business a Enterprise. V Granola otevřete Settings → Connectors → API keys a vytvořte klíč.",
   "Finish signing in to Granola in your browser.": "Dokončete přihlášení do Granola v prohlížeči.",
   "Import again": "Importovat znovu",
-  "Import cancelled.": "Import byl zrušen."
+  "Import cancelled.": "Import byl zrušen.",
+  "During the call": "Během hovoru",
+  "After the call": "Po hovoru",
+  "Manually": "Ručně",
+  "Yogurt transcribes while you record.": "Yogurt přepisuje během nahrávání.",
+  "Yogurt transcribes after you stop recording.": "Yogurt přepisuje po zastavení nahrávání.",
+  "You can transcribe each call when you are ready.": "Každý hovor můžete přepsat, až budete připraveni.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt napíše shrnutí, až bude přepis hotový.",
+  "You can generate each summary when you are ready.": "Každé shrnutí můžete vytvořit, až budete připraveni.",
+  "You can transcribe this call when you are ready.": "Tento hovor můžete přepsat, až budete připraveni.",
+  "You can generate a summary when you are ready.": "Shrnutí můžete vytvořit, až budete připraveni.",
+  "Battery, live transcript": "baterie, živý přepis"
 }

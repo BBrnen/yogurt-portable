@@ -162,7 +162,10 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
     </>
   }
   const detectionOff = prefs?.detectMeetingsAutomatically === false
-  const liveTranscriptDescription = t('Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.')
+  const transcriptionTiming = prefs?.transcriptionTiming ?? 'live'
+  const summaryTiming = prefs?.summaryTiming ?? 'after-call'
+  const transcriptionDescription = transcriptionTiming === 'live' ? t('Yogurt transcribes while you record.') : transcriptionTiming === 'after-call' ? t('Yogurt transcribes after you stop recording.') : t('You can transcribe each call when you are ready.')
+  const summaryDescription = summaryTiming === 'after-call' ? t('Yogurt writes a summary when the transcript is ready.') : t('You can generate each summary when you are ready.')
   const detectionOffText = t('Automatic meeting detection is off.')
   const heading = useRef<HTMLHeadingElement>(null)
   const previousPage = useRef(focus)
@@ -258,18 +261,36 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">
-                <label htmlFor="live-transcript" className="settings-label" data-settings-keywords={liveTranscriptDescription}>{t('Live transcript')}</label>
-                <p id="live-transcript-description" className="settings-description">{liveTranscriptDescription}</p>
+                <label htmlFor="settings-transcription-timing" className="settings-label" data-settings-keywords={t('Battery, live transcript')}>{t('Transcribe')}</label>
+                <p id="transcription-timing-description" className="settings-description">{transcriptionDescription}</p>
               </div>
-              <SettingsToggle id="live-transcript" role="switch" aria-checked={prefs?.liveTranscript ?? true} aria-describedby="live-transcript-description"
-                disabled={!prefs} className="settings-toggle" onClick={() => {
-                  if (!prefs) return
-                  const on = !(prefs.liveTranscript ?? true)
-                  return general.save(async () => {
-                    await window.yogurt.settings.setLiveTranscript(on)
-                    setPrefs(p => p && { ...p, liveTranscript: on })
-                  }, 'live-transcript-retry')
-                }}><span className="settings-toggle-knob" /></SettingsToggle>
+              <span className="settings-select-wrap">
+                <select id="settings-transcription-timing" data-testid="settings-transcription-timing" aria-describedby="transcription-timing-description" className="settings-select" value={transcriptionTiming} disabled={!prefs || general.busy('transcription-timing-retry')} onChange={e => {
+                  const value = e.target.value as typeof transcriptionTiming
+                  void general.save(async () => { await window.yogurt.settings.setTranscriptionTiming(value); setPrefs(p => p && { ...p, transcriptionTiming: value, liveTranscript: value === 'live' }) }, 'transcription-timing-retry')
+                }}>
+                  <option value="live">{t('During the call')}</option>
+                  <option value="after-call">{t('After the call')}</option>
+                  <option value="manual">{t('Manually')}</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </span>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label htmlFor="settings-summary-timing" className="settings-label">{t('Summary')}</label>
+                <p id="summary-timing-description" className="settings-description">{summaryDescription}</p>
+              </div>
+              <span className="settings-select-wrap">
+                <select id="settings-summary-timing" data-testid="settings-summary-timing" aria-describedby="summary-timing-description" className="settings-select" value={summaryTiming} disabled={!prefs || general.busy('summary-timing-retry')} onChange={e => {
+                  const value = e.target.value as typeof summaryTiming
+                  void general.save(async () => { await window.yogurt.settings.setSummaryTiming(value); setPrefs(p => p && { ...p, summaryTiming: value }) }, 'summary-timing-retry')
+                }}>
+                  <option value="after-call">{t('After the call')}</option>
+                  <option value="manual">{t('Manually')}</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </span>
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">

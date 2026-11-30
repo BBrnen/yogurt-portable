@@ -234,7 +234,6 @@
   "Light": "Luminos",
   "Light theme": "Temă luminoasă",
   "Listening for speech…": "Se așteaptă vorbire…",
-  "Live transcript": "Transcriere live",
   "Loading calendars…": "Se încarcă calendarele…",
   "Loading…": "Se încarcă…",
   "Looking at your calendar…": "Ne uităm în calendar…",
@@ -854,7 +853,6 @@
   "Start and finish recordings yourself. Yogurt won’t open when a call starts.": "Pornește și oprește înregistrările manual. Yogurt nu se va deschide la începutul unui apel.",
   "System notifications": "Notificări de sistem",
   "Microphone access": "Acces la microfon",
-  "Turn off to save battery during calls. Yogurt writes the transcript and notes after you stop recording.": "Dezactivează opțiunea pentru a economisi baterie în timpul apelurilor. Yogurt pregătește transcrierea și notițele după ce oprești înregistrarea.",
   "Yogurt will transcribe this call after you stop recording.": "Yogurt va transcrie acest apel după ce oprești înregistrarea.",
   "Available when the transcript is ready.": "Disponibil când transcrierea este gata.",
   "API key": "Cheie API",
@@ -896,5 +894,16 @@
   "For Granola Business and Enterprise. In Granola, open Settings → Connectors → API keys and create a key.": "Pentru Granola Business și Enterprise. În Granola, deschide Settings → Connectors → API keys și creează o cheie.",
   "Finish signing in to Granola in your browser.": "Finalizează conectarea la Granola în browser.",
   "Import again": "Importă din nou",
-  "Import cancelled.": "Importul a fost anulat."
+  "Import cancelled.": "Importul a fost anulat.",
+  "During the call": "În timpul apelului",
+  "After the call": "După apel",
+  "Manually": "Manual",
+  "Yogurt transcribes while you record.": "Yogurt transcrie în timp ce înregistrați.",
+  "Yogurt transcribes after you stop recording.": "Yogurt transcrie după ce opriți înregistrarea.",
+  "You can transcribe each call when you are ready.": "Puteți transcrie fiecare apel când sunteți gata.",
+  "Yogurt writes a summary when the transcript is ready.": "Yogurt scrie un rezumat când transcrierea este gata.",
+  "You can generate each summary when you are ready.": "Puteți genera fiecare rezumat când sunteți gata.",
+  "You can transcribe this call when you are ready.": "Puteți transcrie acest apel când sunteți gata.",
+  "You can generate a summary when you are ready.": "Puteți genera un rezumat când sunteți gata.",
+  "Battery, live transcript": "baterie, transcriere live"
 }
