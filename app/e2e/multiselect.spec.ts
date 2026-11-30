@@ -141,6 +141,12 @@ for (const theme of ['light', 'dark'] as const) test(`one selected meeting has t
     // what the home list itself reads for this meeting, and whether the window's timers run: a stale row then says which side is behind
     const listed = () => page.evaluate(async () => ((await window.yogurt.meetings.cards({ limit: 1 }))[0].folders ?? []).map(folder => folder.name))
     const windowState = () => page.evaluate(() => `window ${document.visibilityState}, focused ${document.hasFocus()}`)
+    // how many change events the window gets: a run of them that never pauses once kept the list from reloading
+    await page.evaluate(() => {
+      const seen = ((window as unknown as { changesSeen: number[] }).changesSeen = [] as number[])
+      window.yogurt.folders.onChange(() => seen.push(Date.now())); window.yogurt.meetings.onChange(() => seen.push(Date.now()))
+    })
+    const changes = () => page.evaluate(() => { const seen = (window as unknown as { changesSeen: number[] }).changesSeen, now = Date.now(); return `${seen.filter(at => now - at < 5000).length} change events in the last 5 s, ${seen.length} since the picker opened` })
     await expect(first).toHaveAttribute('aria-checked', 'false')
     await expect(second).toHaveAttribute('aria-checked', 'true')
     await first.click()
@@ -150,7 +156,8 @@ for (const theme of ['light', 'dark'] as const) test(`one selected meeting has t
     await second.click()
     await expect.poll(memberships).toEqual([launch])
     await expect.poll(listed).toEqual(['Launch'])
-    await expect(row.getByTestId('past-note-folder'), await windowState()).toHaveText('Launch')
+    await expect(row.getByTestId('past-note-folder'), await windowState()).toHaveText('Launch').catch(async (e: Error) => { e.message += `\n${await changes()}, read error shown: ${await page.getByTestId('meetings-read-error').count()}`; throw e })
+    console.log(`multiselect ${theme}: ${await changes()}`)
     await expect(first).toHaveAttribute('aria-checked', 'true')
     await expect(second).toHaveAttribute('aria-checked', 'false')
     await expect(second).toHaveAttribute('aria-disabled', 'false')

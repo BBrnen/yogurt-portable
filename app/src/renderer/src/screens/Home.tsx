@@ -10,6 +10,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import type { MeetingCard } from '../../../shared/types'
 import { useScrollMemory } from '../useScrollMemory'
 import { loadUpTo } from '../paging'
+import { burst } from '../burst'
 import { useMeetingDateJump } from '../meetingDateJump'
 import { t } from '../../../shared/i18n'
 import { dayLabel, timeOf, useDay } from '../dates'
@@ -146,12 +147,11 @@ export function usePastNotes(folder?: string) {
   }, [folder, animateRows])
   useEffect(() => {
     reload()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    // notes being written change meetings often: one reload for a burst
-    const later = () => { clearTimeout(timer); timer = setTimeout(reload, 150) }
-    const off = window.yogurt.meetings.onChange(later)
-    const offFolders = window.yogurt.folders.onChange(later)
-    return () => { off(); offFolders(); clearTimeout(timer); seq.current++ }
+    // notes being written change meetings often: one reload for a burst, and the list still follows a long one
+    const changes = burst(reload, 150, 600)
+    const off = window.yogurt.meetings.onChange(changes.changed)
+    const offFolders = window.yogurt.folders.onChange(changes.changed)
+    return () => { off(); offFolders(); changes.stop(); seq.current++ }
   }, [reload, folder])
 
   const next = useCallback(() => {
