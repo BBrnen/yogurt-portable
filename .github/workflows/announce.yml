@@ -1,0 +1,36 @@
+# Posts a release's notes in Discord's #announcements, once they are written.
+# Run by hand or by the release routine: gh workflow run announce.yml -f tag=v0.3.101
+# It is its own step, not part of release.yml, because the notes are written after the release is published, and
+# not every release is worth an announcement.
+# The channel's webhook address is the DISCORD_ANNOUNCEMENTS_WEBHOOK secret; without it this does nothing.
+name: Announce
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to announce, e.g. v0.3.101
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post the notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WEBHOOK: ${{ secrets.DISCORD_ANNOUNCEMENTS_WEBHOOK }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "::notice::No DISCORD_ANNOUNCEMENTS_WEBHOOK secret: nothing posted"; exit 0; fi
+          # the notes, without the changelog link GitHub adds
+          notes=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body | grep -v '^\*\*Full Changelog\*\*' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+          if [ -z "$notes" ]; then echo "::error::$TAG has no notes yet"; exit 1; fi
+          # Discord takes 2,000 characters; nobody is pinged by an @name in the notes
+          jq -n --arg tag "${TAG#v}" --arg notes "$notes" --arg repo "$GITHUB_REPOSITORY" --arg t "$TAG" \
+            '{content: ("**Yogurt \($tag)**\n\($notes)\n\nUpdate from the app, or download: <https://yogurt.so>\n<https://github.com/\($repo)/releases/tag/\($t)>")[0:2000], allowed_mentions: {parse: []}}' \
+            | curl -sS --fail-with-body -H 'Content-Type: application/json' -d @- "$WEBHOOK"
