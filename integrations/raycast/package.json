@@ -2,9 +2,18 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "yogurt",
   "title": "Yogurt",
-  "description": "Search meeting notes, ask questions, and control recording in Yogurt on this Mac.",
+  "description": "Search your meeting notes, ask questions across meetings, and control recording in Yogurt.",
+  "keywords": [
+    "meeting notes",
+    "notetaker",
+    "transcription",
+    "transcripts",
+    "recording",
+    "calendar",
+    "local ai"
+  ],
   "icon": "icon.png",
-  "author": "yogurt",
+  "author": "brownrout",
   "license": "MIT",
   "version": "1.0.0",
   "private": true,
@@ -18,19 +27,19 @@
     {
       "name": "search-meetings",
       "title": "Search Meetings",
-      "description": "Find words in meeting titles, notes, and transcripts.",
+      "description": "Find meetings by title, notes or transcript.",
       "mode": "view"
     },
     {
       "name": "recent-meetings",
       "title": "Recent Meetings",
-      "description": "Read your latest meetings, newest first.",
+      "description": "Read notes and transcripts from your latest meetings.",
       "mode": "view"
     },
     {
       "name": "upcoming-meetings",
       "title": "Upcoming Meetings",
-      "description": "See calendar meetings for the rest of today and tomorrow.",
+      "description": "See today's and tomorrow's calendar meetings and start recording.",
       "mode": "view"
     },
     {
@@ -60,7 +69,7 @@
     {
       "name": "ask-yogurt",
       "title": "Ask Yogurt",
-      "description": "Ask a question across your meetings using Yogurt on this Mac.",
+      "description": "Ask a question across your meetings and see the meetings behind the answer.",
       "mode": "view"
     }
   ],
@@ -110,7 +119,8 @@
     "build": "ray build -e dist",
     "lint": "ray lint",
     "test": "node --import tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "publish": "npx @raycast/api@latest publish"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
