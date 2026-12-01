@@ -818,7 +818,6 @@
   "Already have Yogurt on your iPhone?": "Уже маєте Yogurt на iPhone?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhone спілкується з цим комп’ютером лише в тій самій мережі Wi-Fi. Нічого не йде через інтернет.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhone зараз не може зв’язатися з цим комп’ютером. Спробуйте перезапустити Yogurt.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone не бачить цей комп’ютер. Дозвольте Yogurt доступ до локальної мережі в Системних параметрах → Приватність і безпека.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhone не бачить цей комп’ютер. Дозвольте Yogurt у брандмауері для приватних мереж.",
   "Mute my mic in Yogurt": "Вимкнути мій мікрофон у Yogurt",
   "Mute my mic": "Вимкнути мій мікрофон",
@@ -916,5 +915,8 @@
   "You can generate each summary when you are ready.": "Ви можете створити кожен підсумок, коли будете готові.",
   "You can transcribe this call when you are ready.": "Ви можете розшифрувати цей дзвінок, коли будете готові.",
   "You can generate a summary when you are ready.": "Ви можете створити підсумок, коли будете готові.",
-  "Battery, live transcript": "батарея, розшифровка наживо"
+  "Battery, live transcript": "батарея, розшифровка наживо",
+  "Yogurt needs Local Network access": "Yogurt потрібен доступ до локальної мережі",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Дозвольте доступ для Yogurt у параметрах локальної мережі. Якщо програми немає в списку, перезапустіть Yogurt.",
+  "Open Privacy & Security settings": "Відкрити параметри приватності й безпеки"
 }

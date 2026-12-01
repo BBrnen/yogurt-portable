@@ -778,7 +778,6 @@
   "Already have Yogurt on your iPhone?": "আপনার iPhone-এ আগে থেকেই Yogurt আছে?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "আপনার iPhone শুধু একই Wi-Fi-তে এই কম্পিউটারের সঙ্গে কথা বলে। কিছুই ইন্টারনেট দিয়ে যায় না।",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "আপনার iPhone এখন এই কম্পিউটারে পৌঁছাতে পারছে না। Yogurt আবার চালু করে দেখুন।",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "আপনার iPhone এই কম্পিউটারটি দেখতে পাচ্ছে না। সিস্টেম সেটিংস → গোপনীয়তা ও নিরাপত্তায় Yogurt-কে লোকাল নেটওয়ার্ক ব্যবহারের অনুমতি দিন।",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "আপনার iPhone এই কম্পিউটারটি দেখতে পাচ্ছে না। প্রাইভেট নেটওয়ার্কে আপনার ফায়ারওয়ালের মধ্য দিয়ে Yogurt-কে অনুমতি দিন।",
   "Mute my mic in Yogurt": "Yogurt-এ আমার মাইক মিউট করুন",
   "Mute my mic": "আমার মাইক মিউট করুন",
@@ -869,5 +868,8 @@
   "You can generate each summary when you are ready.": "আপনি প্রস্তুত হলে প্রতিটি সারাংশ তৈরি করতে পারেন।",
   "You can transcribe this call when you are ready.": "আপনি প্রস্তুত হলে এই কলের প্রতিলিপি তৈরি করতে পারেন।",
   "You can generate a summary when you are ready.": "আপনি প্রস্তুত হলে একটি সারাংশ তৈরি করতে পারেন।",
-  "Battery, live transcript": "ব্যাটারি, সরাসরি প্রতিলিপি"
+  "Battery, live transcript": "ব্যাটারি, সরাসরি প্রতিলিপি",
+  "Yogurt needs Local Network access": "Yogurt-এর স্থানীয় নেটওয়ার্কে অ্যাক্সেস প্রয়োজন",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "স্থানীয় নেটওয়ার্ক সেটিংসে Yogurt-কে অনুমতি দিন। তালিকায় না থাকলে Yogurt আবার চালু করুন।",
+  "Open Privacy & Security settings": "গোপনীয়তা ও নিরাপত্তা সেটিংস খুলুন"
 }

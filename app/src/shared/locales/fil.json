@@ -790,7 +790,6 @@
   "Already have Yogurt on your iPhone?": "May Yogurt na ba sa iPhone mo?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "Kausap lang ng iPhone mo ang computer na ito sa iisang Wi-Fi. Walang dumadaan sa internet.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "Hindi maabot ng iPhone mo ang computer na ito ngayon. Subukang i-restart ang Yogurt.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Hindi makita ng iPhone mo ang computer na ito. Payagan ang Local Network para sa Yogurt sa System Settings → Privacy & Security.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "Hindi makita ng iPhone mo ang computer na ito. Payagan ang Yogurt sa firewall mo para sa mga private network.",
   "Mute my mic in Yogurt": "I-mute ang mikropono ko sa Yogurt",
   "Mute my mic": "I-mute ang mikropono ko",
@@ -884,5 +883,8 @@
   "You can generate each summary when you are ready.": "Maaari mong buuin ang bawat buod kapag handa ka na.",
   "You can transcribe this call when you are ready.": "Maaari mong i-transcribe ang tawag na ito kapag handa ka na.",
   "You can generate a summary when you are ready.": "Maaari kang bumuo ng buod kapag handa ka na.",
-  "Battery, live transcript": "baterya, live na transcript"
+  "Battery, live transcript": "baterya, live na transcript",
+  "Yogurt needs Local Network access": "Kailangan ng Yogurt ng access sa lokal na network",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Payagan ang Yogurt sa mga setting ng Lokal na Network. Kung wala ito sa listahan, i-restart ang Yogurt.",
+  "Open Privacy & Security settings": "Buksan ang mga setting ng Privacy at Seguridad"
 }

@@ -748,7 +748,6 @@
   "Already have Yogurt on your iPhone?": "Sudah ada Yogurt pada iPhone anda?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhone anda hanya bercakap dengan komputer ini pada Wi-Fi yang sama. Tiada apa-apa melalui internet.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhone anda tidak dapat mencapai komputer ini sekarang. Cuba mulakan semula Yogurt.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone anda tidak dapat melihat komputer ini. Benarkan Rangkaian Setempat untuk Yogurt dalam Seting Sistem → Privasi & Keselamatan.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhone anda tidak dapat melihat komputer ini. Benarkan Yogurt melalui tembok api anda pada rangkaian peribadi.",
   "Mute my mic in Yogurt": "Senyapkan mikrofon saya dalam Yogurt",
   "Mute my mic": "Senyapkan mikrofon saya",
@@ -836,5 +835,8 @@
   "You can generate each summary when you are ready.": "Anda boleh menjana setiap ringkasan apabila bersedia.",
   "You can transcribe this call when you are ready.": "Anda boleh mentranskripsikan panggilan ini apabila bersedia.",
   "You can generate a summary when you are ready.": "Anda boleh menjana ringkasan apabila bersedia.",
-  "Battery, live transcript": "bateri, transkrip langsung"
+  "Battery, live transcript": "bateri, transkrip langsung",
+  "Yogurt needs Local Network access": "Yogurt memerlukan akses Rangkaian Setempat",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Benarkan Yogurt dalam tetapan Rangkaian Setempat. Jika tiada dalam senarai, mulakan semula Yogurt.",
+  "Open Privacy & Security settings": "Buka tetapan Privasi & Keselamatan"
 }

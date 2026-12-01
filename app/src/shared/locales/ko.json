@@ -748,7 +748,6 @@
   "Already have Yogurt on your iPhone?": "iPhone에서 이미 Yogurt를 사용하고 있나요?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhone은 같은 Wi-Fi에서만 이 컴퓨터와 통신합니다. 인터넷을 거치는 것은 없습니다.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhone이 지금 이 컴퓨터에 연결할 수 없습니다. Yogurt를 다시 시작해 보세요.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone에서 이 컴퓨터가 보이지 않습니다. 시스템 설정 → 개인정보 보호 및 보안에서 Yogurt의 로컬 네트워크를 허용하세요.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhone에서 이 컴퓨터가 보이지 않습니다. 방화벽에서 개인 네트워크에 대해 Yogurt를 허용하세요.",
   "Mute my mic in Yogurt": "Yogurt에서 내 마이크 음소거",
   "Mute my mic": "내 마이크 음소거",
@@ -836,5 +835,8 @@
   "You can generate each summary when you are ready.": "준비되면 각 요약을 생성할 수 있습니다.",
   "You can transcribe this call when you are ready.": "준비되면 이 통화를 텍스트로 변환할 수 있습니다.",
   "You can generate a summary when you are ready.": "준비되면 요약을 생성할 수 있습니다.",
-  "Battery, live transcript": "배터리, 실시간 녹취록"
+  "Battery, live transcript": "배터리, 실시간 녹취록",
+  "Yogurt needs Local Network access": "Yogurt에 로컬 네트워크 접근 권한이 필요합니다",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "로컬 네트워크 설정에서 Yogurt를 허용하세요. 목록에 없다면 Yogurt를 다시 시작하세요.",
+  "Open Privacy & Security settings": "개인정보 보호 및 보안 설정 열기"
 }

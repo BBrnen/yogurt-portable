@@ -790,7 +790,6 @@
   "Already have Yogurt on your iPhone?": "Har du redan Yogurt på din iPhone?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "Din iPhone pratar bara med den här datorn på samma wifi. Inget går via internet.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "Din iPhone når inte den här datorn just nu. Testa att starta om Yogurt.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Din iPhone ser inte den här datorn. Tillåt lokalt nätverk för Yogurt i Systeminställningar → Integritet och säkerhet.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "Din iPhone ser inte den här datorn. Släpp igenom Yogurt i brandväggen på privata nätverk.",
   "Mute my mic in Yogurt": "Stäng av min mikrofon i Yogurt",
   "Mute my mic": "Stäng av min mikrofon",
@@ -884,5 +883,8 @@
   "You can generate each summary when you are ready.": "Du kan skapa varje sammanfattning när du är redo.",
   "You can transcribe this call when you are ready.": "Du kan transkribera det här samtalet när du är redo.",
   "You can generate a summary when you are ready.": "Du kan skapa en sammanfattning när du är redo.",
-  "Battery, live transcript": "batteri, livetranskription"
+  "Battery, live transcript": "batteri, livetranskription",
+  "Yogurt needs Local Network access": "Yogurt behöver åtkomst till det lokala nätverket",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Tillåt Yogurt i inställningarna för Lokalt nätverk. Starta om Yogurt om appen inte finns i listan.",
+  "Open Privacy & Security settings": "Öppna inställningar för Integritet och säkerhet"
 }

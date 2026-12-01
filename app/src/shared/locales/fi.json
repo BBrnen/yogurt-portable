@@ -796,7 +796,6 @@
   "Already have Yogurt on your iPhone?": "Onko iPhonessasi jo Yogurt?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhonesi puhuu tämän tietokoneen kanssa vain samassa Wi-Fi-verkossa. Mitään ei kulje internetin kautta.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhonesi ei tavoita tätä tietokonetta juuri nyt. Kokeile käynnistää Yogurt uudelleen.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhonesi ei näe tätä tietokonetta. Salli Yogurtille paikallisverkko kohdassa Järjestelmäasetukset → Tietosuoja ja turvallisuus.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhonesi ei näe tätä tietokonetta. Salli Yogurt palomuurissa yksityisissä verkoissa.",
   "Mute my mic in Yogurt": "Mykistä mikrofonini Yogurtissa",
   "Mute my mic": "Mykistä mikrofonini",
@@ -890,5 +889,8 @@
   "You can generate each summary when you are ready.": "Voit luoda kunkin yhteenvedon, kun olet valmis.",
   "You can transcribe this call when you are ready.": "Voit litteroida tämän puhelun, kun olet valmis.",
   "You can generate a summary when you are ready.": "Voit luoda yhteenvedon, kun olet valmis.",
-  "Battery, live transcript": "akku, reaaliaikainen litterointi"
+  "Battery, live transcript": "akku, reaaliaikainen litterointi",
+  "Yogurt needs Local Network access": "Yogurt tarvitsee pääsyn lähiverkkoon",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Salli Yogurt lähiverkon asetuksissa. Jos se ei ole luettelossa, käynnistä Yogurt uudelleen.",
+  "Open Privacy & Security settings": "Avaa tietosuojan ja suojauksen asetukset"
 }

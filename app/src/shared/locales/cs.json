@@ -821,7 +821,6 @@
   "Already have Yogurt on your iPhone?": "Už máte Yogurt na iPhonu?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "Váš iPhone komunikuje s tímto počítačem jen ve stejné síti Wi-Fi. Nic nejde přes internet.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "Váš iPhone se teď k tomuto počítači nedostane. Zkuste Yogurt restartovat.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Váš iPhone tento počítač nevidí. Povolte Yogurtu místní síť v Nastavení systému → Soukromí a zabezpečení.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "Váš iPhone tento počítač nevidí. Povolte Yogurt ve firewallu pro soukromé sítě.",
   "Mute my mic in Yogurt": "Ztlumit můj mikrofon v Yogurtu",
   "Mute my mic": "Ztlumit můj mikrofon",
@@ -919,5 +918,8 @@
   "You can generate each summary when you are ready.": "Každé shrnutí můžete vytvořit, až budete připraveni.",
   "You can transcribe this call when you are ready.": "Tento hovor můžete přepsat, až budete připraveni.",
   "You can generate a summary when you are ready.": "Shrnutí můžete vytvořit, až budete připraveni.",
-  "Battery, live transcript": "baterie, živý přepis"
+  "Battery, live transcript": "baterie, živý přepis",
+  "Yogurt needs Local Network access": "Yogurt potřebuje přístup k místní síti",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Povolte Yogurt v nastavení místní sítě. Pokud v seznamu není, restartujte Yogurt.",
+  "Open Privacy & Security settings": "Otevřít nastavení soukromí a zabezpečení"
 }

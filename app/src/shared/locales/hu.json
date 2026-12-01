@@ -778,7 +778,6 @@
   "Already have Yogurt on your iPhone?": "Már használod a Yogurtot az iPhone-odon?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "Az iPhone-od csak ugyanazon a Wi-Fi-hálózaton beszél ezzel a számítógéppel. Semmi sem megy át az interneten.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "Az iPhone-od most nem éri el ezt a számítógépet. Próbáld újraindítani a Yogurtot.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Az iPhone-od nem látja ezt a számítógépet. Engedélyezd a Yogurtnak a helyi hálózatot a Rendszerbeállítások → Adatvédelem és biztonság alatt.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "Az iPhone-od nem látja ezt a számítógépet. Engedélyezd a Yogurtot a tűzfaladon a magánhálózatokon.",
   "Mute my mic in Yogurt": "Mikrofonom némítása a Yogurtban",
   "Mute my mic": "Mikrofonom némítása",
@@ -869,5 +868,8 @@
   "You can generate each summary when you are ready.": "Minden összefoglalót elkészíthet, amikor készen áll.",
   "You can transcribe this call when you are ready.": "Ennek a hívásnak az átiratát elkészítheti, amikor készen áll.",
   "You can generate a summary when you are ready.": "Összefoglalót készíthet, amikor készen áll.",
-  "Battery, live transcript": "akkumulátor, élő átirat"
+  "Battery, live transcript": "akkumulátor, élő átirat",
+  "Yogurt needs Local Network access": "A Yogurtnak helyi hálózati hozzáférésre van szüksége",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Engedélyezd a Yogurtot a helyi hálózat beállításaiban. Ha nem szerepel a listán, indítsd újra a Yogurtot.",
+  "Open Privacy & Security settings": "Adatvédelmi és biztonsági beállítások megnyitása"
 }

@@ -748,7 +748,6 @@
   "Already have Yogurt on your iPhone?": "มี Yogurt บน iPhone อยู่แล้วใช่ไหม",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhone จะคุยกับคอมพิวเตอร์เครื่องนี้ผ่าน Wi-Fi เดียวกันเท่านั้น ไม่มีอะไรผ่านอินเทอร์เน็ต",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhone ของคุณเชื่อมต่อกับคอมพิวเตอร์เครื่องนี้ไม่ได้ในตอนนี้ ลองเปิด Yogurt ใหม่",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone ของคุณมองไม่เห็นคอมพิวเตอร์เครื่องนี้ อนุญาตเครือข่ายเฉพาะที่ให้ Yogurt ในการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhone ของคุณมองไม่เห็นคอมพิวเตอร์เครื่องนี้ อนุญาตให้ Yogurt ผ่านไฟร์วอลล์ของคุณบนเครือข่ายส่วนตัว",
   "Mute my mic in Yogurt": "ปิดไมค์ของฉันใน Yogurt",
   "Mute my mic": "ปิดไมค์ของฉัน",
@@ -836,5 +835,8 @@
   "You can generate each summary when you are ready.": "คุณสามารถสร้างสรุปแต่ละรายการได้เมื่อพร้อม",
   "You can transcribe this call when you are ready.": "คุณสามารถถอดเสียงสายนี้ได้เมื่อพร้อม",
   "You can generate a summary when you are ready.": "คุณสามารถสร้างสรุปได้เมื่อพร้อม",
-  "Battery, live transcript": "แบตเตอรี่, การถอดเสียงสด"
+  "Battery, live transcript": "แบตเตอรี่, การถอดเสียงสด",
+  "Yogurt needs Local Network access": "Yogurt ต้องการสิทธิ์เข้าถึงเครือข่ายภายใน",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "อนุญาต Yogurt ในการตั้งค่าเครือข่ายภายใน หากไม่อยู่ในรายการ ให้เปิด Yogurt ใหม่",
+  "Open Privacy & Security settings": "เปิดการตั้งค่าความเป็นส่วนตัวและความปลอดภัย"
 }

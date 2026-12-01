@@ -177,6 +177,7 @@ export type YogurtApi = {
   }
   /** Settings → iPhone: pairing the iPhone app with this computer over the local network; null when it isn't running */
   companion: {
+    openNetworkSettings(): Promise<void>
     status(): Promise<CompanionStatus | null>
     /** ok: false when it couldn't (the status says why when it knows: keychain, listen) */
     startPairing(): Promise<{ ok: boolean; status: CompanionStatus | null }>

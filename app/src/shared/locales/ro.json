@@ -807,7 +807,6 @@
   "Already have Yogurt on your iPhone?": "Ai deja Yogurt pe iPhone?",
   "Your iPhone talks to this computer only on the same Wi-Fi. Nothing goes through the internet.": "iPhone-ul tău vorbește cu acest computer doar în aceeași rețea Wi-Fi. Nimic nu trece prin internet.",
   "Your iPhone can't reach this computer right now. Try restarting Yogurt.": "iPhone-ul tău nu poate ajunge acum la acest computer. Încearcă să repornești Yogurt.",
-  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone-ul tău nu vede acest computer. Permite rețeaua locală pentru Yogurt în Configurări sistem → Confidențialitate și securitate.",
   "Your iPhone can't see this computer. Allow Yogurt through your firewall on private networks.": "iPhone-ul tău nu vede acest computer. Permite Yogurt în firewall pentru rețelele private.",
   "Mute my mic in Yogurt": "Oprește-mi microfonul în Yogurt",
   "Mute my mic": "Oprește-mi microfonul",
@@ -903,5 +902,8 @@
   "You can generate each summary when you are ready.": "Puteți genera fiecare rezumat când sunteți gata.",
   "You can transcribe this call when you are ready.": "Puteți transcrie acest apel când sunteți gata.",
   "You can generate a summary when you are ready.": "Puteți genera un rezumat când sunteți gata.",
-  "Battery, live transcript": "baterie, transcriere live"
+  "Battery, live transcript": "baterie, transcriere live",
+  "Yogurt needs Local Network access": "Yogurt are nevoie de acces la rețeaua locală",
+  "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Permite accesul Yogurt în configurările Rețea locală. Dacă nu apare în listă, repornește Yogurt.",
+  "Open Privacy & Security settings": "Deschide configurările Confidențialitate și securitate"
 }
