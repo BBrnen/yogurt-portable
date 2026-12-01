@@ -768,7 +768,6 @@
   "Change": "変更",
   "Couldn't save to this folder. Choose another.": "このフォルダに保存できませんでした。別のフォルダを選んでください。",
   "Save earlier meetings": "これまでのミーティングを保存",
-  "Save them": "保存する",
   "Saving {done} of {total}…": "{total} 件中 {done} 件を保存中…",
   "Earlier meetings saved.": "これまでのミーティングを保存しました。",
   "Choose a folder for your meetings": "ミーティングを保存するフォルダを選んでください",

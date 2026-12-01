@@ -603,7 +603,7 @@ function AutoExport() {
         <div className="settings-row-copy"><p className="settings-label">{t('Save earlier meetings')}</p></div>
         <div className="settings-row-actions">
           <button data-testid="auto-export-earlier-skip" onClick={() => void answer(false)} className="ghost-btn settings-action">{t('Not now')}</button>
-          <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="workspace-button settings-action primary">{t('Save them')}</button>
+          <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="workspace-button settings-action primary">{t('Save')}</button>
         </div>
       </div>}
       {s?.on && s.folder && !s.failed && !s.offerEarlier && earlier && <div className="settings-row settings-row-inline">
