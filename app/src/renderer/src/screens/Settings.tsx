@@ -7,7 +7,8 @@ import { retryToast, toasts } from '../components/TrashToast'
 import { LoadingContent } from '../components/LoadingContent'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, Check, ChevronDown, Copy, Download, FileText, Folder, Lock, Upload } from '../components/Icons'
-import type { AppVisibility, AutoExportState, McpStatus, PermissionKind, PermissionStatus, SetupState, Theme, UpdateStatus } from '../../../shared/types'
+import type { AppVisibility, AutoExportState, BackupStatus, McpStatus, PermissionKind, PermissionStatus, SetupState, Theme, UpdateStatus } from '../../../shared/types'
+import { Checkbox } from '../components/Checkbox'
 import { notesDownloadText, notesUpgradeSize } from '../notesSetup'
 import { PermissionRow } from '../components/PermissionRow'
 import { LOCALES, t } from '../../../shared/i18n'
@@ -377,6 +378,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
               await window.yogurt.settings.setKeepRecordings(on)
               setPrefs(p => p && { ...p, keepRecordings: on })
             }} />
+            <ReaderModeSetting />
           </LoadingContent></div>
           <ImportSettings reveal={focus === 'import' && storageReady && !!perms} />
           <Backup onImported={() => { void window.yogurt.settings.get().then(setPrefs) }} />
@@ -475,40 +477,87 @@ function SummaryLanguage() {
   )
 }
 
-type Said = { kind: 'exported'; count: number } | { kind: 'imported'; added: number; skipped: number } | { kind: 'error'; text: string; meetingId?: string }
+type Said = { kind: 'exported'; count: number } | { kind: 'imported'; added: number; updated?: number; skipped: number } | { kind: 'error'; text: string; meetingId?: string }
 
-/** every meeting to one file, and back: for a new Mac or after reinstalling */
-function Backup({ onImported }: { onImported(): void }) {
+function ReaderModeSetting() {
+  const [setup, setSetup] = useState<SetupState>()
   const [recording, setRecording] = useState(false)
-  const [busy, setBusy] = useState<'export' | 'import' | null>(null)
-  const [said, setSaid] = useState<Said | null>(null)
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
-    const check = () => void window.yogurt.backup.status().then((s) => setRecording(s.recording))
+    let active = true, received = false
+    const offSetup = window.yogurt.setup.onState((s) => { received = true; setSetup(s) })
+    void window.yogurt.setup.state().then((s) => { if (active && !received) setSetup(s) })
+    const check = () => void window.yogurt.backup.status().then((s) => { if (active) setRecording(s.recording) })
     check()
-    return window.yogurt.meetings.onChange(check)
+    const offMeetings = window.yogurt.meetings.onChange(check)
+    return () => { active = false; offSetup(); offMeetings() }
   }, [])
-  const exportAll = async () => {
+  const on = !!setup?.readerMode
+  const toggle = async () => {
+    if (busy || (!on && recording)) return
+    setBusy(true)
+    try { await window.yogurt.setup.setReaderMode(!on) }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="settings-row">
+      <div className="settings-row-copy">
+        <label htmlFor="reader-mode-toggle" className="settings-label">{t('Browse without AI models')}</label>
+        <p id="reader-mode-description" className="settings-description">{t('Open and search imported meetings without downloading transcription or summary models.')}</p>
+      </div>
+      <SettingsToggle id="reader-mode-toggle" data-testid="reader-mode-toggle" role="switch" aria-checked={on} aria-describedby="reader-mode-description"
+        disabled={!setup || busy || (!on && recording)} onClick={() => void toggle()} className="settings-toggle">
+        <span className="settings-toggle-knob" />
+      </SettingsToggle>
+    </div>
+  )
+}
+
+/** every meeting to one file, and back: for a new Mac, a second computer, or after reinstalling */
+function Backup({ onImported }: { onImported(): void }) {
+  const [status, setStatus] = useState<BackupStatus>({ recording: false, folder: null, folderHasBackup: false, includeAudio: true, updateExisting: false })
+  const [busy, setBusy] = useState<'export' | 'import' | 'folder' | null>(null)
+  const [said, setSaid] = useState<Said | null>(null)
+  const refresh = useCallback(() => {
+    void window.yogurt.backup.status().then(setStatus).catch(() => {})
+  }, [])
+  useEffect(() => {
+    refresh()
+    return window.yogurt.meetings.onChange(refresh)
+  }, [refresh])
+  const { recording, folder, folderHasBackup, includeAudio, updateExisting } = status
+  const setOption = async (patch: { includeAudio?: boolean; updateExisting?: boolean }) => {
+    try { setStatus(await window.yogurt.backup.setOptions(patch)) } catch { /* ignore */ }
+  }
+  const exportAll = async (toFolder = false) => {
     setBusy('export'); setSaid(null)
     // A failed navigation handoff may still be retained by the renderer rather than main.
     if (!await flushOpenNotes().catch(() => false)) {
       setBusy(null); setSaid({ kind: 'error', text: t("Couldn't save your latest changes. Return to your note and try again.") }); return
     }
-    const r = await window.yogurt.backup.export().catch(() => ({ ok: false, error: 'failed' } as const)).finally(() => setBusy(null))
+    const r = await window.yogurt.backup.export({ includeAudio, ...(toFolder ? { toFolder: true } : {}) }).catch(() => ({ ok: false, error: 'failed' } as const)).finally(() => { setBusy(null); refresh() })
     if (r.ok) setSaid({ kind: 'exported', count: r.meetings })
+    else if (r.error === 'recording') setSaid({ kind: 'error', text: t('You can export once the recording stops.') })
+    else if (r.error === 'no-folder') setSaid({ kind: 'error', text: t('Choose a backup folder first.') })
     else if (r.error === 'failed') setSaid({ kind: 'error', text: t("Couldn't save the backup. Try again, or pick another place.") })
     else if (r.error === 'unsaved') setSaid({ kind: 'error', text: t("Save your latest note changes before exporting a backup."), meetingId: r.meetingId })
   }
-  const importAll = async () => {
+  const importAll = async (fromFolder = false) => {
     setBusy('import'); setSaid(null)
-    const r = await window.yogurt.backup.import().catch(() => ({ ok: false, error: 'failed' } as const)).finally(() => setBusy(null))
-    if (r.ok) { onImported(); setSaid({ kind: 'imported', added: r.added, skipped: r.skipped }); return }
+    const r = await window.yogurt.backup.import({ updateExisting, ...(fromFolder ? { fromFolder: true } : {}) }).catch(() => ({ ok: false, error: 'failed' } as const)).finally(() => { setBusy(null); refresh() })
+    if (r.ok) { onImported(); setSaid({ kind: 'imported', added: r.added, updated: r.updated, skipped: r.skipped }); return }
     const text = {
       cancelled: '', recording: t('You can import once the recording stops.'),
       newer: t('This backup is from a newer Yogurt. Update Yogurt, then try again.'),
       invalid: t("That file isn't a Yogurt backup."),
+      'no-backup': t('No backup file was found in the backup folder.'),
       failed: t("Couldn't import that backup. Try again."),
     }[r.error]
     if (text) setSaid({ kind: 'error', text })
+  }
+  const actFolder = async (fn: () => Promise<BackupStatus>) => {
+    setBusy('folder')
+    try { setStatus(await fn()) } finally { setBusy(null) }
   }
   const pill = 'workspace-button'
   return (
@@ -516,13 +565,29 @@ function Backup({ onImported }: { onImported(): void }) {
       <h2 className="settings-section-heading">{t('Backup')}</h2>
       <div data-testid="backup" className="settings-group settings-backup">
         <p className="settings-description">{t('You can back up meetings, notes, transcripts and saved audio in one file.')}</p>
+        <div className="settings-backup-options">
+          <label className="settings-backup-option">
+            <Checkbox data-testid="backup-include-audio" checked={includeAudio} disabled={!!busy} onChange={(e) => void setOption({ includeAudio: e.target.checked })} />
+            <span>{t('Include audio recordings')}</span>
+          </label>
+          <label className="settings-backup-option">
+            <Checkbox data-testid="backup-update-existing" checked={updateExisting} disabled={!!busy} onChange={(e) => void setOption({ updateExisting: e.target.checked })} />
+            <span>{t('Update existing meetings on import')}</span>
+          </label>
+        </div>
         <div className="settings-backup-actions">
-          <button data-testid="backup-export" disabled={!!busy} onClick={() => void exportAll()} className={pill}>
+          <button data-testid="backup-export" disabled={!!busy} onClick={() => void exportAll(false)} className={pill}>
             <Download size={14} aria-hidden="true" className="text-muted" />{busy === 'export' ? t('Exporting…') : t('Export backup')}
           </button>
-          <button data-testid="backup-import" disabled={!!busy || recording} onClick={() => void importAll()} className={pill}>
+          <button data-testid="backup-import" disabled={!!busy || recording} onClick={() => void importAll(false)} className={pill}>
             <Upload size={14} aria-hidden="true" className="text-muted" />{busy === 'import' ? t('Importing…') : t('Import notes')}
           </button>
+          {folder && <button data-testid="backup-export-folder" disabled={!!busy || recording} onClick={() => void exportAll(true)} className={pill}>
+            <Download size={14} aria-hidden="true" className="text-muted" />{t('Save to folder')}
+          </button>}
+          {folder && folderHasBackup && <button data-testid="backup-import-folder" disabled={!!busy || recording} onClick={() => void importAll(true)} className={pill}>
+            <Upload size={14} aria-hidden="true" className="text-muted" />{t('Import from folder')}
+          </button>}
           {recording && <span data-testid="backup-wait" className="settings-description">{t('You can import once the recording stops.')}</span>}
         </div>
         <div aria-live="polite">
@@ -533,12 +598,34 @@ function Backup({ onImported }: { onImported(): void }) {
                 <button data-testid="backup-show" onClick={() => window.yogurt.backup.show()} className="ghost-btn">{osWords({ mac: t('Show in Finder'), windows: t('Show in File Explorer'), linux: t('Show in Files') })}</button>
               </>}
               {said.kind === 'imported' && <span className="flex items-center gap-1.5"><Check size={14} aria-hidden="true" className="text-muted" />
-                {said.added ? t('Added {count} meetings.', { count: said.added }) : t('Nothing new in this backup.')}
+                {said.updated
+                  ? `${said.added ? `${t('Added {count} meetings.', { count: said.added })} ` : ''}${t('Updated {count} meetings.', { count: said.updated })}`
+                  : said.added ? t('Added {count} meetings.', { count: said.added }) : t('Nothing new in this backup.')}
                 {said.skipped > 0 && ' ' + t('{count} were already here.', { count: said.skipped })}</span>}
               {said.kind === 'error' && <>{said.text}{said.meetingId && <button data-testid="backup-open-note" className="ghost-btn" onClick={() => window.yogurt.nav.go(`/note/${said.meetingId}`)}>{t('Open note')}</button>}</>}
             </p>
           )}
         </div>
+      </div>
+      <div data-testid="backup-folder" className="settings-group mt-3">
+        <div className="settings-row">
+          <div className="settings-row-copy">
+            <p className="settings-label">{t('Backup folder')}</p>
+            <p className="settings-description">{t('Choose a folder for one-click backups and AI apps.')}</p>
+          </div>
+          {!folder && <button data-testid="backup-folder-choose" disabled={!!busy} onClick={() => void actFolder(() => window.yogurt.backup.chooseFolder())} className="workspace-button settings-action">{t('Choose folder')}</button>}
+        </div>
+        {folder && <div data-testid="backup-folder-row" className="settings-row">
+          <span className="settings-permission-icon"><Folder size={17} aria-hidden="true" /></span>
+          <div className="settings-row-copy">
+            <p data-testid="backup-folder-path" dir="ltr" title={folder} className="settings-label truncate text-start">{folder}</p>
+            <button data-testid="backup-folder-open" onClick={() => void window.yogurt.backup.openFolder()} className="ghost-btn">{t('Open folder')}</button>
+          </div>
+          <div className="settings-backup-folder-actions">
+            <button data-testid="backup-folder-change" disabled={!!busy} onClick={() => void actFolder(() => window.yogurt.backup.chooseFolder())} className="workspace-button settings-action">{t('Change')}</button>
+            <button data-testid="backup-folder-clear" disabled={!!busy} onClick={() => void actFolder(() => window.yogurt.backup.clearFolder())} className="ghost-btn">{t('Remove')}</button>
+          </div>
+        </div>}
       </div>
       <AutoExport />
     </>

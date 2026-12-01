@@ -286,12 +286,16 @@ function Ready({ state }: { state: SetupState }) {
   const pct = Math.floor(shown * 100 + 1e-8)
   const error = state.phase === 'error'
   const c = screenCopy('ready')
+  const useWithoutModels = () => { void window.yogurt.setup.setReaderMode(true) }
   return (
     <Layout
       testId="setup-ready" motionKey={error ? 'error' : 'ready'} art={<ReadyArt fraction={state.fraction} paused={error} onShown={setShown} />}
       title={error ? t("Couldn't finish setting up") : c.title} text={error ? state.message ?? '' : c.text} textTestId={error ? 'setup-error' : undefined}
       actions={error ? (
-        <button data-testid="setup-retry" className="ob-button primary no-drag" onClick={() => void window.yogurt.setup.retry()}>{t('Try again')}</button>
+        <>
+          <button data-testid="setup-retry" className="ob-button primary no-drag" onClick={() => void window.yogurt.setup.retry()}>{t('Try again')}</button>
+          <button data-testid="setup-reader-mode" className="ob-button quiet no-drag" onClick={useWithoutModels}>{t('Use without AI models')}</button>
+        </>
       ) : (
         <div className="ob-progress">
           <div data-testid="setup-progress" role="progressbar" aria-label={transcriptionPhase(state)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="ob-progress-track">
@@ -302,6 +306,11 @@ function Ready({ state }: { state: SetupState }) {
           </p>
         </div>
       )}
+      note={!error ? (
+        <div className="ob-note">
+          <button type="button" data-testid="setup-reader-mode" className="text-action no-drag" onClick={useWithoutModels}>{t('Use without AI models')}</button>
+        </div>
+      ) : undefined}
     />
   )
 }

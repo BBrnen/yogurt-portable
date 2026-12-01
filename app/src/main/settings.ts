@@ -85,7 +85,15 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   /** new versions download by themselves; on unless turned off */
   autoUpdate?: boolean
   /** when the updater last fetched latest*.yml (ms): checks happen about once a day (updates.ts) */
-  lastUpdateCheck?: number }
+  lastUpdateCheck?: number
+  /** browse, search and read imported meetings without downloading or running local AI models */
+  readerMode?: boolean
+  /** user-chosen folder for one-click backup export/import and MCP export_backup */
+  backupFolder?: string
+  /** include saved audio recordings in backup zips; on unless turned off */
+  backupIncludeAudio?: boolean
+  /** update existing meetings, folders and conversations when importing a backup; off unless turned on */
+  backupUpdateExisting?: boolean }
 
 /** "English only" unless Multi-language was picked */
 export const spokenSetting = (s: Settings): Spoken => spokenOf(s.spoken)

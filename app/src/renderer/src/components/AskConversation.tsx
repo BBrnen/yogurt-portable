@@ -39,8 +39,9 @@ export function AskConversation({ id, pendingDraftKey, initial, loadError = fals
 }) {
   const [chat, setChat] = useState(initial)
   const deviceWait = useContext(AskRecordingWait) ?? (onMac() && !!chat?.waitsForMeeting)
-  const recordingWait = deviceWait || !!chat?.waitsForTranscript
-  const waitReason = chat?.waitsForTranscript ? t('Available when the transcript is ready.') : deviceWait ? t('Available after recording') : undefined
+  const readerWait = !!chat?.readerMode
+  const recordingWait = deviceWait || !!chat?.waitsForTranscript || readerWait
+  const waitReason = readerWait ? t('Turn on AI models in Settings to ask new questions.') : chat?.waitsForTranscript ? t('Available when the transcript is ready.') : deviceWait ? t('Available after recording') : undefined
   const [text, setText] = useState((pendingDraftKey ? drafts.get(pendingDraftKey) : undefined) ?? drafts.get(id) ?? initial?.draft ?? '')
   const edited = useRef(false)
   const [error, setError] = useState(false)
@@ -272,7 +273,7 @@ export function AskConversation({ id, pendingDraftKey, initial, loadError = fals
     void window.yogurt.conversations.current(attachContext(chat.chips, chat.draftChips), true).then(onSelect).catch(() => setError(true))
   }
   const startersHidden = !panel && (!!text || !!selector)
-  const suggestions = unsent && !chat?.waitsForTranscript && (landing || panel) && (!panel || !text) && <div data-testid={panel ? 'chat-suggestions' : 'chat-starters'} aria-hidden={startersHidden || undefined} data-instant={!!selector || undefined} inert={startersHidden} className={`ask-starters${panel ? '' : ' ask-home-starters'}`}>
+  const suggestions = unsent && !chat?.waitsForTranscript && !readerWait && (landing || panel) && (!panel || !text) && <div data-testid={panel ? 'chat-suggestions' : 'chat-starters'} aria-hidden={startersHidden || undefined} data-instant={!!selector || undefined} inert={startersHidden} className={`ask-starters${panel ? '' : ' ask-home-starters'}`}>
     {starters(chips, recording).map(q => <button type="button" key={q} title={q} data-testid={panel ? 'chat-suggestion' : 'chat-starter'} disabled={busy || startersHidden} onClick={() => send(q)}>{q}</button>)}
   </div>
   const targetRow = (c: ContextTarget, i: number) => <button type="button" role="option" tabIndex={-1} disabled={busy}
@@ -330,7 +331,7 @@ export function AskConversation({ id, pendingDraftKey, initial, loadError = fals
         <Tooltip.Root disabled={!recordingWait}>
           <Tooltip.Trigger render={<div />} delay={180} closeOnClick={false}>
             <textarea autoFocus={panel} ref={input} id={panel ? 'meeting-question' : 'library-question'} data-testid={`${prefix}-input`} rows={1} maxLength={4000}
-              placeholder={chat?.waitsForTranscript ? waitReason : landing ? undefined : panel ? t('Ask anything') : t('Ask about your meetings')} aria-label={panel ? t('Ask anything') : t('Ask about your meetings')} value={text} disabled={!panel && !chat} readOnly={recordingWait || sending || changing}
+              placeholder={readerWait || chat?.waitsForTranscript ? waitReason : landing ? undefined : panel ? t('Ask anything') : t('Ask about your meetings')} aria-label={panel ? t('Ask anything') : t('Ask about your meetings')} value={text} disabled={!panel && !chat} readOnly={recordingWait || sending || changing}
               aria-disabled={recordingWait || undefined} aria-description={waitReason}
               role="combobox" aria-autocomplete="list" aria-expanded={!!mention} aria-controls={mention ? `${prefix}-contexts` : undefined}
               aria-activedescendant={mention && selected < rowCount ? `${prefix}-context-${selected}` : undefined}

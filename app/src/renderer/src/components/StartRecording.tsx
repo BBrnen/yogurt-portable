@@ -17,6 +17,7 @@ let lastRecording: boolean | undefined
 export function StartRecording({ folderId, onUploaded, onGone, emptyActions, testId = 'start-recording' }: { folderId?: string; emptyActions?: HTMLElement | null; onUploaded?: (id: string) => void; onGone?: () => void; testId?: string }) {
   const [actions, setActions] = useState<HTMLElement | null>(null)
   const [recording, setRecording] = useState(lastRecording)
+  const [readerMode, setReaderMode] = useState(false)
   const [starting, setStarting] = useState(false)
   const [events, setEvents] = useState<AgendaEvent[]>([])
   const [now, setNow] = useState(Date.now)
@@ -51,10 +52,12 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   }, [events, now])
   useLayoutEffect(() => {
     setActions(document.getElementById('workspace-actions'))
-    let active = true, updated = false
+    let active = true, updated = false, setupUpdated = false
     const off = window.yogurt.widget.onState((view) => { updated = true; setRecording(lastRecording = view?.kind === 'recording') })
     void window.yogurt.widget.state().then((view) => { if (active && !updated) setRecording(lastRecording = view?.kind === 'recording') })
-    return () => { active = false; off() }
+    const offSetup = window.yogurt.setup?.onState((s) => { setupUpdated = true; setReaderMode(!!s.readerMode) })
+    void window.yogurt.setup?.state().then((s) => { if (active && !setupUpdated) setReaderMode(!!s.readerMode) })
+    return () => { active = false; off(); offSetup?.() }
   }, [])
   const start = async (eventId: string | null) => {
     if (starting || recording !== false) return
@@ -71,7 +74,7 @@ export function StartRecording({ folderId, onUploaded, onGone, emptyActions, tes
   }
   const choices = recordingChoices(events, now)
   useEffect(() => { if (recording !== false) setOpen(false) }, [recording])
-  if (recording !== false || !actions) return null
+  if (readerMode || recording !== false || !actions) return null
   const live = choices.filter(event => eventPhase(event, now) === 'live')
   const event = live.length === 1 ? live[0] : undefined
   const title = event?.title || t('Meeting')

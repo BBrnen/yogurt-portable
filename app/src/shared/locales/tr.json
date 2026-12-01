@@ -871,5 +871,26 @@
   "Battery, live transcript": "pil, canlı döküm",
   "Yogurt needs Local Network access": "Yogurt yerel ağ erişimine ihtiyaç duyuyor",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Yerel Ağ ayarlarında Yogurt’a izin verin. Listede yoksa Yogurt’u yeniden başlatın.",
-  "Open Privacy & Security settings": "Gizlilik ve Güvenlik ayarlarını aç"
+  "Open Privacy & Security settings": "Gizlilik ve Güvenlik ayarlarını aç",
+  "Backup folder": "Yedekleme klasörü",
+  "Browse without AI models": "Yapay zekâ modelleri olmadan göz at",
+  "Choose a backup folder": "Bir yedekleme klasörü seçin",
+  "Choose a backup folder first.": "Önce bir yedekleme klasörü seçin.",
+  "Choose a folder for one-click backups and AI apps.": "Tek tıkla yedekleme ve yapay zekâ uygulamaları için bir klasör seçin.",
+  "Choose folder": "Klasör seç",
+  "Import a backup in Settings to read and search your meetings here.": "Toplantılarınızı burada okumak ve aramak için Ayarlar’dan bir yedek içe aktarın.",
+  "Import from folder": "Klasörden içe aktar",
+  "Include audio recordings": "Ses kayıtlarını dahil et",
+  "No backup file was found in the backup folder.": "Yedekleme klasöründe yedek dosyası bulunamadı.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Döküm veya özet modellerini indirmeden içe aktarılan toplantıları açın ve arayın.",
+  "Save to folder": "Klasöre kaydet",
+  "Turn on AI models in Settings to ask new questions.": "Yeni sorular sormak için Ayarlar’da yapay zekâ modellerini açın.",
+  "Turn on AI models in Settings to use this.": "Bunu kullanmak için Ayarlar’da yapay zekâ modellerini açın.",
+  "Update existing meetings on import": "İçe aktarırken mevcut toplantıları güncelle",
+  "Updated {count} meetings.": {
+    "one": "1 toplantı güncellendi.",
+    "other": "{count} toplantı güncellendi."
+  },
+  "Use without AI models": "Yapay zekâ modelleri olmadan kullan",
+  "You can export once the recording stops.": "Kayıt durduğunda dışa aktarabilirsiniz."
 }

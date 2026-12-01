@@ -159,3 +159,37 @@ it('validates timing changes and uses the same preferences as Settings', async (
   }
   expect(calls).toHaveLength(2)
 })
+
+describe('backup export and Reader Mode through MCP', () => {
+  it('exports a portable backup into the configured Backup folder and refuses unsafe or unavailable requests', async () => {
+    const { mcp, calls } = setup({ changes: true })
+    const res = await json(mcp, 'export_backup', { include_audio: false, filename: 'gem-audit.zip' })
+    expect(res).toMatchObject({ meetings: 2, include_audio: false, bytes: 1024, created_at: '2026-11-21T16:00:00.000Z' })
+    expect(calls).toContainEqual(['exportBackup', { includeAudio: false, filename: 'gem-audit.zip' }])
+
+    for (const [error, expectText] of [
+      ['no-folder', 'No backup folder is set'],
+      ['recording', 'Stop it first'],
+      ['unsaved', 'unsaved note changes'],
+      ['bad-name', 'plain file name'],
+      ['failed', "couldn't export"],
+    ] as const) {
+      const s = setup({ changes: true, app: { exportBackup: async () => ({ ok: false, error }) } })
+      expect(await call(s.mcp, 'export_backup')).toMatchObject({ isError: true, text: expect.stringContaining(expectText) })
+    }
+  })
+
+  it('refuses recording, rewriting and ask clearly when local AI models are turned off', async () => {
+    const { mcp, older } = setup({
+      changes: true,
+      app: {
+        ask: async () => ({ unavailable: 'reader-mode' }),
+        startRecording: async () => ({ error: 'reader-mode' }),
+        rewriteSummary: () => 'reader-mode',
+      },
+    })
+    expect(await call(mcp, 'ask', { question: 'What happened?' })).toMatchObject({ isError: true, text: expect.stringContaining('browse-only mode') })
+    expect(await call(mcp, 'start_recording', { title: 'Test' })).toMatchObject({ isError: true, text: expect.stringContaining('Browse without AI models') })
+    expect(await call(mcp, 'rewrite_summary', { id: older.id })).toMatchObject({ isError: true, text: expect.stringContaining('Browse without AI models') })
+  })
+})

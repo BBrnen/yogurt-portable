@@ -886,5 +886,26 @@
   "Battery, live transcript": "batteri, livetranskription",
   "Yogurt needs Local Network access": "Yogurt behöver åtkomst till det lokala nätverket",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Tillåt Yogurt i inställningarna för Lokalt nätverk. Starta om Yogurt om appen inte finns i listan.",
-  "Open Privacy & Security settings": "Öppna inställningar för Integritet och säkerhet"
+  "Open Privacy & Security settings": "Öppna inställningar för Integritet och säkerhet",
+  "Backup folder": "Säkerhetskopiemapp",
+  "Browse without AI models": "Bläddra utan AI-modeller",
+  "Choose a backup folder": "Välj en säkerhetskopiemapp",
+  "Choose a backup folder first.": "Välj en säkerhetskopiemapp först.",
+  "Choose a folder for one-click backups and AI apps.": "Välj en mapp för säkerhetskopior med ett klick och AI-appar.",
+  "Choose folder": "Välj mapp",
+  "Import a backup in Settings to read and search your meetings here.": "Importera en säkerhetskopia i Inställningar för att läsa och söka i dina möten här.",
+  "Import from folder": "Importera från mapp",
+  "Include audio recordings": "Inkludera ljudinspelningar",
+  "No backup file was found in the backup folder.": "Ingen säkerhetskopiefil hittades i säkerhetskopiemappen.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Öppna och sök i importerade möten utan att ladda ned transkriberings- eller sammanfattningsmodeller.",
+  "Save to folder": "Spara i mapp",
+  "Turn on AI models in Settings to ask new questions.": "Slå på AI-modeller i Inställningar för att ställa nya frågor.",
+  "Turn on AI models in Settings to use this.": "Slå på AI-modeller i Inställningar för att använda detta.",
+  "Update existing meetings on import": "Uppdatera befintliga möten vid import",
+  "Updated {count} meetings.": {
+    "one": "Uppdaterade 1 möte.",
+    "other": "Uppdaterade {count} möten."
+  },
+  "Use without AI models": "Använd utan AI-modeller",
+  "You can export once the recording stops.": "Du kan exportera när inspelningen har stoppats."
 }

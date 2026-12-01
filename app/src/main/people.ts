@@ -34,13 +34,15 @@ export function backfillPeople(db: DatabaseSync) {
     db.exec('RELEASE people_backfill')
   } catch (e) { db.exec('ROLLBACK TO people_backfill; RELEASE people_backfill'); throw e }
 }
-/** Existing local overrides win; older backups still backfill from their attendee JSON. */
-export function mergePeople(into: DatabaseSync, from: DatabaseSync) {
+/** Existing local overrides win by default; preferIncoming lets an updating backup apply renamed display names. */
+export function mergePeople(into: DatabaseSync, from: DatabaseSync, preferIncoming = false) {
   if (!from.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'people'").get()) return
+  const update = into.prepare(preferIncoming
+    ? 'UPDATE people SET display_name = coalesce(?, display_name), last_seen = max(last_seen, ?) WHERE email = ?'
+    : 'UPDATE people SET display_name = coalesce(display_name, ?), last_seen = max(last_seen, ?) WHERE email = ?')
   for (const row of from.prepare('SELECT * FROM people').all()) {
     const names = JSON.parse(String(row.seen_names)) as string[]
     rememberPeople(into, (names.length ? names : [String(row.email)]).map(name => ({ name, email: String(row.email) })), Number(row.first_seen))
-    into.prepare('UPDATE people SET display_name = coalesce(display_name, ?), last_seen = max(last_seen, ?) WHERE email = ?')
-      .run(row.display_name, row.last_seen, personEmail(String(row.email)))
+    update.run(row.display_name, row.last_seen, personEmail(String(row.email)))
   }
 }

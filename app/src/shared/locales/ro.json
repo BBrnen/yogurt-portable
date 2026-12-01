@@ -905,5 +905,27 @@
   "Battery, live transcript": "baterie, transcriere live",
   "Yogurt needs Local Network access": "Yogurt are nevoie de acces la rețeaua locală",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Permite accesul Yogurt în configurările Rețea locală. Dacă nu apare în listă, repornește Yogurt.",
-  "Open Privacy & Security settings": "Deschide configurările Confidențialitate și securitate"
+  "Open Privacy & Security settings": "Deschide configurările Confidențialitate și securitate",
+  "Backup folder": "Folder de backup",
+  "Browse without AI models": "Răsfoiește fără modele AI",
+  "Choose a backup folder": "Alege un folder de backup",
+  "Choose a backup folder first.": "Alege mai întâi un folder de backup.",
+  "Choose a folder for one-click backups and AI apps.": "Alege un folder pentru backupuri cu un clic și aplicații AI.",
+  "Choose folder": "Alege folderul",
+  "Import a backup in Settings to read and search your meetings here.": "Importă un backup din Setări pentru a citi și căuta întâlnirile tale aici.",
+  "Import from folder": "Importă din folder",
+  "Include audio recordings": "Include înregistrările audio",
+  "No backup file was found in the backup folder.": "Nu a fost găsit niciun fișier de backup în folderul de backup.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Deschide și caută în întâlnirile importate fără a descărca modele de transcriere sau rezumat.",
+  "Save to folder": "Salvează în folder",
+  "Turn on AI models in Settings to ask new questions.": "Activează modelele AI din Setări pentru a pune întrebări noi.",
+  "Turn on AI models in Settings to use this.": "Activează modelele AI din Setări pentru a folosi aceasta.",
+  "Update existing meetings on import": "Actualizează întâlnirile existente la import",
+  "Updated {count} meetings.": {
+    "one": "A fost actualizată {count} întâlnire.",
+    "few": "Au fost actualizate {count} întâlniri.",
+    "other": "Au fost actualizate {count} de întâlniri."
+  },
+  "Use without AI models": "Folosește fără modele AI",
+  "You can export once the recording stops.": "Poți exporta după ce înregistrarea se oprește."
 }

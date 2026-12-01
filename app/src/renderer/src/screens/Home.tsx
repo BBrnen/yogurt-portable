@@ -43,6 +43,14 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching }: { 
     toasts.add({ id: 'home-message', data: { testId: 'home-message' }, title: r.error === 'gone' ? t('That meeting is no longer on your calendar.') : t("Yogurt couldn't start the notes. Try again in a moment.") })
   }
   const [emptyActions, setEmptyActions] = useState<HTMLDivElement | null>(null)
+  const [readerMode, setReaderMode] = useState(false)
+  useEffect(() => {
+    if (!window.yogurt.setup) return
+    let active = true, received = false
+    const off = window.yogurt.setup.onState((s) => { received = true; setReaderMode(!!s.readerMode) })
+    void window.yogurt.setup.state().then((s) => { if (active && !received) setReaderMode(!!s.readerMode) })
+    return () => { active = false; off() }
+  }, [])
   const calendar = window.yogurt.capabilities.calendar
   const [agendaOpen, setAgendaOpen] = useState(readAgendaOpen)
   const [listReady, setListReady] = useState(false)
@@ -89,8 +97,10 @@ export function Home({ open, openSearch, openFolder, agendaJump, searching }: { 
         {past.cards?.length ? <PastNotes cards={past.cards} day={day} more={past.more} sentinel={past.setSentinel}
           onOpen={open} openFolder={openFolder} /> :
           <LibraryEmpty testId="past-empty" icon={<FileText size={28} aria-hidden="true" />} title={t('Your notes will show up here')}
-            description={t('Your summary appears after you stop recording.')} retry={past.failed ? past.retry : undefined}>
-            <div ref={setEmptyActions} />
+            description={readerMode ? t('Import a backup in Settings to read and search your meetings here.') : t('Your summary appears after you stop recording.')} retry={past.failed ? past.retry : undefined}>
+            {readerMode
+              ? <button type="button" data-testid="empty-open-backup" className="workspace-button" onClick={() => window.yogurt.nav.go('/settings/storage')}>{t('Import notes')}</button>
+              : <div ref={setEmptyActions} />}
           </LibraryEmpty>}
       </LoadingContent>
     </div>

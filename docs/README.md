@@ -58,9 +58,11 @@ Meetings, recordings, settings and downloaded models live here:
 
 ## Backup and restore
 
-Finish any recording, then open **Settings → Backup** to export your meetings and audio to one ZIP file. Meetings in the Trash are not included.
+Finish any recording, then open **Settings → Storage & backup** to export your meetings, notes, transcripts, folders, Ask conversations and audio to one ZIP file. Meetings in the Trash are not included. Uncheck **Include audio recordings** for a smaller text-only backup.
 
-Import a backup from the same section. It adds meetings that are missing and leaves existing meetings unchanged. Backups work across Mac, Windows and Linux.
+Import a backup from the same section. By default it adds missing meetings and leaves existing meetings unchanged. Turn on **Update existing meetings on import** to bring in edits made on another computer without deleting meetings created only on this one. You can also choose a **Backup folder** for one-click saves/imports and MCP (`export_backup`). Backups work across Mac, Windows and Linux.
+
+On a slower computer where you only want to read, search and listen to imported meetings, choose **Use without AI models** during setup (or **Browse without AI models** in **Settings → Storage & backup**) to skip hardware checks and model downloads.
 
 ## Connect an AI app
 

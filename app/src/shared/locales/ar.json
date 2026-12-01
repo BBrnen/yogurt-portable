@@ -950,5 +950,30 @@
   "Battery, live transcript": "البطارية، التفريغ المباشر",
   "Yogurt needs Local Network access": "يحتاج Yogurt إلى الوصول إلى الشبكة المحلية",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "اسمح لـ Yogurt بالوصول في إعدادات الشبكة المحلية. إذا لم يظهر في القائمة، فأعد تشغيل Yogurt.",
-  "Open Privacy & Security settings": "فتح إعدادات الخصوصية والأمان"
+  "Open Privacy & Security settings": "فتح إعدادات الخصوصية والأمان",
+  "Backup folder": "مجلد النسخ الاحتياطي",
+  "Browse without AI models": "التصفح بدون نماذج الذكاء الاصطناعي",
+  "Choose a backup folder": "اختر مجلد النسخ الاحتياطي",
+  "Choose a backup folder first.": "اختر مجلد النسخ الاحتياطي أولًا.",
+  "Choose a folder for one-click backups and AI apps.": "اختر مجلدًا للنسخ الاحتياطي بنقرة واحدة وتطبيقات الذكاء الاصطناعي.",
+  "Choose folder": "اختيار مجلد",
+  "Import a backup in Settings to read and search your meetings here.": "استورد نسخة احتياطية من الإعدادات لقراءة اجتماعاتك والبحث فيها هنا.",
+  "Import from folder": "الاستيراد من المجلد",
+  "Include audio recordings": "تضمين التسجيلات الصوتية",
+  "No backup file was found in the backup folder.": "لم يتم العثور على ملف نسخ احتياطي في مجلد النسخ الاحتياطي.",
+  "Open and search imported meetings without downloading transcription or summary models.": "افتح الاجتماعات المستوردة وابحث فيها بدون تنزيل نماذج التفريغ أو التلخيص.",
+  "Save to folder": "حفظ في المجلد",
+  "Turn on AI models in Settings to ask new questions.": "شغّل نماذج الذكاء الاصطناعي في الإعدادات لطرح أسئلة جديدة.",
+  "Turn on AI models in Settings to use this.": "شغّل نماذج الذكاء الاصطناعي في الإعدادات لاستخدام هذا.",
+  "Update existing meetings on import": "تحديث الاجتماعات الموجودة عند الاستيراد",
+  "Updated {count} meetings.": {
+    "zero": "لم يتم تحديث أي اجتماع.",
+    "one": "تم تحديث اجتماع واحد.",
+    "two": "تم تحديث اجتماعين.",
+    "few": "تم تحديث {count} اجتماعات.",
+    "many": "تم تحديث {count} اجتماعًا.",
+    "other": "تم تحديث {count} اجتماع."
+  },
+  "Use without AI models": "الاستخدام بدون نماذج الذكاء الاصطناعي",
+  "You can export once the recording stops.": "يمكنك التصدير بعد توقف التسجيل."
 }

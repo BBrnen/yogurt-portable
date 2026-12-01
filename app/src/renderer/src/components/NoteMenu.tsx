@@ -6,13 +6,13 @@ import { RegenerateForm } from './RegenerateForm'
 import { t } from '../../../shared/i18n'
 
 /** Only show generation when it can produce a summary; explain temporary waits. */
-export function summaryAction({ hasSummary, hasContent, recording, busy, downloading, trashed }: {
-  hasSummary: boolean; hasContent: boolean; recording: boolean; busy: boolean; downloading: boolean; trashed: boolean
+export function summaryAction({ hasSummary, hasContent, recording, busy, downloading, readerMode = false, trashed }: {
+  hasSummary: boolean; hasContent: boolean; recording: boolean; busy: boolean; downloading: boolean; readerMode?: boolean; trashed: boolean
 }) {
   if (trashed || (!hasSummary && !hasContent)) return undefined
   return {
     label: hasSummary ? t('Regenerate summary') : t('Generate summary'),
-    reason: recording ? t('Available after recording') : downloading ? t('Waiting for Yogurt AI to download') : busy ? t('Writing the summary') : undefined,
+    reason: readerMode ? t('Turn on AI models in Settings to use this.') : recording ? t('Available after recording') : downloading ? t('Waiting for Yogurt AI to download') : busy ? t('Writing the summary') : undefined,
   }
 }
 

@@ -3,7 +3,7 @@ import { MAX_TERM, MAX_TERMS } from '../../shared/jargon'
 import { REWRITE_NOTE_MAX } from '../../shared/rewriteNote'
 import { NOTES_MAX } from '../notes'
 import { TITLE_MAX, PEOPLE_MAX } from '../meeting'
-import { Refusal, day, list, oneOf, people, str, type Args } from './args'
+import { Refusal, bool, day, list, oneOf, people, str, type Args } from './args'
 import type { Ctx, SaveOutcome, Tool } from './server'
 
 /**
@@ -56,6 +56,9 @@ export const changeTools: Tool[] = [
     { timing: { type: 'string', enum: ['after-call', 'manual'] } }, ['timing']),
   tool('set_summary_language', `Sets the language Yogurt writes new summaries in: a language id (${LOCALES.map((l) => l.id).join(', ')}), or "" for each meeting's own language.`,
     { language: { type: 'string' } }, ['language']),
+  tool('export_backup', 'Exports all non-trashed meetings, notes, transcripts, folders, conversations and (by default) saved audio into a portable Yogurt backup .zip in the Backup folder chosen in Settings. Another computer can import this file directly without re-transcribing.',
+    { include_audio: { type: 'boolean', description: 'Include saved audio recordings (default true). Set false for a smaller text-only backup.' },
+      filename: { type: 'string', description: 'Optional plain file name inside the backup folder (default "Yogurt backup.zip"). No path separators.' } }),
 ]
 
 const saved = (what: string, r: SaveOutcome) => {
@@ -177,7 +180,9 @@ export function changeHandlers({ d, meetingOf, folderOf, summary, log }: Ctx): R
       const m = meetingOf(a.id)
       if (m.state === 'recording') throw new Refusal('That meeting is recording. Its summary is written once it stops.')
       const instruction = str(a, 'instruction', { max: REWRITE_NOTE_MAX }) ?? ''
-      if (d.app.rewriteSummary(m.id, instruction) === 'busy') throw new Refusal('Yogurt is still working on this meeting (its transcript or summary). Try again once it is done.')
+      const res = d.app.rewriteSummary(m.id, instruction)
+      if (res === 'reader-mode') throw new Refusal("Yogurt has local AI models turned off. Turn off 'Browse without AI models' in Settings to generate summaries.")
+      if (res === 'busy') throw new Refusal('Yogurt is still working on this meeting (its transcript or summary). Try again once it is done.')
       return d.app.notesReady() ? 'Yogurt is writing the summary again. get_meeting shows it once done, usually within a minute or two.'
         : "Yogurt will write the summary once its notes model has downloaded."
     },
@@ -187,7 +192,8 @@ export function changeHandlers({ d, meetingOf, folderOf, summary, log }: Ctx): R
       const cur = d.app.recording()
       if (cur) throw new Refusal(`Yogurt is already recording ${JSON.stringify(cur.title)} (${cur.id}). Stop it first (stop_recording).`)
       const r = await d.app.startRecording({ ...(title ? { title } : {}), ...(eventId ? { eventId } : {}) })
-      if ('error' in r) throw new Refusal(r.error === 'gone' ? 'That event is not coming up on the calendar any more. upcoming_meetings gives the events.' : "Yogurt couldn't start recording. Try again.")
+      if ('error' in r) throw new Refusal(r.error === 'reader-mode' ? "Yogurt has local AI models turned off. Turn off 'Browse without AI models' in Settings to record."
+        : r.error === 'gone' ? 'That event is not coming up on the calendar any more. upcoming_meetings gives the events.' : "Yogurt couldn't start recording. Try again.")
       log(`start_recording made ${r.id}`)
       return ok({ ...summary(s.meeting(r.id)!), recording: true })
     },
@@ -234,6 +240,19 @@ export function changeHandlers({ d, meetingOf, folderOf, summary, log }: Ctx): R
       if (v === undefined || (v !== '' && !isLocale(v))) throw new Refusal(`language must be one of: ${LOCALES.map((l) => `${l.id} (${l.english})`).join(', ')}, or "" for each meeting's own language.`)
       d.app.setSummaryLanguage(v)
       return v ? `New summaries are written in ${LOCALES.find((l) => l.id === v)!.english}.` : "New summaries are written in each meeting's own language."
+    },
+    async export_backup(a) {
+      const includeAudio = bool(a, 'include_audio')
+      const filename = str(a, 'filename', { max: 120 })
+      const r = await d.app.exportBackup({ ...(includeAudio !== undefined ? { includeAudio } : {}), ...(filename !== undefined ? { filename } : {}) })
+      if (!r.ok) {
+        if (r.error === 'no-folder') throw new Refusal('No backup folder is set. The person can choose one in Yogurt: Settings, Storage & backup.')
+        if (r.error === 'recording') throw new Refusal('Yogurt is recording a meeting. Stop it first (stop_recording) before exporting a backup.')
+        if (r.error === 'unsaved') throw new Refusal('There are unsaved note changes in Yogurt. Try again in a moment.')
+        if (r.error === 'bad-name') throw new Refusal('filename must be a plain file name with no path separators, like "Yogurt backup.zip".')
+        throw new Refusal("Yogurt couldn't export the backup. Check that the backup folder is available and try again.")
+      }
+      return ok({ path: r.path, meetings: r.meetings, include_audio: r.includeAudio, bytes: r.bytes, created_at: new Date(r.createdAt).toISOString() })
     },
   }
 }

@@ -892,5 +892,26 @@
   "Battery, live transcript": "akku, reaaliaikainen litterointi",
   "Yogurt needs Local Network access": "Yogurt tarvitsee pääsyn lähiverkkoon",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Salli Yogurt lähiverkon asetuksissa. Jos se ei ole luettelossa, käynnistä Yogurt uudelleen.",
-  "Open Privacy & Security settings": "Avaa tietosuojan ja suojauksen asetukset"
+  "Open Privacy & Security settings": "Avaa tietosuojan ja suojauksen asetukset",
+  "Backup folder": "Varmuuskopiokansio",
+  "Browse without AI models": "Selaa ilman tekoälymalleja",
+  "Choose a backup folder": "Valitse varmuuskopiokansio",
+  "Choose a backup folder first.": "Valitse ensin varmuuskopiokansio.",
+  "Choose a folder for one-click backups and AI apps.": "Valitse kansio yhden napsautuksen varmuuskopioille ja tekoälysovelluksille.",
+  "Choose folder": "Valitse kansio",
+  "Import a backup in Settings to read and search your meetings here.": "Tuo varmuuskopio Asetuksissa, jotta voit lukea ja hakea kokouksiasi täällä.",
+  "Import from folder": "Tuo kansiosta",
+  "Include audio recordings": "Sisällytä äänitallenteet",
+  "No backup file was found in the backup folder.": "Varmuuskopiokansiosta ei löytynyt varmuuskopiotiedostoa.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Avaa ja hae tuotuja kokouksia lataamatta litterointi- tai yhteenvetomalleja.",
+  "Save to folder": "Tallenna kansioon",
+  "Turn on AI models in Settings to ask new questions.": "Ota tekoälymallit käyttöön Asetuksissa kysyäksesi uusia kysymyksiä.",
+  "Turn on AI models in Settings to use this.": "Ota tekoälymallit käyttöön Asetuksissa käyttääksesi tätä.",
+  "Update existing meetings on import": "Päivitä olemassa olevat kokoukset tuonnin yhteydessä",
+  "Updated {count} meetings.": {
+    "one": "Päivitettiin 1 kokous.",
+    "other": "Päivitettiin {count} kokousta."
+  },
+  "Use without AI models": "Käytä ilman tekoälymalleja",
+  "You can export once the recording stops.": "Voit viedä, kun tallennus on päättynyt."
 }

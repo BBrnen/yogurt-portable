@@ -918,5 +918,28 @@
   "Battery, live transcript": "батарея, розшифровка наживо",
   "Yogurt needs Local Network access": "Yogurt потрібен доступ до локальної мережі",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Дозвольте доступ для Yogurt у параметрах локальної мережі. Якщо програми немає в списку, перезапустіть Yogurt.",
-  "Open Privacy & Security settings": "Відкрити параметри приватності й безпеки"
+  "Open Privacy & Security settings": "Відкрити параметри приватності й безпеки",
+  "Backup folder": "Папка резервних копій",
+  "Browse without AI models": "Перегляд без моделей ШІ",
+  "Choose a backup folder": "Виберіть папку резервних копій",
+  "Choose a backup folder first.": "Спочатку виберіть папку резервних копій.",
+  "Choose a folder for one-click backups and AI apps.": "Виберіть папку для резервних копій в один клік і ШІ-застосунків.",
+  "Choose folder": "Вибрати папку",
+  "Import a backup in Settings to read and search your meetings here.": "Імпортуйте резервну копію в Налаштуваннях, щоб читати й шукати свої зустрічі тут.",
+  "Import from folder": "Імпортувати з папки",
+  "Include audio recordings": "Включати аудіозаписи",
+  "No backup file was found in the backup folder.": "У папці резервних копій не знайдено файл резервної копії.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Відкривайте й шукайте імпортовані зустрічі без завантаження моделей розшифровки та підсумків.",
+  "Save to folder": "Зберегти в папку",
+  "Turn on AI models in Settings to ask new questions.": "Увімкніть моделі ШІ в Налаштуваннях, щоб ставити нові запитання.",
+  "Turn on AI models in Settings to use this.": "Увімкніть моделі ШІ в Налаштуваннях, щоб скористатися цією функцією.",
+  "Update existing meetings on import": "Оновлювати наявні зустрічі під час імпорту",
+  "Updated {count} meetings.": {
+    "one": "Оновлено {count} зустріч.",
+    "few": "Оновлено {count} зустрічі.",
+    "many": "Оновлено {count} зустрічей.",
+    "other": "Оновлено {count} зустрічі."
+  },
+  "Use without AI models": "Використовувати без моделей ШІ",
+  "You can export once the recording stops.": "Ви зможете експортувати після зупинки запису."
 }

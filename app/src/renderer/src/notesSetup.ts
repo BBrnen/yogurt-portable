@@ -8,7 +8,7 @@ export const notesUpgradeActive = (setup: SetupState) => !setup.notesDownloading
 
 export const notesUpgradeSize = (bytes: number) => new Intl.NumberFormat(language(), { maximumFractionDigits: 1 }).format(bytes / 1e9)
 
-export const notesDownloadVisible = (setup?: SetupState) => !!setup && !!(setup.notesDownloading || setup.notesError || notesUpgradeActive(setup))
+export const notesDownloadVisible = (setup?: SetupState) => !!setup && !setup.readerMode && !!(setup.notesDownloading || setup.notesError || notesUpgradeActive(setup))
 
 /** Missing estimates stay missing, including while a completed download is being verified. */
 export function notesDownloadText(setup: SetupState) {

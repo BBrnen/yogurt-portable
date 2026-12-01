@@ -886,5 +886,26 @@
   "Battery, live transcript": "baterya, live na transcript",
   "Yogurt needs Local Network access": "Kailangan ng Yogurt ng access sa lokal na network",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Payagan ang Yogurt sa mga setting ng Lokal na Network. Kung wala ito sa listahan, i-restart ang Yogurt.",
-  "Open Privacy & Security settings": "Buksan ang mga setting ng Privacy at Seguridad"
+  "Open Privacy & Security settings": "Buksan ang mga setting ng Privacy at Seguridad",
+  "Backup folder": "Folder ng backup",
+  "Browse without AI models": "Mag-browse nang walang AI models",
+  "Choose a backup folder": "Pumili ng folder ng backup",
+  "Choose a backup folder first.": "Pumili muna ng folder ng backup.",
+  "Choose a folder for one-click backups and AI apps.": "Pumili ng folder para sa isang-click na backup at mga AI app.",
+  "Choose folder": "Pumili ng folder",
+  "Import a backup in Settings to read and search your meetings here.": "Mag-import ng backup sa Settings upang basahin at hanapin ang iyong mga meeting dito.",
+  "Import from folder": "Mag-import mula sa folder",
+  "Include audio recordings": "Isama ang mga audio recording",
+  "No backup file was found in the backup folder.": "Walang nakitang backup file sa folder ng backup.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Buksan at hanapin ang mga na-import na meeting nang hindi nagda-download ng mga transcription o summary model.",
+  "Save to folder": "I-save sa folder",
+  "Turn on AI models in Settings to ask new questions.": "I-on ang mga AI model sa Settings upang magtanong ng bago.",
+  "Turn on AI models in Settings to use this.": "I-on ang mga AI model sa Settings upang magamit ito.",
+  "Update existing meetings on import": "I-update ang mga kasalukuyang meeting sa pag-import",
+  "Updated {count} meetings.": {
+    "one": "Na-update ang 1 meeting.",
+    "other": "Na-update ang {count} meeting."
+  },
+  "Use without AI models": "Gamitin nang walang AI models",
+  "You can export once the recording stops.": "Maaari kang mag-export kapag huminto na ang pag-record."
 }

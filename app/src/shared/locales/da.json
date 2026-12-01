@@ -886,5 +886,26 @@
   "Battery, live transcript": "batteri, live-transskription",
   "Yogurt needs Local Network access": "Yogurt skal have adgang til det lokale netværk",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Tillad Yogurt i indstillingerne for Lokalt netværk. Genstart Yogurt, hvis appen ikke er på listen.",
-  "Open Privacy & Security settings": "Åbn indstillinger for Anonymitet og sikkerhed"
+  "Open Privacy & Security settings": "Åbn indstillinger for Anonymitet og sikkerhed",
+  "Backup folder": "Sikkerhedskopimappe",
+  "Browse without AI models": "Gennemse uden AI-modeller",
+  "Choose a backup folder": "Vælg en sikkerhedskopimappe",
+  "Choose a backup folder first.": "Vælg en sikkerhedskopimappe først.",
+  "Choose a folder for one-click backups and AI apps.": "Vælg en mappe til sikkerhedskopier med ét klik og AI-apps.",
+  "Choose folder": "Vælg mappe",
+  "Import a backup in Settings to read and search your meetings here.": "Importer en sikkerhedskopi i Indstillinger for at læse og søge i dine møder her.",
+  "Import from folder": "Importer fra mappe",
+  "Include audio recordings": "Inkluder lydoptagelser",
+  "No backup file was found in the backup folder.": "Der blev ikke fundet nogen sikkerhedskopifil i sikkerhedskopimappen.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Åbn og søg i importerede møder uden at downloade transskriptions- eller opsummeringsmodeller.",
+  "Save to folder": "Gem i mappe",
+  "Turn on AI models in Settings to ask new questions.": "Slå AI-modeller til i Indstillinger for at stille nye spørgsmål.",
+  "Turn on AI models in Settings to use this.": "Slå AI-modeller til i Indstillinger for at bruge dette.",
+  "Update existing meetings on import": "Opdater eksisterende møder ved import",
+  "Updated {count} meetings.": {
+    "one": "Opdaterede 1 møde.",
+    "other": "Opdaterede {count} møder."
+  },
+  "Use without AI models": "Brug uden AI-modeller",
+  "You can export once the recording stops.": "Du kan eksportere, når optagelsen stopper."
 }

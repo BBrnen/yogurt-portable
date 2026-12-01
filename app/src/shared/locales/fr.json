@@ -904,5 +904,27 @@
   "Battery, live transcript": "batterie, transcription en direct",
   "Yogurt needs Local Network access": "Yogurt a besoin d’accéder au réseau local",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Autorisez Yogurt dans les réglages Réseau local. Si l’app n’apparaît pas, redémarrez Yogurt.",
-  "Open Privacy & Security settings": "Ouvrir les réglages Confidentialité et sécurité"
+  "Open Privacy & Security settings": "Ouvrir les réglages Confidentialité et sécurité",
+  "Backup folder": "Dossier de sauvegarde",
+  "Browse without AI models": "Consulter sans modèles d’IA",
+  "Choose a backup folder": "Choisir un dossier de sauvegarde",
+  "Choose a backup folder first.": "Choisissez d’abord un dossier de sauvegarde.",
+  "Choose a folder for one-click backups and AI apps.": "Choisissez un dossier pour les sauvegardes en un clic et les apps d’IA.",
+  "Choose folder": "Choisir un dossier",
+  "Import a backup in Settings to read and search your meetings here.": "Importez une sauvegarde dans Réglages pour lire et rechercher vos réunions ici.",
+  "Import from folder": "Importer depuis le dossier",
+  "Include audio recordings": "Inclure les enregistrements audio",
+  "No backup file was found in the backup folder.": "Aucun fichier de sauvegarde n’a été trouvé dans le dossier de sauvegarde.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Ouvrez et recherchez les réunions importées sans télécharger de modèles de transcription ni de résumé.",
+  "Save to folder": "Enregistrer dans le dossier",
+  "Turn on AI models in Settings to ask new questions.": "Activez les modèles d’IA dans Réglages pour poser de nouvelles questions.",
+  "Turn on AI models in Settings to use this.": "Activez les modèles d’IA dans Réglages pour utiliser cette fonction.",
+  "Update existing meetings on import": "Mettre à jour les réunions existantes à l’importation",
+  "Updated {count} meetings.": {
+    "one": "{count} réunion mise à jour.",
+    "many": "{count} réunions mises à jour.",
+    "other": "{count} réunions mises à jour."
+  },
+  "Use without AI models": "Utiliser sans modèles d’IA",
+  "You can export once the recording stops.": "Vous pourrez exporter une fois l’enregistrement arrêté."
 }

@@ -921,5 +921,28 @@
   "Battery, live transcript": "baterie, živý přepis",
   "Yogurt needs Local Network access": "Yogurt potřebuje přístup k místní síti",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Povolte Yogurt v nastavení místní sítě. Pokud v seznamu není, restartujte Yogurt.",
-  "Open Privacy & Security settings": "Otevřít nastavení soukromí a zabezpečení"
+  "Open Privacy & Security settings": "Otevřít nastavení soukromí a zabezpečení",
+  "Backup folder": "Složka záloh",
+  "Browse without AI models": "Prohlížet bez modelů AI",
+  "Choose a backup folder": "Vyberte složku záloh",
+  "Choose a backup folder first.": "Nejprve vyberte složku záloh.",
+  "Choose a folder for one-click backups and AI apps.": "Vyberte složku pro zálohy jedním kliknutím a aplikace AI.",
+  "Choose folder": "Vybrat složku",
+  "Import a backup in Settings to read and search your meetings here.": "Importujte zálohu v Nastavení, abyste zde mohli číst a prohledávat své schůzky.",
+  "Import from folder": "Importovat ze složky",
+  "Include audio recordings": "Zahrnout zvukové nahrávky",
+  "No backup file was found in the backup folder.": "Ve složce záloh nebyl nalezen žádný soubor zálohy.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Otevírejte a prohledávejte importované schůzky bez stahování modelů pro přepis nebo shrnutí.",
+  "Save to folder": "Uložit do složky",
+  "Turn on AI models in Settings to ask new questions.": "Chcete-li klást nové otázky, zapněte v Nastavení modely AI.",
+  "Turn on AI models in Settings to use this.": "Chcete-li toto použít, zapněte v Nastavení modely AI.",
+  "Update existing meetings on import": "Aktualizovat stávající schůzky při importu",
+  "Updated {count} meetings.": {
+    "one": "Aktualizována {count} schůzka.",
+    "few": "Aktualizovány {count} schůzky.",
+    "many": "Aktualizováno {count} schůzky.",
+    "other": "Aktualizováno {count} schůzek."
+  },
+  "Use without AI models": "Použít bez modelů AI",
+  "You can export once the recording stops.": "Exportovat můžete po zastavení nahrávání."
 }

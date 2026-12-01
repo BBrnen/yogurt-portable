@@ -153,3 +153,63 @@ test('a copy of each meeting goes to a chosen folder, and earlier meetings on re
     await expect(page.getByTestId('auto-export-folder-row')).toHaveCount(0)
   } finally { await app.close() }
 })
+
+test('a slow PC can enter Reader Mode without AI models and receive initial + updated backups via a backup folder', async () => {
+  const shared = mkdtempSync(join(tmpdir(), 'yogurt-shared-backup-'))
+  // Fast PC creates meetings, picks the shared backup folder and exports there
+  const fast = await launch({ YOGURT_BACKUP_FOLDER: shared })
+  let meetingId = ''
+  try {
+    await fake(fast.app, 'manyMeetings', { n: 2, clean: true })
+    meetingId = await fake<string>(fast.app, 'bigMeeting', 4)
+    await openFromCorner(fast.page, 'settings-open', 'storage')
+    await fast.page.getByTestId('backup-folder-choose').click()
+    await expect(fast.page.getByTestId('backup-folder-path')).toHaveText(shared)
+    await fast.page.getByTestId('backup-export-folder').click()
+    await expect(fast.page.getByTestId('backup-said')).toContainText('Exported 3 meetings')
+
+    // Slow PC fails hardware check, clicks "Use without AI models" and lands in Home with no Record button
+    const slowData = mkdtempSync(join(tmpdir(), 'yogurt-slow-pc-'))
+    const slowApp = await electron.launch({
+      args: [main],
+      env: { ...process.env, YOGURT_FAKE: '1', YOGURT_FAKE_TOO_WEAK: '1', YOGURT_FAKE_PLATFORM: 'win32', YOGURT_USER_DATA: slowData, YOGURT_BACKUP_FOLDER: shared },
+    })
+    try {
+      const slowPage = await slowApp.firstWindow()
+      await expect(slowPage.getByTestId('setup-error')).toBeVisible()
+      await slowPage.getByTestId('setup-reader-mode').click()
+      await expect(slowPage.getByTestId('home')).toBeVisible()
+      await expect(slowPage.getByTestId('new-note')).toHaveCount(0)
+      await slowPage.getByTestId('empty-open-backup').click()
+      await expect(slowPage.getByTestId('reader-mode-toggle')).toHaveAttribute('aria-checked', 'true')
+
+      // Slow PC chooses the shared backup folder and imports in one click
+      await slowPage.getByTestId('backup-folder-choose').click()
+      await expect(slowPage.getByTestId('backup-import-folder')).toBeVisible()
+      await slowPage.getByTestId('backup-import-folder').click()
+      await expect(slowPage.getByTestId('backup-said')).toHaveText('Added 3 meetings.')
+      await slowPage.getByTestId('settings-back').click()
+      await expect(slowPage.getByTestId('past-note')).toHaveCount(3)
+      expect(existsSync(join(slowData, 'meetings', meetingId, 'me.wav'))).toBe(true)
+
+      // Fast PC edits the meeting's title and saves to the backup folder again
+      await fake(fast.app, 'go', `/note/${meetingId}`)
+      await fast.page.getByTestId('note-title').locator('button').click()
+      await fast.page.getByTestId('note-title-input').fill('Audited meeting from fast PC')
+      await fast.page.getByTestId('note-title-input').press('Enter')
+      await expect(fast.page.getByTestId('note-title')).toContainText('Audited meeting from fast PC')
+      await openFromCorner(fast.page, 'settings-open', 'storage')
+      await fast.page.getByTestId('backup-export-folder').click()
+      await expect(fast.page.getByTestId('backup-said')).toContainText('Exported 3 meetings')
+
+      // Slow PC enables "Update existing meetings on import" and imports again: receives the edit!
+      await openFromCorner(slowPage, 'settings-open', 'storage')
+      await slowPage.getByTestId('backup-update-existing').click()
+      await expect(slowPage.getByTestId('backup-update-existing')).toBeChecked()
+      await slowPage.getByTestId('backup-import-folder').click()
+      await expect(slowPage.getByTestId('backup-said')).toHaveText('Updated 1 meeting. 2 were already here.')
+      await fake(slowApp, 'go', `/note/${meetingId}`)
+      await expect(slowPage.getByTestId('note-title')).toContainText('Audited meeting from fast PC')
+    } finally { await slowApp.close() }
+  } finally { await fast.app.close() }
+})

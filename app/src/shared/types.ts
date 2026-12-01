@@ -47,6 +47,7 @@ export type YogurtApi = {
     /** called with each change; returns the way to stop listening */
     onState(cb: (s: SetupState) => void): () => void
     retry(): Promise<void>
+    setReaderMode(on: boolean): Promise<void>
     skipUpgrade(): Promise<void>
     downloadUpgrade(): Promise<void>
     removeUpgrade(): Promise<void>
@@ -225,11 +226,16 @@ export type YogurtApi = {
   }
   backup: {
     /** import waits while a meeting records */
-    status(): Promise<{ recording: boolean }>
-    /** asks where to save, then writes the zip */
-    export(): Promise<{ ok: true; meetings: number } | { ok: false; error: 'cancelled' | 'failed' } | { ok: false; error: 'unsaved'; meetingId: string }>
-    /** asks for a backup, then adds what is new in it */
-    import(): Promise<{ ok: true; added: number; skipped: number } | { ok: false; error: 'cancelled' | 'recording' | 'newer' | 'invalid' | 'failed' }>
+    status(): Promise<BackupStatus>
+    /** asks where to save, then writes the zip (or writes to the configured backup folder when toFolder is true) */
+    export(o?: { includeAudio?: boolean; toFolder?: boolean }): Promise<{ ok: true; meetings: number } | { ok: false; error: 'cancelled' | 'failed' | 'recording' | 'no-folder' } | { ok: false; error: 'unsaved'; meetingId: string }>
+    /** asks for a backup, then adds what is new in it (and updates existing meetings when updateExisting is true) */
+    import(o?: { updateExisting?: boolean; fromFolder?: boolean }): Promise<{ ok: true; added: number; updated?: number; skipped: number } | { ok: false; error: 'cancelled' | 'recording' | 'newer' | 'invalid' | 'failed' | 'no-backup' }>
+    /** choose or clear the backup folder for one-click backups and AI apps */
+    chooseFolder(): Promise<BackupStatus>
+    clearFolder(): Promise<BackupStatus>
+    openFolder(): Promise<void>
+    setOptions(o: { includeAudio?: boolean; updateExisting?: boolean }): Promise<BackupStatus>
     /** the file just exported, in Finder */
     show(): void
   }
@@ -397,6 +403,8 @@ export type SetupState = {
   /** 0 to 1 over what ready waits for */
   fraction: number
   message?: string
+  /** Browse, search and read imported meetings without downloading or running local AI models. */
+  readerMode?: boolean
   /** Speech is ready, but the first notes-model download failed. Recording and transcription still work. */
   notesError?: string
   /** First notes-model progress (0 to 1), retained on failure until retry or completion. */
@@ -429,8 +437,16 @@ export type { Meeting, Person, Segment, SnippetPart, Folder } from '../main/stor
 export type { CalEvent, CalendarSource, CalendarStatus } from '../main/calendar'
 /** Calendar occurrence with its saved note, if one exists. No inferred or sample meetings. */
 export type AgendaEvent = CalEvent & { note?: { id: string; state: Meeting['state']; source?: string } }
-/** Start notes: the meeting's id, or why it didn't start (gone: the event left the calendar) */
-export type StartResult = { id: string; alreadyRecording?: true; resumeRequested?: true } | { error: 'gone' | 'failed' }
+/** Start notes: the meeting's id, or why it didn't start (gone: the event left the calendar; reader-mode: AI models are off) */
+export type StartResult = { id: string; alreadyRecording?: true; resumeRequested?: true } | { error: 'gone' | 'failed' | 'reader-mode' }
+/** Settings → Storage & backup: recording state, configured folder and backup options */
+export type BackupStatus = {
+  recording: boolean
+  folder: string | null
+  folderHasBackup: boolean
+  includeAudio: boolean
+  updateExisting: boolean
+}
 /** one meeting found: parts is a piece of its notes or transcript, hit on the words matched */
 export type SearchResult = {
   meetingId: string; title: string; startedAt: number; attendees: Person[]; folder?: Pick<Folder, 'id' | 'name' | 'color'>
@@ -525,6 +541,8 @@ export type AskStep = { kind: 'loading' | 'searching' | 'reading'; title?: strin
 export type ConversationTurn = { id: number; question: string; answer: string; scope?: ContextTarget[]; status: ChatTurn['status']; sources: LibrarySource[]; step?: AskStep }
 export type ConversationView = {
   waitsForTranscript?: boolean
+  /** Local AI models are turned off (Reader Mode): saved answers stay readable, new questions wait until models are turned on. */
+  readerMode?: boolean
   id: string; title: string; chips: ContextTarget[]; draft: string; draftChips: ContextTarget[]; firstChips: ContextTarget[] | null; turns: ConversationTurn[]
   /** a Mac with little memory is recording: answers wait for the meeting to end */
   waitsForMeeting: boolean

@@ -886,5 +886,26 @@
   "Battery, live transcript": "Akku, Live-Transkript",
   "Yogurt needs Local Network access": "Yogurt benötigt Zugriff auf das lokale Netzwerk",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Erlaube Yogurt in den Einstellungen für das lokale Netzwerk. Falls die App nicht aufgeführt ist, starte Yogurt neu.",
-  "Open Privacy & Security settings": "Einstellungen für Datenschutz & Sicherheit öffnen"
+  "Open Privacy & Security settings": "Einstellungen für Datenschutz & Sicherheit öffnen",
+  "Backup folder": "Backup-Ordner",
+  "Browse without AI models": "Ohne KI-Modelle nutzen",
+  "Choose a backup folder": "Backup-Ordner wählen",
+  "Choose a backup folder first.": "Wähle zuerst einen Backup-Ordner.",
+  "Choose a folder for one-click backups and AI apps.": "Wähle einen Ordner für Ein-Klick-Backups und KI-Apps.",
+  "Choose folder": "Ordner wählen",
+  "Import a backup in Settings to read and search your meetings here.": "Importiere ein Backup in den Einstellungen, um deine Meetings hier zu lesen und zu durchsuchen.",
+  "Import from folder": "Aus Ordner importieren",
+  "Include audio recordings": "Audioaufnahmen einschließen",
+  "No backup file was found in the backup folder.": "Im Backup-Ordner wurde keine Backup-Datei gefunden.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Importierte Meetings öffnen und durchsuchen, ohne Transkriptions- oder Zusammenfassungsmodelle herunterzuladen.",
+  "Save to folder": "In Ordner speichern",
+  "Turn on AI models in Settings to ask new questions.": "Aktiviere KI-Modelle in den Einstellungen, um neue Fragen zu stellen.",
+  "Turn on AI models in Settings to use this.": "Aktiviere KI-Modelle in den Einstellungen, um dies zu nutzen.",
+  "Update existing meetings on import": "Vorhandene Meetings beim Import aktualisieren",
+  "Updated {count} meetings.": {
+    "one": "1 Meeting aktualisiert.",
+    "other": "{count} Meetings aktualisiert."
+  },
+  "Use without AI models": "Ohne KI-Modelle verwenden",
+  "You can export once the recording stops.": "Du kannst exportieren, sobald die Aufnahme beendet ist."
 }

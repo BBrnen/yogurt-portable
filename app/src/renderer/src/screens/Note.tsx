@@ -289,8 +289,9 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   }, [m, id, waitingForTranscript])
   const resumeUntil = Math.max(m?.eventEndedAt ?? 0, m?.endedAt == null ? 0 : m.endedAt + 10 * 60_000)
   const recent = useBoundaryTime(resumeUntil) < resumeUntil
+  const readerMode = !!setup?.readerMode
   const finished = !!m && (m.state === 'stopped' || m.state === 'done') && !finishing && !m.stopSavePending && m.trashedAt == null
-  const resumable = finished && resumesNote(m) && !transcriptionBusy(m.transcriptionState)
+  const resumable = !readerMode && finished && resumesNote(m) && !transcriptionBusy(m.transcriptionState)
   const headerAction = finished && summaryPending ? 'stop' : resumable && recent ? 'resume' : false
   const actionPresence = usePopoverPresence(headerAction, !reducedMotion, 150)
   const readFailed = meetingReadFailed || notesReadFailed
@@ -374,8 +375,8 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
   const hasSummary = !!notes.enhanced?.trim()
   const transcribing=transcriptionBusy(m.transcriptionState)
   const runTranscript=async(again=false)=>{if(!await saveAll())return;try{const started=await window.yogurt.transcript.run(id,again);if(started)setPrimary('transcript')}catch{toasts.add({title:t("Yogurt couldn't transcribe this file.")})}}
-  const transcriptReason=recording||m.stopSavePending?t('Available after recording'):transcribing?t('Transcribing…'):summarizing?t('Summarizing…'):!hasAudio?t('Audio is unavailable.'):undefined
-  const generation = summaryAction({ hasSummary, hasContent: hasTranscript || !!notes.mine.trim(), recording, busy: summarizing, downloading: !!(setup?.notesDownloading || setup?.notesError), trashed })
+  const transcriptReason=readerMode?t('Turn on AI models in Settings to use this.'):recording||m.stopSavePending?t('Available after recording'):transcribing?t('Transcribing…'):summarizing?t('Summarizing…'):!hasAudio?t('Audio is unavailable.'):undefined
+  const generation = summaryAction({ hasSummary, hasContent: hasTranscript || !!notes.mine.trim(), recording, busy: summarizing, downloading: !!(setup?.notesDownloading || setup?.notesError), readerMode, trashed })
   if(generation&&transcribing)generation.reason=t('Transcribing…')
   const requestRewrite = () => {
     if (!generation || generation.reason) return
@@ -438,7 +439,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                       {starting && !stopAction ? t('Preparing…') : resumeLabel}
                     </button>}
                   </div>}
-                  {m.state === 'prepared' && !trashed && <button data-testid="note-start" disabled={starting} onClick={() => { void startPrepared() }} className="note-record-action primary">
+                  {m.state === 'prepared' && !trashed && !readerMode && <button data-testid="note-start" disabled={starting} onClick={() => { void startPrepared() }} className="note-record-action primary">
                     <Mic className="flex-none" size={14} aria-hidden="true" />{starting ? t('Starting…') : t('Start recording')}
                   </button>}
                 </div>
@@ -511,7 +512,7 @@ export function Note({ id, onTitleChange, at, folderSuggestion, onSource, onResu
                 }}>{retryingStop ? t('Saving…') : t('Try again')}</button>
               </InlineError>
             )}
-          {primary === 'notes' && shown === 'enhanced' && notes.status === 'done' && notes.peopleChanged && !rewriteOpen && (
+          {primary === 'notes' && shown === 'enhanced' && notes.status === 'done' && notes.peopleChanged && !rewriteOpen && !readerMode && (
             <div data-testid="note-people-changed" className="pointer-events-auto mx-auto mt-3 flex w-fit max-w-[calc(100%-32px)] items-center gap-3 rounded-xl border border-line bg-float ps-4 pe-2.5 py-2 text-[13px] shadow-[var(--shadow)]">
               <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <span>{t('The attendee list has changed.')}</span>

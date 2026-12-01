@@ -871,5 +871,26 @@
   "Battery, live transcript": "akkumulátor, élő átirat",
   "Yogurt needs Local Network access": "A Yogurtnak helyi hálózati hozzáférésre van szüksége",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Engedélyezd a Yogurtot a helyi hálózat beállításaiban. Ha nem szerepel a listán, indítsd újra a Yogurtot.",
-  "Open Privacy & Security settings": "Adatvédelmi és biztonsági beállítások megnyitása"
+  "Open Privacy & Security settings": "Adatvédelmi és biztonsági beállítások megnyitása",
+  "Backup folder": "Biztonsági mentés mappája",
+  "Browse without AI models": "Böngészés AI-modellek nélkül",
+  "Choose a backup folder": "Válasszon biztonsági mentési mappát",
+  "Choose a backup folder first.": "Először válasszon egy biztonsági mentési mappát.",
+  "Choose a folder for one-click backups and AI apps.": "Válasszon mappát az egykattintásos mentésekhez és az AI-alkalmazásokhoz.",
+  "Choose folder": "Mappa választása",
+  "Import a backup in Settings to read and search your meetings here.": "Importáljon egy biztonsági mentést a Beállításokban, hogy itt olvashassa és kereshesse megbeszéléseit.",
+  "Import from folder": "Importálás mappából",
+  "Include audio recordings": "Hangfelvételek belefoglalása",
+  "No backup file was found in the backup folder.": "Nem található biztonsági mentési fájl a mappában.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Nyissa meg és keresse az importált megbeszéléseket átíró- vagy összefoglaló modellek letöltése nélkül.",
+  "Save to folder": "Mentés mappába",
+  "Turn on AI models in Settings to ask new questions.": "Új kérdések feltevéséhez kapcsolja be az AI-modelleket a Beállításokban.",
+  "Turn on AI models in Settings to use this.": "A használathoz kapcsolja be az AI-modelleket a Beállításokban.",
+  "Update existing meetings on import": "Meglévő megbeszélések frissítése importáláskor",
+  "Updated {count} meetings.": {
+    "one": "1 megbeszélés frissítve.",
+    "other": "{count} megbeszélés frissítve."
+  },
+  "Use without AI models": "Használat AI-modellek nélkül",
+  "You can export once the recording stops.": "A felvétel leállása után exportálhat."
 }

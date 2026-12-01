@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { openStore, type Store } from '../src/main/store'
-import { BACKUP_FORMAT, carriedTables, checkManifest, exportBackup, importBackup, meetingTables, mergeBackup } from '../src/main/backup'
+import { BACKUP_FORMAT, carriedTables, checkManifest, cleanPreferences, exportBackup, importBackup, meetingTables, mergeBackup } from '../src/main/backup'
+import { safeBackupFilename } from '../src/main/backupIpc'
 import { Library } from '../src/main/library/store'
 import { pack, packPortable, unpack, unpackPortable } from '../src/main/zip'
 
@@ -435,4 +436,142 @@ it('still exports saved text if recording deletion races with copying its files'
   expect(await importBackup({ db: into.db, meetingsDir: join(tmp(), 'meetings'), zip })).toEqual({ ok: true, added: 1, skipped: 0 })
   expect(into.notes(m.id)).toEqual(from.notes(m.id))
   expect(into.segments(m.id).map(s => s.text)).toEqual(from.segments(m.id).map(s => s.text))
+})
+
+describe('updating backup import, text-only exports and portable preferences', () => {
+  it('updates changed meetings, transcripts, summaries, folders, conversations and people while keeping local-only items and FTS intact', () => {
+    const a = fresh(), b = fresh()
+    const m1 = fill(a, 'Weekly sync', 'budget')
+    const m2 = fill(a, 'Unchanged call', 'alpha')
+    const f1 = a.createFolder('Clients')
+    const f2 = a.createFolder('Archive')
+    a.addToFolder(f1.id, m1.id)
+    const aLib = new Library(a.db), bLib = new Library(b.db)
+    const conv = aLib.createConversation('Q1 follow-ups', 1000)
+    aLib.setTurn(aLib.addTurn(conv, 'First question?', 1000), 'First answer.', false, [])
+    // initial import to PC B
+    const initial = mergeBackup(b.db, a.db)
+    expect(initial.skipped).toBe(0)
+    expect([...initial.added].sort()).toEqual([m1.id, m2.id].sort())
+    // PC B has its own local-only meeting and local-only folder containing m1
+    const localOnly = fill(b, 'Local note', 'local')
+    const localFolder = b.createFolder('My Local Folder')
+    b.addToFolder(localFolder.id, m1.id)
+    // Now on PC A (e.g. GemSeeHear), m1 gets updated, moved from f1 -> f2, f1 renamed, conv gets turn 2, and m3 is added
+    a.updateMeeting(m1.id, { title: 'Weekly sync (audited)' })
+    a.setNotes(m1.id, { mine: 'updated personal notes', enhanced: '## Audited Summary\n- Revised decision', edited: true })
+    a.db.prepare('DELETE FROM segments WHERE meeting_id = ?').run(m1.id)
+    a.addSegments([
+      { meetingId: m1.id, track: 'them', startMs: 0, endMs: 1200, text: 'Revised transcript about quantum widgets', speaker: 'Dana' },
+      { meetingId: m1.id, track: 'me', startMs: 1300, endMs: 1800, text: 'hidden updated echo', speaker: null, hidden: true },
+    ])
+    a.removeFromFolder(f1.id, m1.id)
+    a.addToFolder(f2.id, m1.id)
+    a.renameFolder(f1.id, 'Key Clients')
+    aLib.setTurn(aLib.addTurn(conv, 'Second question?', 2000), 'Second answer.', false, [])
+    const m3 = fill(a, 'Brand new meeting', 'launch')
+    // Touching only last_opened_at on m2 must not mark m2 as updated
+    a.noteOpened(m2.id)
+
+    const r = mergeBackup(b.db, a.db, { updateExisting: true })
+    expect(r).toEqual({ added: [m3.id], updated: [m1.id], skipped: 1 })
+    expect(b.meeting(m1.id)?.title).toBe('Weekly sync (audited)')
+    expect(b.notes(m1.id)).toEqual({ mine: 'updated personal notes', enhanced: '## Audited Summary\n- Revised decision', edited: true })
+    expect(b.segments(m1.id).map((s) => s.text)).toEqual(['Revised transcript about quantum widgets'])
+    expect(b.segments(m1.id, { hidden: true })).toHaveLength(2)
+    // FTS reflects the updated text, drops old text, never indexes hidden lines, and passes integrity-check
+    expect(b.search('quantum widgets', 10).map((h) => h.meetingId)).toEqual([m1.id])
+    expect(b.search('Revised decision', 10).map((h) => h.meetingId)).toEqual([m1.id])
+    expect(b.search('budget plan', 10)).toEqual([])
+    expect(b.search('hidden updated echo', 10)).toEqual([])
+    expect(b.db.prepare("INSERT INTO segments_fts(segments_fts) VALUES ('integrity-check')").run()).toBeTruthy()
+    expect(b.db.prepare("INSERT INTO notes_fts(notes_fts) VALUES ('integrity-check')").run()).toBeTruthy()
+    // Folders: f1 renamed, m1 moved from f1 to f2, and PC B's local-only folder still keeps m1!
+    expect(b.folder(f1.id)?.name).toBe('Key Clients')
+    expect(b.foldersOf(m1.id).map((f) => f.id).sort()).toEqual([f2.id, localFolder.id].sort())
+    // Local-only meeting untouched
+    expect(b.meeting(localOnly.id)?.title).toBe('Local note')
+    // Ask conversation updated with turn 2
+    expect(bLib.turns(conv).map((t) => t.question)).toEqual(['First question?', 'Second question?'])
+    // Re-running update with no further changes reports 0 added, 0 updated, 3 skipped
+    expect(mergeBackup(b.db, a.db, { updateExisting: true })).toEqual({ added: [], updated: [], skipped: 3 })
+  })
+
+  it('never overwrites a meeting moved to the Trash on the receiving computer during an updating import', () => {
+    const a = fresh(), b = fresh()
+    const m = fill(a, 'Old title', 'topic')
+    mergeBackup(b.db, a.db)
+    b.trashMeeting(m.id, 99)
+    a.updateMeeting(m.id, { title: 'Changed on PC A' })
+    expect(mergeBackup(b.db, a.db, { updateExisting: true })).toEqual({ added: [], updated: [], skipped: 1 })
+    expect(b.meeting(m.id)?.trashedAt).toBe(99)
+    expect(b.meeting(m.id)?.title).toBe('Old title')
+  })
+
+  it('supports text-only backups (includeAudio: false) and backfills missing audio on a later updating import', async () => {
+    const a = fresh(), b = fresh(), aDir = tmp(), bDir = tmp()
+    const m = fill(a, 'Audio backfill', 'roadmap')
+    mkdirSync(join(aDir, m.id), { recursive: true })
+    writeFileSync(join(aDir, m.id, 'me.ogg'), 'initial voice')
+    const textZip = join(tmp(), 'text-only.zip')
+    await exportBackup({ db: a.db, meetingsDir: aDir, out: textZip, appVersion: '1', includeAudio: false, preferences: { myName: 'Alex', jargon: ['Yogurt', 'Parakeet'], spoken: 'multi', summaryLanguage: 'es' } })
+    const look = tmp()
+    await unpack(textZip, look)
+    expect(existsSync(join(look, 'meetings', m.id))).toBe(false)
+    expect(JSON.parse(readFileSync(join(look, 'manifest.json'), 'utf8'))).toMatchObject({ includeAudio: false, preferences: { myName: 'Alex', jargon: ['Yogurt', 'Parakeet'], spoken: 'multi', summaryLanguage: 'es' } })
+
+    const first = await importBackup({ db: b.db, meetingsDir: bDir, zip: textZip })
+    expect(first).toEqual({ ok: true, added: 1, skipped: 0, preferences: { myName: 'Alex', jargon: ['Yogurt', 'Parakeet'], spoken: 'multi', summaryLanguage: 'es' } })
+    expect(existsSync(join(bDir, m.id, 'me.ogg'))).toBe(false)
+
+    // Later export WITH audio + updating import backfills audio and counts the meeting as updated
+    const fullZip = join(tmp(), 'full.zip')
+    await exportBackup({ db: a.db, meetingsDir: aDir, out: fullZip, appVersion: '1', includeAudio: true })
+    const second = await importBackup({ db: b.db, meetingsDir: bDir, zip: fullZip, updateExisting: true })
+    expect(second).toEqual({ ok: true, added: 0, updated: 1, skipped: 0 })
+    expect(readFileSync(join(bDir, m.id, 'me.ogg'), 'utf8')).toBe('initial voice')
+
+    // Importing a later text-only backup with updateExisting keeps already-downloaded audio on PC B
+    a.updateMeeting(m.id, { title: 'Audio backfill v2' })
+    const textZip2 = join(tmp(), 'text-only-2.zip')
+    await exportBackup({ db: a.db, meetingsDir: aDir, out: textZip2, appVersion: '1', includeAudio: false })
+    const third = await importBackup({ db: b.db, meetingsDir: bDir, zip: textZip2, updateExisting: true })
+    expect(third).toEqual({ ok: true, added: 0, updated: 1, skipped: 0 })
+    expect(b.meeting(m.id)?.title).toBe('Audio backfill v2')
+    expect(readFileSync(join(bDir, m.id, 'me.ogg'), 'utf8')).toBe('initial voice')
+  })
+
+  it('restores original audio files when an updating import fails during database merge', async () => {
+    const b = fresh(), bDir = tmp()
+    const existing = fill(b, 'Keep me', 'safe')
+    mkdirSync(join(bDir, existing.id), { recursive: true })
+    writeFileSync(join(bDir, existing.id, 'me.ogg'), 'original audio bytes')
+    const src = tmp()
+    writeFileSync(join(src, 'manifest.json'), JSON.stringify({ format: BACKUP_FORMAT, app: '1.0.0', createdAt: 1, meetings: 1 }))
+    const bad = new DatabaseSync(join(src, 'yogurt.db'))
+    bad.exec(`CREATE TABLE meetings (id TEXT PRIMARY KEY, title TEXT, started_at INTEGER, attendees TEXT, state TEXT);
+      CREATE TABLE segments (id INTEGER PRIMARY KEY, meeting_id TEXT, track TEXT, start_ms INTEGER, end_ms INTEGER, text TEXT);
+      INSERT INTO meetings VALUES ('${existing.id}', 'Broken update', 2, '[]', 'done');
+      INSERT INTO segments VALUES (1, '${existing.id}', 'me', 0, 1, NULL);`)
+    bad.close()
+    mkdirSync(join(src, 'meetings', existing.id), { recursive: true })
+    writeFileSync(join(src, 'meetings', existing.id, 'me.ogg'), 'new audio bytes')
+    const zip = join(tmp(), 'bad-update.zip')
+    await pack(src, zip)
+
+    expect(await importBackup({ db: b.db, meetingsDir: bDir, zip, updateExisting: true })).toEqual({ ok: false, error: 'failed' })
+    expect(b.meeting(existing.id)?.title).toBe('Keep me')
+    expect(readFileSync(join(bDir, existing.id, 'me.ogg'), 'utf8')).toBe('original audio bytes')
+  })
+
+  it('sanitizes manifest preferences and backup filenames strictly', () => {
+    expect(cleanPreferences({ myName: '  Sam  ', jargon: ['Acme', '', 'Acme'], spoken: 'multi', summaryLanguage: 'ja' })).toEqual({ myName: 'Sam', jargon: ['Acme'], spoken: 'multi', summaryLanguage: 'ja' })
+    expect(cleanPreferences({ spoken: 'invalid', summaryLanguage: 'klingon', jargon: [] })).toBeUndefined()
+    expect(safeBackupFilename(undefined)).toBe('Yogurt backup.zip')
+    expect(safeBackupFilename('gem-audit')).toBe('gem-audit.zip')
+    expect(safeBackupFilename('gem-audit.zip')).toBe('gem-audit.zip')
+    for (const bad of ['', '   ', '../evil.zip', 'dir/file.zip', 'dir\\file.zip', 'C:file.zip', '.hidden.zip', 'a'.repeat(121)]) {
+      expect(safeBackupFilename(bad)).toBeNull()
+    }
+  })
 })

@@ -898,5 +898,28 @@
   "Battery, live transcript": "סוללה, תמלול חי",
   "Yogurt needs Local Network access": "ל־Yogurt נדרשת גישה לרשת המקומית",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "יש לאפשר גישה ל־Yogurt בהגדרות הרשת המקומית. אם האפליקציה לא מופיעה ברשימה, יש להפעיל את Yogurt מחדש.",
-  "Open Privacy & Security settings": "פתיחת הגדרות פרטיות ואבטחה"
+  "Open Privacy & Security settings": "פתיחת הגדרות פרטיות ואבטחה",
+  "Backup folder": "תיקיית גיבוי",
+  "Browse without AI models": "עיון ללא מודלים של בינה מלאכותית",
+  "Choose a backup folder": "בחירת תיקיית גיבוי",
+  "Choose a backup folder first.": "יש לבחור קודם תיקיית גיבוי.",
+  "Choose a folder for one-click backups and AI apps.": "בחרו תיקייה לגיבויים בלחיצה אחת ולאפליקציות בינה מלאכותית.",
+  "Choose folder": "בחירת תיקייה",
+  "Import a backup in Settings to read and search your meetings here.": "ייבאו גיבוי בהגדרות כדי לקרוא ולחפש בפגישות שלכם כאן.",
+  "Import from folder": "ייבוא מהתיקייה",
+  "Include audio recordings": "כלול הקלטות שמע",
+  "No backup file was found in the backup folder.": "לא נמצא קובץ גיבוי בתיקיית הגיבוי.",
+  "Open and search imported meetings without downloading transcription or summary models.": "פתחו וחפשו בפגישות מיובאות בלי להוריד מודלים לתמלול או לסיכום.",
+  "Save to folder": "שמירה לתיקייה",
+  "Turn on AI models in Settings to ask new questions.": "הפעילו את מודלי הבינה המלאכותית בהגדרות כדי לשאול שאלות חדשות.",
+  "Turn on AI models in Settings to use this.": "הפעילו את מודלי הבינה המלאכותית בהגדרות כדי להשתמש בזה.",
+  "Update existing meetings on import": "עדכון פגישות קיימות בעת הייבוא",
+  "Updated {count} meetings.": {
+    "one": "עודכנה פגישה אחת.",
+    "two": "עודכנו שתי פגישות.",
+    "many": "עודכנו {count} פגישות.",
+    "other": "עודכנו {count} פגישות."
+  },
+  "Use without AI models": "שימוש ללא מודלים של בינה מלאכותית",
+  "You can export once the recording stops.": "ניתן לייצא לאחר שההקלטה תיעצר."
 }

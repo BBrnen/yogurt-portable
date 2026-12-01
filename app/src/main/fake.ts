@@ -17,9 +17,9 @@ export function waitForFakeAudioMetadata(): Promise<void> | undefined {
 
 /** Fake mode: the same Mac every time, so tests don't depend on the one they run on */
 /** a fake Mac; with YOGURT_FAKE_PLATFORM the same machine says it runs Windows or Linux (so their speed check runs) */
-export const fakeHardware = async (platform = 'darwin'): Promise<Hardware> => ({
-  os: platform as Hardware['os'], arch: 'arm64', cpuModel: 'Apple M2 Max', totalRamGB: 34.4, freeDiskGB: 500, gpu: { kind: 'unified', name: 'Apple M2 Max', vramGB: 0 },
-})
+export const fakeHardware = async (platform = 'darwin'): Promise<Hardware> => (process.env.YOGURT_FAKE_TOO_WEAK === '1'
+  ? { os: platform as Hardware['os'], arch: 'x64', cpuModel: 'Slow CPU', cores: 2, totalRamGB: 4, freeDiskGB: 50, gpu: { kind: 'none', name: '', vramGB: 0 } }
+  : { os: platform as Hardware['os'], arch: 'arm64', cpuModel: 'Apple M2 Max', totalRamGB: 34.4, freeDiskGB: 500, gpu: { kind: 'unified', name: 'Apple M2 Max', vramGB: 0 } })
 
 /** Fake mode: files appear after four quick progress steps (a notes model takes notesMs longer); the hash always matches */
 export const fakeDownloadDeps = (opts: { freeDiskGB?: number; stepMs?: number; notesMs?: number; notesFailOnce?: boolean } = {}): DownloadDeps => {

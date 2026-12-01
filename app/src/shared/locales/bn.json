@@ -871,5 +871,26 @@
   "Battery, live transcript": "ব্যাটারি, সরাসরি প্রতিলিপি",
   "Yogurt needs Local Network access": "Yogurt-এর স্থানীয় নেটওয়ার্কে অ্যাক্সেস প্রয়োজন",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "স্থানীয় নেটওয়ার্ক সেটিংসে Yogurt-কে অনুমতি দিন। তালিকায় না থাকলে Yogurt আবার চালু করুন।",
-  "Open Privacy & Security settings": "গোপনীয়তা ও নিরাপত্তা সেটিংস খুলুন"
+  "Open Privacy & Security settings": "গোপনীয়তা ও নিরাপত্তা সেটিংস খুলুন",
+  "Backup folder": "ব্যাকআপ ফোল্ডার",
+  "Browse without AI models": "AI মডেল ছাড়াই ব্রাউজ করুন",
+  "Choose a backup folder": "একটি ব্যাকআপ ফোল্ডার বেছে নিন",
+  "Choose a backup folder first.": "প্রথমে একটি ব্যাকআপ ফোল্ডার বেছে নিন।",
+  "Choose a folder for one-click backups and AI apps.": "এক-ক্লিক ব্যাকআপ এবং AI অ্যাপের জন্য একটি ফোল্ডার বেছে নিন।",
+  "Choose folder": "ফোল্ডার বেছে নিন",
+  "Import a backup in Settings to read and search your meetings here.": "এখানে আপনার মিটিং পড়তে এবং খুঁজতে সেটিংস থেকে একটি ব্যাকআপ ইমপোর্ট করুন।",
+  "Import from folder": "ফোল্ডার থেকে ইমপোর্ট করুন",
+  "Include audio recordings": "অডিও রেকর্ডিং অন্তর্ভুক্ত করুন",
+  "No backup file was found in the backup folder.": "ব্যাকআপ ফোল্ডারে কোনো ব্যাকআপ ফাইল পাওয়া যায়নি।",
+  "Open and search imported meetings without downloading transcription or summary models.": "ট্রান্সক্রিপশন বা সারাংশের মডেল ডাউনলোড না করেই ইমপোর্ট করা মিটিং খুলুন এবং খুঁজুন।",
+  "Save to folder": "ফোল্ডারে সেভ করুন",
+  "Turn on AI models in Settings to ask new questions.": "নতুন প্রশ্ন করতে সেটিংসে AI মডেল চালু করুন।",
+  "Turn on AI models in Settings to use this.": "এটি ব্যবহার করতে সেটিংসে AI মডেল চালু করুন।",
+  "Update existing meetings on import": "ইমপোর্টের সময় বিদ্যমান মিটিং আপডেট করুন",
+  "Updated {count} meetings.": {
+    "one": "১টি মিটিং আপডেট করা হয়েছে।",
+    "other": "{count}টি মিটিং আপডেট করা হয়েছে।"
+  },
+  "Use without AI models": "AI মডেল ছাড়াই ব্যবহার করুন",
+  "You can export once the recording stops.": "রেকর্ডিং বন্ধ হলে আপনি এক্সপোর্ট করতে পারবেন।"
 }

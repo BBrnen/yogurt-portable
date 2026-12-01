@@ -886,5 +886,26 @@
   "Battery, live transcript": "batterij, live transcript",
   "Yogurt needs Local Network access": "Yogurt heeft toegang tot het lokale netwerk nodig",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Sta Yogurt toe in de instellingen voor Lokaal netwerk. Staat de app er niet bij, start Yogurt dan opnieuw.",
-  "Open Privacy & Security settings": "Instellingen voor Privacy en beveiliging openen"
+  "Open Privacy & Security settings": "Instellingen voor Privacy en beveiliging openen",
+  "Backup folder": "Back-upmap",
+  "Browse without AI models": "Bladeren zonder AI-modellen",
+  "Choose a backup folder": "Kies een back-upmap",
+  "Choose a backup folder first.": "Kies eerst een back-upmap.",
+  "Choose a folder for one-click backups and AI apps.": "Kies een map voor back-ups met één klik en AI-apps.",
+  "Choose folder": "Kies map",
+  "Import a backup in Settings to read and search your meetings here.": "Importeer een back-up in Instellingen om je vergaderingen hier te lezen en te doorzoeken.",
+  "Import from folder": "Importeren uit map",
+  "Include audio recordings": "Audio-opnamen opnemen",
+  "No backup file was found in the backup folder.": "Er is geen back-upbestand gevonden in de back-upmap.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Open en doorzoek geïmporteerde vergaderingen zonder transcriptie- of samenvattingsmodellen te downloaden.",
+  "Save to folder": "Opslaan in map",
+  "Turn on AI models in Settings to ask new questions.": "Schakel AI-modellen in bij Instellingen om nieuwe vragen te stellen.",
+  "Turn on AI models in Settings to use this.": "Schakel AI-modellen in bij Instellingen om dit te gebruiken.",
+  "Update existing meetings on import": "Bestaande vergaderingen bijwerken bij importeren",
+  "Updated {count} meetings.": {
+    "one": "1 vergadering bijgewerkt.",
+    "other": "{count} vergaderingen bijgewerkt."
+  },
+  "Use without AI models": "Gebruiken zonder AI-modellen",
+  "You can export once the recording stops.": "Je kunt exporteren zodra de opname stopt."
 }

@@ -904,5 +904,27 @@
   "Battery, live transcript": "bateria, transcrição ao vivo",
   "Yogurt needs Local Network access": "O Yogurt precisa de acesso à Rede Local",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Permita o Yogurt nos ajustes de Rede Local. Se ele não estiver na lista, reinicie o Yogurt.",
-  "Open Privacy & Security settings": "Abrir ajustes de Privacidade e Segurança"
+  "Open Privacy & Security settings": "Abrir ajustes de Privacidade e Segurança",
+  "Backup folder": "Pasta de backup",
+  "Browse without AI models": "Navegar sem modelos de IA",
+  "Choose a backup folder": "Escolher uma pasta de backup",
+  "Choose a backup folder first.": "Escolha uma pasta de backup primeiro.",
+  "Choose a folder for one-click backups and AI apps.": "Escolha uma pasta para backups com um clique e apps de IA.",
+  "Choose folder": "Escolher pasta",
+  "Import a backup in Settings to read and search your meetings here.": "Importe um backup em Configurações para ler e pesquisar suas reuniões aqui.",
+  "Import from folder": "Importar da pasta",
+  "Include audio recordings": "Incluir gravações de áudio",
+  "No backup file was found in the backup folder.": "Nenhum arquivo de backup foi encontrado na pasta de backup.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Abra e pesquise reuniões importadas sem baixar modelos de transcrição ou resumo.",
+  "Save to folder": "Salvar na pasta",
+  "Turn on AI models in Settings to ask new questions.": "Ative os modelos de IA em Configurações para fazer novas perguntas.",
+  "Turn on AI models in Settings to use this.": "Ative os modelos de IA em Configurações para usar isso.",
+  "Update existing meetings on import": "Atualizar reuniões existentes ao importar",
+  "Updated {count} meetings.": {
+    "one": "1 reunião atualizada.",
+    "many": "{count} reuniões atualizadas.",
+    "other": "{count} reuniões atualizadas."
+  },
+  "Use without AI models": "Usar sem modelos de IA",
+  "You can export once the recording stops.": "Você pode exportar assim que a gravação parar."
 }

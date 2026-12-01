@@ -889,5 +889,26 @@
   "Battery, live transcript": "μπαταρία, ζωντανή απομαγνητοφώνηση",
   "Yogurt needs Local Network access": "Το Yogurt χρειάζεται πρόσβαση στο τοπικό δίκτυο",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Επιτρέψτε το Yogurt στις ρυθμίσεις τοπικού δικτύου. Αν δεν εμφανίζεται στη λίστα, επανεκκινήστε το Yogurt.",
-  "Open Privacy & Security settings": "Άνοιγμα ρυθμίσεων απορρήτου και ασφάλειας"
+  "Open Privacy & Security settings": "Άνοιγμα ρυθμίσεων απορρήτου και ασφάλειας",
+  "Backup folder": "Φάκελος αντιγράφων ασφαλείας",
+  "Browse without AI models": "Περιήγηση χωρίς μοντέλα AI",
+  "Choose a backup folder": "Επιλέξτε φάκελο αντιγράφων ασφαλείας",
+  "Choose a backup folder first.": "Επιλέξτε πρώτα έναν φάκελο αντιγράφων ασφαλείας.",
+  "Choose a folder for one-click backups and AI apps.": "Επιλέξτε έναν φάκελο για αντίγραφα ασφαλείας με ένα κλικ και εφαρμογές AI.",
+  "Choose folder": "Επιλογή φακέλου",
+  "Import a backup in Settings to read and search your meetings here.": "Εισαγάγετε ένα αντίγραφο ασφαλείας στις Ρυθμίσεις για να διαβάζετε και να αναζητάτε τις συσκέψεις σας εδώ.",
+  "Import from folder": "Εισαγωγή από φάκελο",
+  "Include audio recordings": "Συμπερίληψη ηχογραφήσεων",
+  "No backup file was found in the backup folder.": "Δεν βρέθηκε αρχείο αντιγράφου ασφαλείας στον φάκελο αντιγράφων ασφαλείας.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Ανοίξτε και αναζητήστε εισηγμένες συσκέψεις χωρίς λήψη μοντέλων απομαγνητοφώνησης ή σύνοψης.",
+  "Save to folder": "Αποθήκευση στον φάκελο",
+  "Turn on AI models in Settings to ask new questions.": "Ενεργοποιήστε τα μοντέλα AI στις Ρυθμίσεις για να κάνετε νέες ερωτήσεις.",
+  "Turn on AI models in Settings to use this.": "Ενεργοποιήστε τα μοντέλα AI στις Ρυθμίσεις για να το χρησιμοποιήσετε.",
+  "Update existing meetings on import": "Ενημέρωση υπαρχουσών συσκέψεων κατά την εισαγωγή",
+  "Updated {count} meetings.": {
+    "one": "Ενημερώθηκε {count} σύσκεψη.",
+    "other": "Ενημερώθηκαν {count} συσκέψεις."
+  },
+  "Use without AI models": "Χρήση χωρίς μοντέλα AI",
+  "You can export once the recording stops.": "Μπορείτε να κάνετε εξαγωγή μόλις σταματήσει η εγγραφή."
 }

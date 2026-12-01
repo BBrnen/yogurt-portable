@@ -907,5 +907,27 @@
   "Battery, live transcript": "batteria, trascrizione dal vivo",
   "Yogurt needs Local Network access": "Yogurt ha bisogno di accedere alla rete locale",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Consenti Yogurt nelle impostazioni Rete locale. Se non è nell’elenco, riavvia Yogurt.",
-  "Open Privacy & Security settings": "Apri impostazioni Privacy e sicurezza"
+  "Open Privacy & Security settings": "Apri impostazioni Privacy e sicurezza",
+  "Backup folder": "Cartella di backup",
+  "Browse without AI models": "Sfoglia senza modelli AI",
+  "Choose a backup folder": "Scegli una cartella di backup",
+  "Choose a backup folder first.": "Scegli prima una cartella di backup.",
+  "Choose a folder for one-click backups and AI apps.": "Scegli una cartella per i backup con un clic e le app AI.",
+  "Choose folder": "Scegli cartella",
+  "Import a backup in Settings to read and search your meetings here.": "Importa un backup nelle Impostazioni per leggere e cercare le tue riunioni qui.",
+  "Import from folder": "Importa dalla cartella",
+  "Include audio recordings": "Includi registrazioni audio",
+  "No backup file was found in the backup folder.": "Nessun file di backup trovato nella cartella di backup.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Apri e cerca nelle riunioni importate senza scaricare modelli di trascrizione o riepilogo.",
+  "Save to folder": "Salva nella cartella",
+  "Turn on AI models in Settings to ask new questions.": "Attiva i modelli AI nelle Impostazioni per fare nuove domande.",
+  "Turn on AI models in Settings to use this.": "Attiva i modelli AI nelle Impostazioni per usare questa funzione.",
+  "Update existing meetings on import": "Aggiorna le riunioni esistenti durante l’importazione",
+  "Updated {count} meetings.": {
+    "one": "Aggiornata {count} riunione.",
+    "many": "Aggiornate {count} riunioni.",
+    "other": "Aggiornate {count} riunioni."
+  },
+  "Use without AI models": "Usa senza modelli AI",
+  "You can export once the recording stops.": "Puoi esportare quando la registrazione si interrompe."
 }

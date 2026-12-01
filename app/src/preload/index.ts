@@ -21,6 +21,7 @@ const api: YogurtApi = {
       return () => { ipcRenderer.removeListener('setup:state', on) }
     },
     retry: () => ipcRenderer.invoke('setup:retry'),
+    setReaderMode: (on) => ipcRenderer.invoke('setup:set-reader-mode', on),
     skipUpgrade: () => ipcRenderer.invoke('setup:skip-upgrade'),
     downloadUpgrade: () => ipcRenderer.invoke('setup:download-upgrade'),
     removeUpgrade: () => ipcRenderer.invoke('setup:remove-upgrade'),
@@ -277,8 +278,12 @@ const api: YogurtApi = {
   },
   backup: {
     status: () => ipcRenderer.invoke('backup:status'),
-    export: () => ipcRenderer.invoke('backup:export'),
-    import: () => ipcRenderer.invoke('backup:import'),
+    export: (o) => ipcRenderer.invoke('backup:export', o),
+    import: (o) => ipcRenderer.invoke('backup:import', o),
+    chooseFolder: () => ipcRenderer.invoke('backup:choose-folder'),
+    clearFolder: () => ipcRenderer.invoke('backup:clear-folder'),
+    openFolder: () => ipcRenderer.invoke('backup:open-folder'),
+    setOptions: (o) => ipcRenderer.invoke('backup:set-options', o),
     show: () => { ipcRenderer.send('backup:show') },
   },
   settings: {

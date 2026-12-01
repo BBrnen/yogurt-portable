@@ -38,6 +38,8 @@ export type SetupDeps = {
   /** the first notes model downloads after ready: the waits between tries when it fails (the last one repeats) */
   notesRetryMs?: number[]
   upgradePreference?: { load(): boolean; save(skipped: boolean): void }
+  /** Reader Mode: browse, search and read imported meetings without checking hardware or downloading AI models. */
+  readerMode?: { load(): boolean; save(on: boolean): void }
   /** Windows and Linux: the speed check picks the speech model (a Mac never has it: turbo, as always) */
   speed?: SpeedDeps
   /** Parakeet for the languages it covers (asr/parakeet.ts); left out: whisper only, as before it existed */
@@ -101,6 +103,8 @@ export class SetupController {
   private _state: SetupState = { phase: 'checking', fraction: 0 }
   private listeners = new Set<(s: SetupState) => void>()
   private busy = false
+  private runPromise: Promise<void> | undefined
+  private sessionAbort: AbortController | undefined
   private background: Promise<void> | undefined
   private backgroundItem: Item | undefined
   private firstItem: Item | undefined
@@ -280,22 +284,58 @@ export class SetupController {
   }
 
   async start() {
-    if (this.busy) return
+    if (this.busy) return this.runPromise
     this.busy = true
-    try { await this.run() } finally { this.busy = false }
+    const p = this.run().finally(() => {
+      this.busy = false
+      if (this.runPromise === p) this.runPromise = undefined
+    })
+    this.runPromise = p
+    return p
+  }
+
+  /** Switch between Reader Mode (no hardware check, no model downloads) and normal local-AI mode. */
+  async setReaderMode(on: boolean) {
+    this.deps.readerMode?.save(on)
+    if (on) {
+      this.sessionAbort?.abort()
+      this.upgradeAbort?.abort()
+      this.retryNotes = undefined
+      this.paths = undefined
+      this.firstItem = undefined
+      this.backgroundItem = undefined
+      this.whisperLater = undefined
+      this.whisperAsked = false
+      this.backgroundFailed = false
+      this.set({ phase: 'ready', fraction: 1, readerMode: true })
+      return
+    }
+    await this.runPromise?.catch(() => {})
+    if (this.deps.readerMode?.load()) return
+    this.recheck = true
+    void this.start()
   }
 
   /** Retry setup, wake the existing first-model wait, or retry the failed bigger model. */
   async retry() {
+    if (this._state.readerMode) return
     if (this._state.phase === 'error') { this.recheck = true; return this.start() }
     if (this.retryNotes) { this.retryNotes(); return }
     if (this._state.phase === 'ready' && this.backgroundFailed) this.downloadUpgrade()
   }
 
   private async run() {
+    if (this.deps.readerMode?.load()) {
+      this.paths = undefined
+      this.set({ phase: 'ready', fraction: 1, readerMode: true })
+      return
+    }
+    const abort = new AbortController()
+    this.sessionAbort = abort
     this.set({ phase: 'checking', fraction: 0 })
     try {
       const [hw, catalog] = await Promise.all([this.deps.getHardware(), this.deps.getCatalog()])
+      if (abort.signal.aborted) return
       const llm = pick(hw, catalog.models)
       const weak = tooWeak(hw, !!llm.recommended)
       if (!llm.recommended || weak) return this.set({ phase: 'error', fraction: 0, message: weak ?? '' })
@@ -354,11 +394,12 @@ export class SetupController {
       await this.checkDisk([...waitFor, ...(hasUpgrade ? [] : [starterItem]), embedItem])
 
       let done = 0
-      const report = (item: Item, fraction: number) => this.set({ phase: 'downloading', fraction: Math.min(1, (done + item.bytes * fraction) / total) })
+      const report = (item: Item, fraction: number) => { if (!abort.signal.aborted) this.set({ phase: 'downloading', fraction: Math.min(1, (done + item.bytes * fraction) / total) }) }
       const get = async (item: Item) => {
+        abort.signal.throwIfAborted()
         // already on disk: no progress to show, so a finished install goes straight to ready
         if (!isVerified(item.dir, item.fileName, this.sha(item))) report(item, 0)
-        const path = await this.fetch(item, (p) => report(item, p.fraction))
+        const path = await this.fetch(item, (p) => report(item, p.fraction), abort.signal)
         done += item.bytes
         return path
       }
@@ -434,6 +475,7 @@ export class SetupController {
           asr = pickAsr(hw, catalog, { exclude: tried })
         }
       }
+      if (abort.signal.aborted) return
       // never downloaded for this: only what is already there (a model the speed check or an earlier pick left)
       const picked = catalog.asr.findIndex((a) => join(dirs.asr, fileNameFor(a.url)) === asrPath)
       const smallerAsr = picked < 0 ? [] : catalog.asr.slice(picked + 1).map(asrItem).filter((i) => isVerified(i.dir, i.fileName, this.sha(i))).map((i) => join(i.dir, i.fileName))
@@ -446,9 +488,10 @@ export class SetupController {
         if (isVerified(starterItem.dir, starterItem.fileName, this.sha(starterItem))) this.paths.llm = join(starterItem.dir, starterItem.fileName)
       }
       this.set({ phase: 'ready', fraction: 1, notesUpgradeBytes: bigger?.bytes, notesUpgradeSkipped: skipped, notesUpgradeInstalled: hasUpgrade })
-      this.startNotes(starterItem, embedItem)
-      if (pk) this.startSpeech({ pk, existing, speed, key, pkRtf, whisperTimed, candidates, asrItem, hw, big: asrItem(asr.model) })
+      this.startNotes(starterItem, embedItem, abort.signal)
+      if (pk) this.startSpeech({ pk, existing, speed, key, pkRtf, whisperTimed, candidates, asrItem, hw, big: asrItem(asr.model), signal: abort.signal })
     } catch (err) {
+      if (abort.signal.aborted) return
       console.error('setup failed', err)
       this.set({ phase: 'error', fraction: this._state.fraction, message: friendly(err) })
     }
@@ -495,18 +538,19 @@ export class SetupController {
    * them; until then, and if any of it fails, whisper keeps reading everything. And where Parakeet is the reader, the
    * bigger whisper is fetched once a language it doesn't cover is wanted.
    */
-  private startSpeech(a: { pk: { deps: ParakeetDeps; item: Item; lid: Item; lidId: string }; existing: boolean; speed: SpeedDeps | undefined; key: string; pkRtf: number | null | undefined; whisperTimed: boolean | undefined; candidates: CatalogAsr[]; asrItem: (m: CatalogAsr) => Item; hw: Hardware; big: Item }) {
-    const { pk, speed } = a
+  private startSpeech(a: { pk: { deps: ParakeetDeps; item: Item; lid: Item; lidId: string }; existing: boolean; speed: SpeedDeps | undefined; key: string; pkRtf: number | null | undefined; whisperTimed: boolean | undefined; candidates: CatalogAsr[]; asrItem: (m: CatalogAsr) => Item; hw: Hardware; big: Item; signal: AbortSignal }) {
+    const { pk, speed, signal } = a
     const here = (i: Item) => isVerified(i.dir, i.fileName, this.sha(i))
     const arrive = async () => {
-      if (!a.existing || this.paths?.parakeet) return
+      if (signal.aborted || !a.existing || this.paths?.parakeet) return
       // timed before and too slow here: it is not fetched again
       if (speed && pk.deps.measure && a.pkRtf !== undefined && !parakeetKeepsUp(a.pkRtf)) return
       if (!here(pk.item)) console.info('ASR', `downloading Parakeet (${(pk.item.bytes / 1e6).toFixed(0)} MB) in the background; whisper keeps reading every language until it is in`)
-      const [model, lid] = [await this.fetch(pk.item), await this.fetch(pk.lid)]
+      const [model, lid] = [await this.fetch(pk.item, undefined, signal), await this.fetch(pk.lid, undefined, signal)]
+      if (signal.aborted) return
       if (pk.deps.measure && (speed ? a.pkRtf === undefined : !this.tested(pk.item))) {
         const r = await this.tryParakeet(pk.deps, model, true)
-        if (r === 'failed') return
+        if (signal.aborted || r === 'failed') return
         console.log(`speed check: Parakeet took ${r === null ? 'too long, or heard no words' : `${r.toFixed(2)} x the clip's length`}`)
         if (speed) { const saved = speed.load(); if (saved?.key === a.key) speed.save({ ...saved, parakeet: r }) }
         if (!parakeetKeepsUp(r)) {
@@ -516,34 +560,37 @@ export class SetupController {
         }
         if (!speed) this.markTested(pk.item)
       }
-      if (!this.paths) return
+      if (signal.aborted || !this.paths) return
       this.paths = { ...this.paths, parakeet: model, lid }
       console.info('ASR', 'Parakeet is in and checked: from the next meeting it reads the languages it covers')
     }
     // a bigger whisper for the languages Parakeet doesn't cover, where the small one is all there is
     if (!a.existing) this.whisperLater = async () => {
-      if (!this.paths?.parakeet || this.paths.asr !== this.paths.lid) return
+      if (signal.aborted || !this.paths?.parakeet || this.paths.asr !== this.paths.lid) return
       if (!speed) {
         if (!here(a.big)) console.info('ASR', `downloading ${a.big.fileName} in the background for the languages Parakeet does not cover`)
-        const path = await this.fetch(a.big)
-        if (this.paths) this.paths = { ...this.paths, asr: path }
+        const path = await this.fetch(a.big, undefined, signal)
+        if (signal.aborted || !this.paths) return
+        this.paths = { ...this.paths, asr: path }
         console.info('ASR', `${a.big.fileName} is in: it reads the languages Parakeet does not cover`)
         this.whisperLanded()
         return
       }
       // the first one downloads at once, also while a meeting runs; only the timing waits for it to end
-      if (a.candidates[0]) await this.fetch(a.asrItem(a.candidates[0])).catch((err) => { if (!(err instanceof ChecksumError)) throw err })
+      if (a.candidates[0]) await this.fetch(a.asrItem(a.candidates[0]), undefined, signal).catch((err) => { if (!(err instanceof ChecksumError) && !signal.aborted) throw err })
+      if (signal.aborted) return
       await this.whenQuiet()
+      if (signal.aborted) return
       console.info('ASR', 'timing the whisper models in the background for the languages Parakeet does not cover')
       const calm: SpeedDeps = { ...speed, measure: (path, o) => this.quietly(() => speed.measure(path, o)) }
-      const r = await this.timeSpeech(calm, a.candidates, (i) => this.fetch(i), a.asrItem, a.hw.gpu.kind !== 'none', { quiet: true, keep: this.paths.lid })
-      if (!r.path || !this.paths) return
+      const r = await this.timeSpeech(calm, a.candidates, (i) => this.fetch(i, undefined, signal), a.asrItem, a.hw.gpu.kind !== 'none', { quiet: true, keep: this.paths.lid })
+      if (signal.aborted || !r.path || !this.paths) return
       speed.save({ key: a.key, ...r.result, parakeet: a.pkRtf ?? speed.load()?.parakeet, whisperTimed: true, at: Date.now() })
       this.paths = { ...this.paths, asr: r.path, asrCpu: r.result.cpu ? true : undefined, asrAfterMeeting: r.result.afterMeeting ? true : undefined, asrMulti: r.multiPath, asrMultiCpu: r.result.multi?.cpu ? true : undefined }
       console.info('ASR', `${r.result.model} reads the languages Parakeet does not cover${r.result.afterMeeting ? ', after the meeting' : ''}`)
       if (this.paths.asr !== this.paths.lid) this.whisperLanded()
     }
-    this.speech = arrive().catch((err) => console.warn('ASR', 'Parakeet did not download yet; whisper keeps reading every language, and it is tried again at the next start', err))
+    this.speech = arrive().catch((err) => { if (!signal.aborted) console.warn('ASR', 'Parakeet did not download yet; whisper keeps reading every language, and it is tried again at the next start', err) })
     if (pk.deps.wantsWhisper()) this.wantWhisper()
   }
 
@@ -551,67 +598,77 @@ export class SetupController {
    * The first notes model downloads while Yogurt already records: it is tried until it lands (meetings recorded
    * meanwhile get their notes then). The bigger one follows.
    */
-  private startNotes(first: Item, embed: Item) {
+  private startNotes(first: Item, embed: Item, signal: AbortSignal) {
     this.background = (async () => {
       const waits = this.deps.notesRetryMs ?? NOTES_RETRY_MS
       // Waiting notes show whole percents; every 10% goes in the log.
       let shown = -1, logged = -1
       const progress = (p: { fraction: number; etaSec: number }) => {
+        if (signal.aborted) return
         const pct = Math.floor(p.fraction * 100)
         if (Math.floor(pct / 10) > logged) { logged = Math.floor(pct / 10); console.info('NOTES', `notes model download ${pct}%`) }
         if (pct !== shown) { shown = pct; this.set({ ...this._state, notesFraction: p.fraction, notesEtaSec: p.etaSec > 0 && Number.isFinite(p.etaSec) ? p.etaSec : undefined }) }
       }
       const already = isVerified(first.dir, first.fileName, this.sha(first))
       if (!already && !this.paths?.recommendedLlm) console.info('NOTES', `downloading the notes model ${first.fileName}`)
-      for (let i = 0; !this.paths?.recommendedLlm; i++) {
+      for (let i = 0; !signal.aborted && !this.paths?.recommendedLlm; i++) {
         shown = -1
         this.set({ ...this._state, notesError: undefined, ...(already ? {} : { notesDownloading: true, notesFraction: 0, notesTotalBytes: first.bytes, notesEtaSec: undefined }) })
         try {
-          const path = await this.fetch(first, already ? undefined : progress)
+          const path = await this.fetch(first, already ? undefined : progress, signal)
+          if (signal.aborted) return
           if (this.paths) this.paths = { ...this.paths, llm: path }
           if (!already) console.info('NOTES', 'the notes model is in')
           this.set({ ...this._state, notesFraction: undefined, notesDownloading: undefined, notesTotalBytes: undefined, notesEtaSec: undefined, notesUpgradePending: !!this.backgroundItem && !this._state.notesUpgradeSkipped })
           break
         } catch (err) {
+          if (signal.aborted) return
           console.warn('the notes model did not download yet, trying again', err)
           await new Promise<void>((resolve) => {
-            const wake = () => { clearTimeout(timer); this.retryNotes = undefined; resolve() }
+            const wake = () => { clearTimeout(timer); signal.removeEventListener('abort', wake); this.retryNotes = undefined; resolve() }
             const timer = setTimeout(wake, waits[Math.min(i, waits.length - 1)])
+            signal.addEventListener('abort', wake, { once: true })
             this.retryNotes = wake
             this.set({ ...this._state, notesError: friendly(err), notesDownloading: undefined, notesEtaSec: undefined })
           })
         }
       }
+      if (signal.aborted) return
       for (const l of this.notesListeners) { try { l() } catch (e) { console.error('notes model listener failed', e) } }
     })()
-    this.background = this.background.then(() => this.startEmbedding(embed))
-    this.background = this.background.then(() => { if (this.backgroundItem) return this.startBackground(this.backgroundItem) })
+    this.background = this.background.then(() => { if (!signal.aborted) return this.startEmbedding(embed, signal) })
+    this.background = this.background.then(() => { if (!signal.aborted && this.backgroundItem) return this.startBackground(this.backgroundItem, signal) })
   }
 
   /**
    * The embedding model (meaning search across meetings), small, after the first notes model. One try first, so the
    * bigger notes model never waits on it; failing, it keeps being tried meanwhile. Chat works on words until it lands.
    */
-  private async startEmbedding(item: Item) {
+  private async startEmbedding(item: Item, signal: AbortSignal) {
+    if (signal.aborted) return
     const landed = (path: string) => {
+      if (signal.aborted) return
       if (this.paths) this.paths = { ...this.paths, embed: path }
       for (const l of this.embedListeners) { try { l() } catch (e) { console.error('embedding model listener failed', e) } }
     }
-    try { landed(await this.fetch(item)); return } catch (err) { console.warn('the embedding model did not download yet, trying again', err) }
+    try { landed(await this.fetch(item, undefined, signal)); return } catch (err) { if (signal.aborted) return; console.warn('the embedding model did not download yet, trying again', err) }
     const waits = this.deps.notesRetryMs ?? NOTES_RETRY_MS
     this.embedding = (async () => {
-      for (let i = 0; ; i++) {
-        await new Promise((r) => setTimeout(r, waits[Math.min(i, waits.length - 1)]))
-        try { landed(await this.fetch(item)); return } catch (err) { console.warn('the embedding model did not download yet, trying again', err) }
+      for (let i = 0; !signal.aborted; i++) {
+        try { await delay(waits[Math.min(i, waits.length - 1)], undefined, { signal }) } catch { return }
+        if (signal.aborted) return
+        try { landed(await this.fetch(item, undefined, signal)); return } catch (err) { if (signal.aborted) return; console.warn('the embedding model did not download yet, trying again', err) }
       }
     })()
   }
 
   /** The bigger notes model downloads while Yogurt is already usable. Failing here is not an error screen. */
-  private startBackground(item: Item): Promise<void> {
-    if (this._state.notesUpgradeSkipped || this.upgradeChange || this.paths?.recommendedLlm) return Promise.resolve()
+  private startBackground(item: Item, sessionSignal?: AbortSignal): Promise<void> {
+    if (this._state.readerMode || sessionSignal?.aborted || this._state.notesUpgradeSkipped || this.upgradeChange || this.paths?.recommendedLlm) return Promise.resolve()
     if (this.upgradeAbort) return this.upgradeDownload!
     const abort = new AbortController()
+    const onSessionAbort = () => abort.abort()
+    sessionSignal?.addEventListener('abort', onSessionAbort, { once: true })
     this.upgradeAbort = abort
     this.backgroundFailed = false
     const already = isVerified(item.dir, item.fileName, this.sha(item))
@@ -636,7 +693,7 @@ export class SetupController {
       this.backgroundFailed = true
       console.warn('the bigger notes model did not download', err)
       this.set({ ...this._state, notesUpgradeDownloading: undefined, notesUpgradeEtaSec: undefined, notesUpgradeError: friendly(err) })
-    }).finally(() => { this.upgradeAbort = undefined })
+    }).finally(() => { sessionSignal?.removeEventListener('abort', onSessionAbort); this.upgradeAbort = undefined })
     return this.upgradeDownload
   }
 

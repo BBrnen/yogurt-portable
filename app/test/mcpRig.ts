@@ -68,6 +68,10 @@ export function setup(o: { enabled?: boolean; changes?: boolean; platform?: stri
     setTranscriptionTiming: rec('setTranscriptionTiming', () => true),
     setSummaryTiming: rec('setSummaryTiming', () => true),
     setSummaryLanguage: rec('setSummaryLanguage', () => true),
+    exportBackup: rec('exportBackup', async (o: { includeAudio?: boolean; filename?: string }) => ({
+      ok: true as const, path: join(dir, o.filename ?? 'Yogurt backup.zip'), meetings: 2,
+      includeAudio: o.includeAudio !== false, bytes: 1024, createdAt: Date.parse('2026-11-21T16:00:00Z'),
+    })),
     ...o.app,
   }
   const mcp = createMcp({

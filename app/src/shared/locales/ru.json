@@ -918,5 +918,28 @@
   "Battery, live transcript": "батарея, расшифровка в реальном времени",
   "Yogurt needs Local Network access": "Yogurt нужен доступ к локальной сети",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Разрешите доступ для Yogurt в настройках локальной сети. Если приложения нет в списке, перезапустите Yogurt.",
-  "Open Privacy & Security settings": "Открыть настройки конфиденциальности и безопасности"
+  "Open Privacy & Security settings": "Открыть настройки конфиденциальности и безопасности",
+  "Backup folder": "Папка резервных копий",
+  "Browse without AI models": "Просмотр без ИИ-моделей",
+  "Choose a backup folder": "Выберите папку резервных копий",
+  "Choose a backup folder first.": "Сначала выберите папку резервных копий.",
+  "Choose a folder for one-click backups and AI apps.": "Выберите папку для резервного копирования в один клик и ИИ-приложений.",
+  "Choose folder": "Выбрать папку",
+  "Import a backup in Settings to read and search your meetings here.": "Импортируйте резервную копию в Настройках, чтобы читать и искать встречи здесь.",
+  "Import from folder": "Импортировать из папки",
+  "Include audio recordings": "Включать аудиозаписи",
+  "No backup file was found in the backup folder.": "В папке резервных копий не найден файл резервной копии.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Открывайте и ищите импортированные встречи без загрузки моделей расшифровки и сводки.",
+  "Save to folder": "Сохранить в папку",
+  "Turn on AI models in Settings to ask new questions.": "Включите ИИ-модели в Настройках, чтобы задавать новые вопросы.",
+  "Turn on AI models in Settings to use this.": "Включите ИИ-модели в Настройках, чтобы использовать эту функцию.",
+  "Update existing meetings on import": "Обновлять существующие встречи при импорте",
+  "Updated {count} meetings.": {
+    "one": "Обновлена {count} встреча.",
+    "few": "Обновлены {count} встречи.",
+    "many": "Обновлено {count} встреч.",
+    "other": "Обновлено {count} встречи."
+  },
+  "Use without AI models": "Использовать без ИИ-моделей",
+  "You can export once the recording stops.": "Вы сможете выполнить экспорт после остановки записи."
 }

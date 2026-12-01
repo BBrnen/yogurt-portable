@@ -871,5 +871,26 @@
   "Battery, live transcript": "बैटरी, लाइव ट्रांसक्रिप्ट",
   "Yogurt needs Local Network access": "Yogurt को स्थानीय नेटवर्क का ऐक्सेस चाहिए",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "स्थानीय नेटवर्क सेटिंग्स में Yogurt को अनुमति दें। अगर यह सूची में नहीं है, तो Yogurt को फिर से शुरू करें।",
-  "Open Privacy & Security settings": "गोपनीयता और सुरक्षा सेटिंग्स खोलें"
+  "Open Privacy & Security settings": "गोपनीयता और सुरक्षा सेटिंग्स खोलें",
+  "Backup folder": "बैकअप फ़ोल्डर",
+  "Browse without AI models": "AI मॉडल के बिना ब्राउज़ करें",
+  "Choose a backup folder": "बैकअप फ़ोल्डर चुनें",
+  "Choose a backup folder first.": "पहले एक बैकअप फ़ोल्डर चुनें।",
+  "Choose a folder for one-click backups and AI apps.": "एक-क्लिक बैकअप और AI ऐप्स के लिए एक फ़ोल्डर चुनें।",
+  "Choose folder": "फ़ोल्डर चुनें",
+  "Import a backup in Settings to read and search your meetings here.": "अपनी मीटिंग यहाँ पढ़ने और खोजने के लिए सेटिंग्स में बैकअप इम्पोर्ट करें।",
+  "Import from folder": "फ़ोल्डर से इम्पोर्ट करें",
+  "Include audio recordings": "ऑडियो रिकॉर्डिंग शामिल करें",
+  "No backup file was found in the backup folder.": "बैकअप फ़ोल्डर में कोई बैकअप फ़ाइल नहीं मिली।",
+  "Open and search imported meetings without downloading transcription or summary models.": "ट्रांसक्रिप्शन या सारांश मॉडल डाउनलोड किए बिना इम्पोर्ट की गई मीटिंग खोलें और खोजें।",
+  "Save to folder": "फ़ोल्डर में सहेजें",
+  "Turn on AI models in Settings to ask new questions.": "नए प्रश्न पूछने के लिए सेटिंग्स में AI मॉडल चालू करें।",
+  "Turn on AI models in Settings to use this.": "इसका उपयोग करने के लिए सेटिंग्स में AI मॉडल चालू करें।",
+  "Update existing meetings on import": "इम्पोर्ट करते समय मौजूदा मीटिंग अपडेट करें",
+  "Updated {count} meetings.": {
+    "one": "1 मीटिंग अपडेट की गई।",
+    "other": "{count} मीटिंग अपडेट की गईं।"
+  },
+  "Use without AI models": "AI मॉडल के बिना उपयोग करें",
+  "You can export once the recording stops.": "रिकॉर्डिंग रुकने के बाद आप एक्सपोर्ट कर सकते हैं।"
 }

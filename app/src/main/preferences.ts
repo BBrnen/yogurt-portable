@@ -46,8 +46,12 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
   })()))
   ipcMain.handle('onboarding:intro-seen', () => { updateSettings(d.file, { introSeen: true }) })
   ipcMain.handle('onboarding:done', () => { firstRunShowing = false; updateSettings(d.file, { welcomed: true }) })
-  // home's Finish setup: what wasn't put away (fake mode, like the first run, only when a test sets the permissions)
-  ipcMain.handle('onboarding:nudge', async () => (d.ask ? nudge(await d.permissions.status(), loadSettings(d.file).setupDismissed ?? [], kinds) : []))
+  // home's Finish setup: what wasn't put away (fake mode, like the first run, only when a test sets the permissions; hidden in Reader Mode)
+  ipcMain.handle('onboarding:nudge', async () => {
+    const s = loadSettings(d.file)
+    if (!d.ask || s.readerMode) return []
+    return nudge(await d.permissions.status(), s.setupDismissed ?? [], kinds)
+  })
   ipcMain.handle('onboarding:dismiss-nudge', async () => {
     updateSettings(d.file, { setupDismissed: missing(await d.permissions.status(), kinds).map((m) => m.kind) })
   })

@@ -21,7 +21,7 @@ type Track = 'me' | 'them'
 export type SaveOutcome = 'saved' | 'busy' | 'too-long' | 'failed'
 /** what the app does for AI apps: the functions behind its own buttons (index.ts), so nothing is done twice over */
 export type McpApp = {
-  ask(question: string, chips: ContextChip[]): Promise<{ unavailable: 'model' | 'recording' } | { answer: string; sources: LibrarySource[]; stopped?: true }>
+  ask(question: string, chips: ContextChip[]): Promise<{ unavailable: 'model' | 'recording' | 'reader-mode' } | { answer: string; sources: LibrarySource[]; stopped?: true }>
   comingUp(): Promise<{ status: CalendarStatus; events: CalEvent[] }>
   calendarDay(at: number): Promise<{ status: CalendarStatus; events: CalEvent[] }>
   settings(): { myName: string; locale: string; spoken: 'en' | 'multi'; summaryLanguage: string; jargon: string[]; stopWhenCallEnds: boolean; keepRecordings: boolean; liveTranscript: boolean; transcriptionTiming: import('../../shared/types').TranscriptionTiming; summaryTiming: import('../../shared/types').SummaryTiming }
@@ -38,7 +38,7 @@ export type McpApp = {
   setMyNotes(id: string, md: string): SaveOutcome
   setSummary(id: string, md: string): SaveOutcome
   /** "Write again", with the person's instruction if any */
-  rewriteSummary(id: string, instruction: string): 'queued' | 'busy'
+  rewriteSummary(id: string, instruction: string): 'queued' | 'busy' | 'reader-mode'
   notesReady(): boolean
   startRecording(o: { title?: string; eventId?: string }): Promise<StartResult>
   pauseRecording(id: string, paused: boolean): boolean
@@ -49,6 +49,11 @@ export type McpApp = {
   setSummaryLanguage(v: string): boolean
   setTranscriptionTiming(v: import('../../shared/types').TranscriptionTiming): boolean
   setSummaryTiming(v: import('../../shared/types').SummaryTiming): boolean
+  /** writes a portable backup zip into the person's chosen Backup folder */
+  exportBackup(o: { includeAudio?: boolean; filename?: string }): Promise<
+    | { ok: true; path: string; meetings: number; includeAudio: boolean; bytes: number; createdAt: number }
+    | { ok: false; error: 'no-folder' | 'recording' | 'unsaved' | 'bad-name' | 'failed' }
+  >
 }
 export type McpDeps = {
   store: Store
@@ -234,9 +239,11 @@ export function createMcp(d: McpDeps): Mcp {
       const chips: ContextChip[] = [...(f ? [{ kind: 'folder' as const, id: f.id }] : []), ...[...new Set(ids)].map((id) => ({ kind: 'meeting' as const, id }))]
       const got = await d.app.ask(question, chips)
       if ('unavailable' in got) {
-        throw new Refusal(got.unavailable === 'model'
-          ? "Yogurt's notes model is still downloading, so it can't answer questions yet. Use search and get_transcript instead, or ask again later."
-          : `Yogurt is recording a meeting, and on this ${mac ? 'Mac' : 'computer'} it answers questions once the recording ends. Use search and get_transcript meanwhile.`)
+        throw new Refusal(got.unavailable === 'reader-mode'
+          ? 'Yogurt has local AI models turned off (browse-only mode). Use search, get_meeting and get_transcript instead.'
+          : got.unavailable === 'model'
+            ? "Yogurt's notes model is still downloading, so it can't answer questions yet. Use search and get_transcript instead, or ask again later."
+            : `Yogurt is recording a meeting, and on this ${mac ? 'Mac' : 'computer'} it answers questions once the recording ends. Use search and get_transcript meanwhile.`)
       }
       return JSON.stringify({
         answer: got.answer, ...(got.stopped ? { note: 'The answer took too long and was stopped; this is what was written.' } : {}),

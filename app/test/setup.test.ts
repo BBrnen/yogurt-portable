@@ -900,4 +900,62 @@ describe('optional better notes model', () => {
     expect(c.state.notesUpgradeInstalled).toBe(true)
     expect(c.state.notesUpgradeChanging).toBeUndefined()
   })
+
+  it('Reader Mode enters ready immediately with zero hardware checks and zero model downloads, even on a weak PC', async () => {
+    let readerOn = true
+    const getHardware = vi.fn(async () => ({ os: 'win32' as const, arch: 'x64' as const, cpuModel: 'Slow', cores: 2, totalRamGB: 4, freeDiskGB: 5, gpu: { kind: 'none' as const, name: '', vramGB: 0 } }))
+    const { c, rec } = setup({ getHardware, readerMode: { load: () => readerOn, save: (on) => { readerOn = on } } })
+    await c.start()
+    await c.idle()
+    expect(c.state).toEqual({ phase: 'ready', fraction: 1, readerMode: true })
+    expect(getHardware).not.toHaveBeenCalled()
+    expect(rec.asked).toEqual([])
+    expect(c.installed()).toBeUndefined()
+    expect(c.notesPath()).toBeUndefined()
+  })
+
+  it('can enter Reader Mode from a hardware-too-weak error and later turn AI models back on', async () => {
+    let readerOn = false
+    let weak = true
+    const { c, rec } = setup({
+      getHardware: async () => weak
+        ? { os: 'win32', arch: 'x64', cpuModel: 'Slow', cores: 2, totalRamGB: 4, freeDiskGB: 50, gpu: { kind: 'none', name: '', vramGB: 0 } }
+        : m1max,
+      readerMode: { load: () => readerOn, save: (on) => { readerOn = on } },
+    })
+    await c.start()
+    expect(c.state.phase).toBe('error')
+    expect(rec.asked).toEqual([])
+
+    await c.setReaderMode(true)
+    expect(readerOn).toBe(true)
+    expect(c.state).toEqual({ phase: 'ready', fraction: 1, readerMode: true })
+    // retry is a no-op while in Reader Mode
+    await c.retry()
+    expect(c.state).toEqual({ phase: 'ready', fraction: 1, readerMode: true })
+
+    // Turning AI models back on starts normal setup
+    weak = false
+    await c.setReaderMode(false)
+    expect(readerOn).toBe(false)
+    await vi.waitFor(() => expect(c.state.phase).toBe('ready'))
+    expect(c.state.readerMode).toBeUndefined()
+    await c.idle()
+    expect(c.installed()?.asr).toBeTruthy()
+    expect(c.notesPath()).toBeTruthy()
+  })
+
+  it('entering Reader Mode aborts in-flight model downloads cleanly', async () => {
+    let readerOn = false
+    const rec = recorder((u) => u === starterUrl)
+    const { c } = setup({ download: rec.deps, readerMode: { load: () => readerOn, save: (on) => { readerOn = on } } })
+    await c.start()
+    await vi.waitFor(() => expect(rec.asked).toContain(starterUrl))
+    await c.setReaderMode(true)
+    rec.release()
+    await c.idle()
+    expect(c.state).toEqual({ phase: 'ready', fraction: 1, readerMode: true })
+    expect(c.installed()).toBeUndefined()
+    expect(c.notesPath()).toBeUndefined()
+  })
 })

@@ -236,6 +236,10 @@ function createSetup(): SetupController {
       load: () => loadSettings(join(userDataDir(), 'settings.json')).notesUpgradeSkipped === true,
       save: (skipped) => { updateSettings(join(userDataDir(), 'settings.json'), { notesUpgradeSkipped: skipped }) },
     },
+    readerMode: {
+      load: () => loadSettings(join(userDataDir(), 'settings.json')).readerMode === true,
+      save: (on) => { updateSettings(join(userDataDir(), 'settings.json'), { readerMode: on ? true : undefined }) },
+    },
     // Windows and Linux: the notes engine checks the graphics first (a Mac shares its memory with them, no check)
     getHardware: isFake() ? () => fakeHardware(platform) : async () => toHardware(await readSysInfo(userDataDir()), process.platform === 'darwin' ? undefined : await probeGpu()),
     // the one in this build: new models come with app updates
@@ -386,6 +390,7 @@ let lookForCallOf: (app: string, back: () => void) => void = () => {}
 /** fake mode's hooks reach the store and the notes through these */
 let storeRef: Store | undefined
 let indexerRef: { schedule(): Promise<unknown> } | undefined
+let isReaderMode = () => loadSettings(join(userDataDir(), 'settings.json')).readerMode === true
 
 /** Notice calls, offer to take notes, stop when the call ends (or ask, with that setting off). Starts nothing without a click. */
 function startDetection() {
@@ -418,8 +423,8 @@ function startDetection() {
     autoStop: (m) => { widget.callEnded(m.id); stopMeeting(m.id, 'call-ended'); prompts.stopped(m) },
     silentMs: () => { if (isFake() && fakeSilence !== undefined) return fakeSilence; const m = activeMeeting(); return m ? liveSilentMs(m.id) : 0 },
     autoStopOn: () => stopsWhenCallEnds(loadSettings(join(userDataDir(), 'settings.json'))),
-    // no "Take notes?" while onboarding is still on screen
-    ready: () => !onboardingShowing(),
+    // no "Take notes?" while onboarding is still on screen or while AI models are turned off
+    ready: () => !onboardingShowing() && !isReaderMode(),
     // fake mode: tests can shorten the grace
     graceMs: isFake() && process.env.YOGURT_FAKE_CALL_GONE_MS ? Number(process.env.YOGURT_FAKE_CALL_GONE_MS) : CALL_GONE_MS,
     callWindow: (id) => callWindowOf(id),
@@ -482,6 +487,7 @@ function startDetection() {
   // gone: the event left the calendar since the page showed it (moved, cancelled); failed: anything else, in plain words on the page
   const startNotes = async (o: { eventId?: string; title?: string; folderId?: string }): Promise<StartResult> => {
     try {
+      if (isReaderMode()) return { error: 'reader-mode' }
       const cur = activeMeeting()
       if (cur) { goTo(`/note/${cur.id}`); return { id: cur.id, alreadyRecording: true } }
       let event: CalEvent | null = null
@@ -517,6 +523,7 @@ function startDetection() {
     }
   })
   ipcMain.handle('meetings:start-prepared', (_e, id: unknown): StartResult => {
+    if (isReaderMode()) return { error: 'reader-mode' }
     if (!isId(id)) return { error: 'gone' }
     try {
       const m = startPreparedMeeting(id)
@@ -548,7 +555,7 @@ function startDetection() {
     show: !BACKGROUND, visible: visibility.showInMenuBar, showNextMeeting: preferences.showNextMeeting,
     showRecordingPill: () => showRecordingPill,
     open: () => { presented++; showMain() },
-    newNote: () => { if (!activeMeeting()) begin({ title: '', event: null, app: null }) },
+    newNote: () => { if (isReaderMode()) showMain(); else if (!activeMeeting()) begin({ title: '', event: null, app: null }) },
     stop: (id) => { stopMeeting(id, 'menu') },
     pause: pauseRecording,
     ask: askFromMenu, settings: () => goTo('/settings'),
@@ -563,6 +570,12 @@ function startDetection() {
     os: platform,
     host: process.platform === 'linux' && !BACKGROUND ? linuxTrayHost : undefined,
     event: (event, join) => {
+      if (isReaderMode()) {
+        const existing = eventIds(event).map((id) => storeRef?.meetingForEvent(id)).find((m) => m && m.trashedAt == null)
+        if (existing) goTo(`/note/${existing.id}`); else showMain()
+        if (join && event.url) openExternally(event.url.trim())
+        return
+      }
       const m = begin({ title: event.title, event, app: null })
       if (join && m) watcher.joined(m.id)
       if (join && event.url) openExternally(event.url.trim())
@@ -695,6 +708,7 @@ app.whenReady().then(() => {
   }
   if (!isFake()) killStale(timingPid())
   const setup = createSetup()
+  isReaderMode = () => !!setup.state.readerMode || loadSettings(join(userDataDir(), 'settings.json')).readerMode === true
   setup.onState((st) => win?.webContents.send('setup:state', st))
   ipcMain.handle('setup:state', () => setup.state)
   ipcMain.handle('setup:retry', () => setup.retry())
@@ -864,7 +878,7 @@ app.whenReady().then(() => {
   let finishing = false, discardUnsaved = false
   busyNow = () => !!activeMeeting() || queue.busy() || setup.state.phase === 'checking' || setup.state.phase === 'downloading'
   const savedTranscriptions = createSavedTranscriptions({
-    store, ready: () => !!setup.installed()?.asr, recording: () => !!activeMeeting() || !!resumingId || finishing, live: transcriptOpen,
+    store, ready: () => !isReaderMode() && !!setup.installed()?.asr, recording: () => !!activeMeeting() || !!resumingId || finishing, live: transcriptOpen,
     tracks: async id => {
       await recordingSettled(id)
       const tracks: Partial<Record<'me'|'them',AsyncIterable<Float32Array>>> = {}
@@ -911,7 +925,7 @@ app.whenReady().then(() => {
   onMeetingStart(m => {store.clearTranscriptionState(m.id);savedTranscriptions.pause()})
   onMeetingStopSaved(() => {uploads.resume();savedTranscriptions.resume()})
   ipcMain.handle('transcript:run', (e,id:unknown,again:unknown) => {
-    if(e.sender!==win?.webContents||!isId(id)||typeof again!=='boolean')return false
+    if(isReaderMode()||e.sender!==win?.webContents||!isId(id)||typeof again!=='boolean')return false
     const meeting=store.meeting(id)
     if(!meeting||stopSavePending(id)||transcriptionBusy(meeting.transcriptionState))return false
     return savedTranscriptions.start(id,again)
@@ -923,6 +937,7 @@ app.whenReady().then(() => {
     savedTranscriptions.stop(id)
   })
   ipcMain.handle('meetings:resume', async (_e, id: unknown): Promise<StartResult> => {
+    if (isReaderMode()) return { error: 'reader-mode' }
     if (!isId(id)) return { error: 'gone' }
     const current = activeMeeting()
     if (current) { goTo(`/note/${current.id}`); return { id: current.id } }
@@ -972,9 +987,20 @@ app.whenReady().then(() => {
       win?.webContents.send('conversations:changed', v)
       if (v.chips.length === 1 && v.chips[0].kind === 'meeting') win?.webContents.send('chat:changed', { ...v, meetingId: v.chips[0].id })
     }, sendList: (l) => win?.webContents.send('conversations:list', l),
-    waitsForMeeting, waitsForModel: () => !setup.notesPath(),
+    waitsForMeeting, waitsForModel: () => !setup.notesPath(), readerMode: isReaderMode,
     // a meeting read in ahead during a recording only where reading ahead is allowed (32 GB and up; the fake Mac is big)
     warmAllowed: () => !activeMeeting() || (isFake() ? !smallMac : readAheadAllowed(os.totalmem())),
+  })
+  ipcMain.handle('setup:set-reader-mode', async (_e, on: unknown) => {
+    if (typeof on !== 'boolean') return
+    if (on && (!!activeMeeting() || !!resumingId)) return
+    if (on) {
+      savedTranscriptions.pause()
+      await Promise.all([model.unload().catch(() => {}), embedder.unload().catch(() => {})])
+    }
+    await setup.setReaderMode(on)
+    if (!on) savedTranscriptions.resume()
+    conversations.refresh()
   })
   const validChips = (value: unknown): value is ContextChip[] => Array.isArray(value) && value.length <= 40 && value.every(c =>
     c && (c.kind === 'meeting' || c.kind === 'folder') && isId(c.id)) && new Set(value.map(c => `${c.kind}:${c.id}`)).size === value.length
@@ -1001,7 +1027,7 @@ app.whenReady().then(() => {
   // Compatibility bridge for older renderer clients; all storage and answers now use conversations.
   const meetingChat = (id: string) => library.current([{ kind: 'meeting', id }])
   ipcMain.handle('chat:get', (_e, id: unknown) => isId(id) && store.meeting(id) ? { ...conversations.view(meetingChat(id)), meetingId: id } : undefined)
-  ipcMain.handle('chat:ask', (_e, id: unknown, q: unknown) => { if (!askUnavailable() && isId(id) && store.meeting(id) && typeof q === 'string') conversations.ask(meetingChat(id), q) })
+  ipcMain.handle('chat:ask', (_e, id: unknown, q: unknown) => { if (!isReaderMode() && !askUnavailable() && isId(id) && store.meeting(id) && typeof q === 'string') conversations.ask(meetingChat(id), q) })
   ipcMain.on('chat:stop', (_e, id: unknown) => { if (isId(id) && store.meeting(id)) conversations.stop(meetingChat(id)) })
   ipcMain.handle('chat:clear', (_e, id: unknown) => { if (isId(id) && store.meeting(id)) {
     conversations.stop(meetingChat(id))
@@ -1010,9 +1036,10 @@ app.whenReady().then(() => {
   ipcMain.handle('conversations:list', () => conversations.list())
   ipcMain.handle('conversations:get', (_e, id: unknown) => (isId(id) ? conversations.view(id) ?? null : null))
   ipcMain.handle('conversations:ask', (_e, id: unknown, q: unknown) => {
-    if ((id !== null && !isId(id)) || typeof q !== 'string' || !q.trim()) return null
+    if ((id !== null && !isId(id)) || typeof q !== 'string' || !q.trim() || isReaderMode()) return null
     if (askUnavailable()) return { waitsForMeeting: true }
     const result = conversations.ask(id, q)
+    if (result.readerMode) return null
     return result.waitsForTranscript ? { waitsForTranscript: true } : result.id
   })
   ipcMain.on('conversations:stop', (_e, id: unknown) => { if (isId(id)) conversations.stop(id) })
@@ -1034,13 +1061,39 @@ app.whenReady().then(() => {
   // the mic picker under the note's bar: the mics, the chosen one, and switching while recording
   hookMics({ helper: micListHelper(process.platform) === 'system' || isFake() ? runHelper : audioHelper.run, settingsFile, send: (channel, payload) => win?.webContents.send(channel, payload) })
   hookShare({ store, window: () => win, includeRecordingCredit: () => includesRecordingCredit(loadSettings(settingsFile)) })
-  const foldersChanged = () => { win?.webContents.send('folders:changed'); folderSuggestions.refresh() }
+  const foldersChanged = () => { win?.webContents.send('folders:changed'); if (!isReaderMode()) folderSuggestions.refresh() }
   hookFolders({ store, changed: foldersChanged })
-  // every meeting to one file and back; what an import adds shows up on home
-  hookBackup({ getRecordingPill: () => visibilityOf(loadSettings(settingsFile), platform).showRecordingPill,
+  // every meeting to one file and back; what an import adds or updates shows up on home and in folders
+  const backup = hookBackup({
+    settingsFile,
+    getRecordingPill: () => visibilityOf(loadSettings(settingsFile), platform).showRecordingPill,
     setRecordingPill: preferences.setRecordingPill, db: store.db, meetingsDir: join(userDataDir(), 'meetings'), window: () => win, recording: () => !!activeMeeting() || !!resumingId,
-    changed: () => { win?.webContents.send('meetings:changed'); win?.webContents.send('conversations:list', conversations.list()); void indexer.refresh(); folderSuggestions.refresh() },
-    beforeExport: () => { notes.retryDrafts(); return notes.pendingDraftId() } })
+    getPreferences: () => {
+      const s = loadSettings(settingsFile)
+      const jargon = cleanJargon(s.jargon)
+      return {
+        ...(s.myName?.trim() ? { myName: s.myName.trim() } : {}),
+        ...(jargon.length ? { jargon } : {}),
+        spoken: spokenSetting(s),
+        ...(s.summaryLanguage ? { summaryLanguage: summaryLanguageSetting(s) } : {}),
+      }
+    },
+    applyPreferences: (prefs, updateExisting) => {
+      const s = loadSettings(settingsFile)
+      if (prefs.jargon?.length) preferences.setJargon([...(s.jargon ?? []), ...prefs.jargon])
+      if (prefs.myName && (updateExisting || !s.myName)) updateSettings(settingsFile, { myName: prefs.myName })
+      if (prefs.spoken && (updateExisting || !s.spoken)) preferences.setSpoken(prefs.spoken)
+      if (prefs.summaryLanguage !== undefined && (updateExisting || s.summaryLanguage === undefined)) preferences.setSummaryLanguage(prefs.summaryLanguage)
+    },
+    changed: () => {
+      win?.webContents.send('meetings:changed')
+      win?.webContents.send('folders:changed')
+      win?.webContents.send('conversations:list', conversations.list())
+      void indexer.refresh()
+      if (!isReaderMode()) folderSuggestions.refresh()
+    },
+    beforeExport: () => { notes.retryDrafts(); return notes.pendingDraftId() },
+  })
   // a copy of each meeting in the person's own folder, kept up to date; the database itself stays here
   hookAutoExport({ settingsFile, indexFile: join(userDataDir(), 'auto-export.json'), store, window: () => win,
     credit: () => includesRecordingCredit(loadSettings(settingsFile)), busy: (id) => ['waiting', 'writing'].includes(notes.view(id).status) })
@@ -1053,7 +1106,7 @@ app.whenReady().then(() => {
     settings: () => preferences.read(),
     changed: (what) => { if (what === 'folders') foldersChanged(); else win?.webContents.send('meetings:changed') },
     // a meeting from another notes app: on home, in the library for Ask, and offered a folder like any other
-    imported: (id) => { win?.webContents.send('meetings:changed'); void indexer.schedule(); folderSuggestions.schedule(id) },
+    imported: (id) => { win?.webContents.send('meetings:changed'); void indexer.schedule(); if (!isReaderMode()) folderSuggestions.schedule(id) },
     rename: (id, title) => !!renameMeeting(id, title),
     setAttendees: (id, people) => setPeople(id, people),
     linkEvent: (id, eventId, day) => linkMeetingEvent(id, eventId, day).catch(() => false),
@@ -1062,7 +1115,7 @@ app.whenReady().then(() => {
     restore: (id) => restoreMeeting(id),
     setMyNotes: (id, md) => noteSaved(id, notes.replace(id, 'mine', md)),
     setSummary: (id, md) => noteSaved(id, notes.replace(id, 'enhanced', md)),
-    rewriteSummary: (id, instruction) => (['waiting', 'writing'].includes(notes.view(id).status) || !writeAgain(id, instruction) ? 'busy' : 'queued'),
+    rewriteSummary: (id, instruction) => isReaderMode() ? 'reader-mode' : (['waiting', 'writing'].includes(notes.view(id).status) || !writeAgain(id, instruction) ? 'busy' : 'queued'),
     notesReady: () => !!setup.notesPath(),
     startRecording: (o) => recordingControls?.start(o) ?? Promise.resolve({ error: 'failed' as const }),
     pauseRecording: (id, paused) => recordingControls?.pause(id, paused) ?? false,
@@ -1073,6 +1126,7 @@ app.whenReady().then(() => {
     setSummaryLanguage: (v) => preferences.setSummaryLanguage(v),
     setTranscriptionTiming: v => preferences.setTranscriptionTiming(v),
     setSummaryTiming: v => preferences.setSummaryTiming(v),
+    exportBackup: (o) => backup.exportToFolder(o),
   }
   const importer = meetingImporter({ store, me, app: meetingActions }, () => undefined, () => {})
   hookGranola({
@@ -1109,6 +1163,7 @@ app.whenReady().then(() => {
   ipcMain.handle('notes:stop', (_e, id: unknown) => { if (known(id)) return notes.stop(id) })
   // "Write again", from the note or an AI app; false when it can't start now
   const writeAgain = (id: unknown, note: unknown): boolean => {
+    if (isReaderMode()) return false
     const instruction = rewriteNote(note)
     if (!known(id) || instruction === undefined || transcriptionBusy(store.meeting(id)?.transcriptionState)) return false
     void notes.writeAgain(id, instruction, true)
@@ -1125,7 +1180,7 @@ app.whenReady().then(() => {
   // meetings whose notes a quit or crash cut short: caught up once the models are ready, one at a time
   let caughtUp = false
   // and meetings not in the library yet (or changed since) are indexed, once nothing else is waiting
-  const catchUp = () => { if (!caughtUp && setup.state.phase === 'ready') { caughtUp = true; void rejoined.catch(e => console.warn('audio startup repair retained its files', e)).finally(() => { notes.recover(); folderSuggestions.refresh(); void indexer.schedule() }) } }
+  const catchUp = () => { if (!caughtUp && setup.state.phase === 'ready' && !setup.state.readerMode) { caughtUp = true; void rejoined.catch(e => console.warn('audio startup repair retained its files', e)).finally(() => { notes.recover(); folderSuggestions.refresh(); void indexer.schedule() }) } }
   setup.onState(catchUp)
   // meetings recorded before the speech model was in (#30): transcribed from their saved recording once it is, one at
   // a time and never while recording (a new recording pauses it; it carries on after)
@@ -1241,19 +1296,20 @@ app.whenReady().then(() => {
     const previous = expected as { name?: unknown; email?: unknown }
     if (person.email ? previous.email !== person.email : previous.email != null || previous.name !== person.name) return false
     if (!store.renameAttendee(id, index, name, email)) return false
-    notes.renamed(id, before.attendees, publishMeetingChange(id).attendees)
+    if (!isReaderMode()) notes.renamed(id, before.attendees, publishMeetingChange(id).attendees)
+    else publishMeetingChange(id)
     win?.webContents.send('calendar:changed')
     void indexer.refresh()
     return true
   })
   ipcMain.handle('meetings:change-attendee', (_e, id: unknown, action: unknown, person: unknown, index: unknown) => {
     if (!isId(id) || !changeAttendee(id, action, person, index)) return false
-    notes.applyPeople(id)
+    if (!isReaderMode()) notes.applyPeople(id)
     return true
   })
   const setPeople = (id: unknown, people: unknown): boolean => {
     if (!isId(id) || !setAttendees(id, people)) return false
-    notes.applyPeople(id)
+    if (!isReaderMode()) notes.applyPeople(id)
     return true
   }
   ipcMain.handle('meetings:set-attendees', (_e, id: unknown, people: unknown) => { setPeople(id, people) })
@@ -1268,7 +1324,7 @@ app.whenReady().then(() => {
     const event = (await eventsOn(at, 'link-event')).find((e) => matchesEvent(e, eventId))
     if (!event) throw new Error('Calendar event unavailable')
     if (!linkEvent(m.id, event)) return false
-    notes.applyPeople(m.id)
+    if (!isReaderMode()) notes.applyPeople(m.id)
     return true
   }
   ipcMain.handle('meetings:link-event', async (_e, id: unknown, eventId: unknown, day?: unknown) => { await linkMeetingEvent(id, eventId, day) })

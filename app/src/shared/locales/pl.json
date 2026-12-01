@@ -926,5 +926,28 @@
   "Battery, live transcript": "bateria, transkrypcja na żywo",
   "Yogurt needs Local Network access": "Yogurt potrzebuje dostępu do sieci lokalnej",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Zezwól na dostęp aplikacji Yogurt w ustawieniach sieci lokalnej. Jeśli nie ma jej na liście, uruchom Yogurt ponownie.",
-  "Open Privacy & Security settings": "Otwórz ustawienia prywatności i ochrony"
+  "Open Privacy & Security settings": "Otwórz ustawienia prywatności i ochrony",
+  "Backup folder": "Folder kopii zapasowych",
+  "Browse without AI models": "Przeglądaj bez modeli AI",
+  "Choose a backup folder": "Wybierz folder kopii zapasowych",
+  "Choose a backup folder first.": "Najpierw wybierz folder kopii zapasowych.",
+  "Choose a folder for one-click backups and AI apps.": "Wybierz folder dla kopii zapasowych jednym kliknięciem i aplikacji AI.",
+  "Choose folder": "Wybierz folder",
+  "Import a backup in Settings to read and search your meetings here.": "Zaimportuj kopię zapasową w Ustawieniach, aby czytać i przeszukiwać spotkania tutaj.",
+  "Import from folder": "Importuj z folderu",
+  "Include audio recordings": "Dołącz nagrania audio",
+  "No backup file was found in the backup folder.": "Nie znaleziono pliku kopii zapasowej w folderze kopii zapasowych.",
+  "Open and search imported meetings without downloading transcription or summary models.": "Otwieraj i przeszukuj zaimportowane spotkania bez pobierania modeli transkrypcji lub podsumowań.",
+  "Save to folder": "Zapisz w folderze",
+  "Turn on AI models in Settings to ask new questions.": "Włącz modele AI w Ustawieniach, aby zadawać nowe pytania.",
+  "Turn on AI models in Settings to use this.": "Włącz modele AI w Ustawieniach, aby z tego skorzystać.",
+  "Update existing meetings on import": "Aktualizuj istniejące spotkania podczas importu",
+  "Updated {count} meetings.": {
+    "one": "Zaktualizowano {count} spotkanie.",
+    "few": "Zaktualizowano {count} spotkania.",
+    "many": "Zaktualizowano {count} spotkań.",
+    "other": "Zaktualizowano {count} spotkania."
+  },
+  "Use without AI models": "Używaj bez modeli AI",
+  "You can export once the recording stops.": "Możesz wyeksportować po zatrzymaniu nagrania."
 }
