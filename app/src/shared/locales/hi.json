@@ -871,5 +871,25 @@
   "Battery, live transcript": "बैटरी, लाइव ट्रांसक्रिप्ट",
   "Yogurt needs Local Network access": "Yogurt को स्थानीय नेटवर्क का ऐक्सेस चाहिए",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "स्थानीय नेटवर्क सेटिंग्स में Yogurt को अनुमति दें। अगर यह सूची में नहीं है, तो Yogurt को फिर से शुरू करें।",
-  "Open Privacy & Security settings": "गोपनीयता और सुरक्षा सेटिंग्स खोलें"
+  "Open Privacy & Security settings": "गोपनीयता और सुरक्षा सेटिंग्स खोलें",
+  "Found {count} meetings.": {
+    "one": "{count} मीटिंग मिली।",
+    "other": "{count} मीटिंग मिलीं।"
+  },
+  "Read the summary of {title}.": "{title} का सारांश पढ़ा गया।",
+  "Read part of the transcript of {title}.": "{title} की ट्रांसक्रिप्ट का कुछ हिस्सा पढ़ा गया।",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "“{query}” खोजने पर {count} मीटिंग मिली।",
+    "other": "“{query}” खोजने पर {count} मीटिंग मिलीं।"
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "अर्थ के आधार पर खोजने पर {count} मीटिंग मिली।",
+    "other": "अर्थ के आधार पर खोजने पर {count} मीटिंग मिलीं।"
+  },
+  "Answering from what was found.": "मिली जानकारी के आधार पर उत्तर दिया जा रहा है।",
+  "That search could not finish.": "वह खोज पूरी नहीं हो सकी।",
+  "Looked through your meetings.": "आपकी मीटिंग देखी गईं।",
+  "Which {title} meeting do you mean, {dates}?": "आप किस {title} मीटिंग की बात कर रहे हैं, {dates}?",
+  "another date": "कोई और तारीख",
+  "Which meeting do you mean?": "आप किस मीटिंग की बात कर रहे हैं?"
 }

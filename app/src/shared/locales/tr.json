@@ -871,5 +871,16 @@
   "Battery, live transcript": "pil, canlı döküm",
   "Yogurt needs Local Network access": "Yogurt yerel ağ erişimine ihtiyaç duyuyor",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Yerel Ağ ayarlarında Yogurt’a izin verin. Listede yoksa Yogurt’u yeniden başlatın.",
-  "Open Privacy & Security settings": "Gizlilik ve Güvenlik ayarlarını aç"
+  "Open Privacy & Security settings": "Gizlilik ve Güvenlik ayarlarını aç",
+  "Found {count} meetings.": "{count} toplantı bulundu.",
+  "Read the summary of {title}.": "{title} özeti okundu.",
+  "Read part of the transcript of {title}.": "{title} dökümünün bir kısmı okundu.",
+  "Searched for “{query}” and found {count} meetings.": "“{query}” aramasında {count} toplantı bulundu.",
+  "Searched by meaning and found {count} meetings.": "Anlama göre aramada {count} toplantı bulundu.",
+  "Answering from what was found.": "Bulunan bilgilere göre yanıt hazırlanıyor.",
+  "That search could not finish.": "Bu arama tamamlanamadı.",
+  "Looked through your meetings.": "Toplantılarınız incelendi.",
+  "Which {title} meeting do you mean, {dates}?": "Hangi {title} toplantısını kastediyorsunuz, {dates}?",
+  "another date": "başka bir tarih",
+  "Which meeting do you mean?": "Hangi toplantıyı kastediyorsunuz?"
 }

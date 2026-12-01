@@ -838,5 +838,16 @@
   "Battery, live transcript": "bateri, transkrip langsung",
   "Yogurt needs Local Network access": "Yogurt memerlukan akses Rangkaian Setempat",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Benarkan Yogurt dalam tetapan Rangkaian Setempat. Jika tiada dalam senarai, mulakan semula Yogurt.",
-  "Open Privacy & Security settings": "Buka tetapan Privasi & Keselamatan"
+  "Open Privacy & Security settings": "Buka tetapan Privasi & Keselamatan",
+  "Found {count} meetings.": "Menemui {count} mesyuarat.",
+  "Read the summary of {title}.": "Ringkasan {title} telah dibaca.",
+  "Read part of the transcript of {title}.": "Sebahagian transkrip {title} telah dibaca.",
+  "Searched for “{query}” and found {count} meetings.": "Carian “{query}” menemui {count} mesyuarat.",
+  "Searched by meaning and found {count} meetings.": "Carian mengikut makna menemui {count} mesyuarat.",
+  "Answering from what was found.": "Menjawab berdasarkan hasil yang ditemui.",
+  "That search could not finish.": "Carian itu tidak dapat diselesaikan.",
+  "Looked through your meetings.": "Mesyuarat anda telah disemak.",
+  "Which {title} meeting do you mean, {dates}?": "Mesyuarat {title} yang mana anda maksudkan, {dates}?",
+  "another date": "tarikh lain",
+  "Which meeting do you mean?": "Mesyuarat mana yang anda maksudkan?"
 }

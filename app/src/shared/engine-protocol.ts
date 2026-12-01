@@ -14,6 +14,7 @@ export type EngineRequest =
   /** gpuLayers: the most layers on the graphics card (it ran out of memory with more, #165); 0: the processor alone */
   | { id: number; type: 'load'; modelPath: string; contextSize: number; minContext: number; gpuLayers?: number }
   | { id: number; type: 'unload' }
+  | { id: number; type: 'agent'; request: import('../main/library/agent').AgentRequest }
   /** tokens in each text, by the loaded model's tokenizer */
   | { id: number; type: 'count'; texts: string[] }
   /** thoughtBudget: thinking tokens allowed before the answer (0: none); temperature: instead of the model family's, for answers that must come out the same each time */

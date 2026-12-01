@@ -71,6 +71,7 @@ export function createNotesModel(o: { engine: Engine; modelPath: () => string | 
       const m = await load()
       return {
         contextSize: m.contextSize,
+        ...(o.engine.agent ? { agent: (request, onToken, stop) => { held = ''; return o.engine.agent!(request, onToken, stop ?? signal) } } : {}),
         count: (texts) => o.engine.count(texts),
         chat: (prompt, onToken, opts) => {
           const messages: EngineMessage[] = [...before(opts?.before), { role: 'user', content: prompt }]

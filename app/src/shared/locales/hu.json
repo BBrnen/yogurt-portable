@@ -871,5 +871,16 @@
   "Battery, live transcript": "akkumulátor, élő átirat",
   "Yogurt needs Local Network access": "A Yogurtnak helyi hálózati hozzáférésre van szüksége",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Engedélyezd a Yogurtot a helyi hálózat beállításaiban. Ha nem szerepel a listán, indítsd újra a Yogurtot.",
-  "Open Privacy & Security settings": "Adatvédelmi és biztonsági beállítások megnyitása"
+  "Open Privacy & Security settings": "Adatvédelmi és biztonsági beállítások megnyitása",
+  "Found {count} meetings.": "{count} megbeszélés található.",
+  "Read the summary of {title}.": "A(z) {title} összefoglalója elolvasva.",
+  "Read part of the transcript of {title}.": "A(z) {title} átiratának egy része elolvasva.",
+  "Searched for “{query}” and found {count} meetings.": "A(z) „{query}” keresése {count} megbeszélést talált.",
+  "Searched by meaning and found {count} meetings.": "A jelentés szerinti keresés {count} megbeszélést talált.",
+  "Answering from what was found.": "A válasz a talált információk alapján készül.",
+  "That search could not finish.": "Ezt a keresést nem sikerült befejezni.",
+  "Looked through your meetings.": "A megbeszéléseid áttekintve.",
+  "Which {title} meeting do you mean, {dates}?": "Melyik {title} megbeszélésre gondolsz, {dates}?",
+  "another date": "másik dátum",
+  "Which meeting do you mean?": "Melyik megbeszélésre gondolsz?"
 }

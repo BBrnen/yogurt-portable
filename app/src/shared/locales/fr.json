@@ -904,5 +904,25 @@
   "Battery, live transcript": "batterie, transcription en direct",
   "Yogurt needs Local Network access": "Yogurt a besoin d’accéder au réseau local",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Autorisez Yogurt dans les réglages Réseau local. Si l’app n’apparaît pas, redémarrez Yogurt.",
-  "Open Privacy & Security settings": "Ouvrir les réglages Confidentialité et sécurité"
+  "Open Privacy & Security settings": "Ouvrir les réglages Confidentialité et sécurité",
+  "Found {count} meetings.": {
+    "one": "{count} réunion trouvée.",
+    "other": "{count} réunions trouvées."
+  },
+  "Read the summary of {title}.": "Le résumé de {title} a été lu.",
+  "Read part of the transcript of {title}.": "Une partie de la transcription de {title} a été lue.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "La recherche de « {query} » a trouvé {count} réunion.",
+    "other": "La recherche de « {query} » a trouvé {count} réunions."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "La recherche par sens a trouvé {count} réunion.",
+    "other": "La recherche par sens a trouvé {count} réunions."
+  },
+  "Answering from what was found.": "La réponse se base sur les résultats trouvés.",
+  "That search could not finish.": "Cette recherche n’a pas pu aboutir.",
+  "Looked through your meetings.": "Vos réunions ont été parcourues.",
+  "Which {title} meeting do you mean, {dates}?": "Quelle réunion {title} voulez-vous dire, {dates} ?",
+  "another date": "une autre date",
+  "Which meeting do you mean?": "De quelle réunion parlez-vous ?"
 }

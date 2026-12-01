@@ -871,5 +871,16 @@
   "Battery, live transcript": "ব্যাটারি, সরাসরি প্রতিলিপি",
   "Yogurt needs Local Network access": "Yogurt-এর স্থানীয় নেটওয়ার্কে অ্যাক্সেস প্রয়োজন",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "স্থানীয় নেটওয়ার্ক সেটিংসে Yogurt-কে অনুমতি দিন। তালিকায় না থাকলে Yogurt আবার চালু করুন।",
-  "Open Privacy & Security settings": "গোপনীয়তা ও নিরাপত্তা সেটিংস খুলুন"
+  "Open Privacy & Security settings": "গোপনীয়তা ও নিরাপত্তা সেটিংস খুলুন",
+  "Found {count} meetings.": "{count}টি মিটিং পাওয়া গেছে।",
+  "Read the summary of {title}.": "{title}-এর সারাংশ পড়া হয়েছে।",
+  "Read part of the transcript of {title}.": "{title}-এর প্রতিলিপির কিছু অংশ পড়া হয়েছে।",
+  "Searched for “{query}” and found {count} meetings.": "“{query}” খুঁজে {count}টি মিটিং পাওয়া গেছে।",
+  "Searched by meaning and found {count} meetings.": "অর্থ অনুযায়ী খুঁজে {count}টি মিটিং পাওয়া গেছে।",
+  "Answering from what was found.": "যা পাওয়া গেছে তা থেকে উত্তর দেওয়া হচ্ছে।",
+  "That search could not finish.": "সেই অনুসন্ধান শেষ করা যায়নি।",
+  "Looked through your meetings.": "আপনার মিটিংগুলো দেখা হয়েছে।",
+  "Which {title} meeting do you mean, {dates}?": "কোন {title} মিটিংটির কথা বলছেন, {dates}?",
+  "another date": "অন্য কোনো তারিখ",
+  "Which meeting do you mean?": "আপনি কোন মিটিংয়ের কথা বলছেন?"
 }

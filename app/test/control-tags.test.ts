@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanAnswer, streamCleaner } from '../src/engine/control'
+import { cleanAnswer, hasControlSyntax, streamCleaner } from '../src/engine/control'
 
 // replies seen from Gemma 4 in the model eval
 const SORTED = '<channel|><tool_call|><tool_response>response:list_files{{"files": ["IMG_4410.jpg", "song.mp3"]}}<tool_call|><channel|>I\'ve sorted the files into folders by type.'
@@ -65,4 +65,17 @@ describe('a reply that opens with a thinking tag is thinking', () => {
     const c2 = streamCleaner()
     expect(['<thoughtful', ' idea'].map((x) => c2.push(x)).join('') + c2.end()).toBe('<thoughtful idea')
   })
+})
+
+
+it('recognizes and hides the control-only continuation from the Ask eval', () => {
+  const text = '<|channel>thought<tool_call|>'
+  expect(hasControlSyntax(text)).toBe(true)
+  expect(cleanAnswer(text)).toBe('')
+  const c = streamCleaner()
+  expect(['<|chan', 'nel>th', 'ought<tool_', 'call|>'].map(t => c.push(t)).join('') + c.end()).toBe('')
+  const result = '<|tool_response>response:search_words{sources:[]}<tool_response|>Done.'
+  const d = streamCleaner()
+  expect([...result].map(t => d.push(t)).join('') + d.end()).toBe('Done.')
+  expect(cleanAnswer(result)).toBe('Done.')
 })

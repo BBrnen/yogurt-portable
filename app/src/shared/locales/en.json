@@ -346,5 +346,25 @@
   "Battery, live transcript": "Battery, live transcript",
   "Yogurt needs Local Network access": "Yogurt needs Local Network access",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.",
-  "Open Privacy & Security settings": "Open Privacy & Security settings"
+  "Open Privacy & Security settings": "Open Privacy & Security settings",
+  "Found {count} meetings.": {
+    "one": "Found {count} meeting.",
+    "other": "Found {count} meetings."
+  },
+  "Read the summary of {title}.": "Read the summary of {title}.",
+  "Read part of the transcript of {title}.": "Read part of the transcript of {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Searched for “{query}” and found {count} meeting.",
+    "other": "Searched for “{query}” and found {count} meetings."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Searched by meaning and found {count} meeting.",
+    "other": "Searched by meaning and found {count} meetings."
+  },
+  "Answering from what was found.": "Answering from what was found.",
+  "That search could not finish.": "That search could not finish.",
+  "Looked through your meetings.": "Looked through your meetings.",
+  "Which {title} meeting do you mean, {dates}?": "Which {title} meeting do you mean, {dates}?",
+  "another date": "another date",
+  "Which meeting do you mean?": "Which meeting do you mean?"
 }

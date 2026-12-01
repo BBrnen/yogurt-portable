@@ -886,5 +886,25 @@
   "Battery, live transcript": "batteri, direktetranskripsjon",
   "Yogurt needs Local Network access": "Yogurt trenger tilgang til lokalnettverket",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Tillat Yogurt i innstillingene for Lokalt nettverk. Start Yogurt på nytt hvis appen ikke er på listen.",
-  "Open Privacy & Security settings": "Åpne innstillinger for Personvern og sikkerhet"
+  "Open Privacy & Security settings": "Åpne innstillinger for Personvern og sikkerhet",
+  "Found {count} meetings.": {
+    "one": "Fant {count} møte.",
+    "other": "Fant {count} møter."
+  },
+  "Read the summary of {title}.": "Leste sammendraget av {title}.",
+  "Read part of the transcript of {title}.": "Leste en del av transkripsjonen av {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Søkte etter «{query}» og fant {count} møte.",
+    "other": "Søkte etter «{query}» og fant {count} møter."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Søkte etter betydning og fant {count} møte.",
+    "other": "Søkte etter betydning og fant {count} møter."
+  },
+  "Answering from what was found.": "Svarer ut fra det som ble funnet.",
+  "That search could not finish.": "Søket kunne ikke fullføres.",
+  "Looked through your meetings.": "Gikk gjennom møtene dine.",
+  "Which {title} meeting do you mean, {dates}?": "Hvilket {title}-møte mener du, {dates}?",
+  "another date": "en annen dato",
+  "Which meeting do you mean?": "Hvilket møte mener du?"
 }

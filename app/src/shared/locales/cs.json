@@ -921,5 +921,31 @@
   "Battery, live transcript": "baterie, živý přepis",
   "Yogurt needs Local Network access": "Yogurt potřebuje přístup k místní síti",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Povolte Yogurt v nastavení místní sítě. Pokud v seznamu není, restartujte Yogurt.",
-  "Open Privacy & Security settings": "Otevřít nastavení soukromí a zabezpečení"
+  "Open Privacy & Security settings": "Otevřít nastavení soukromí a zabezpečení",
+  "Found {count} meetings.": {
+    "one": "Nalezena {count} schůzka.",
+    "other": "Nalezeno {count} schůzek.",
+    "few": "Nalezeny {count} schůzky.",
+    "many": "Nalezeno {count} schůzek."
+  },
+  "Read the summary of {title}.": "Přečteno shrnutí schůzky {title}.",
+  "Read part of the transcript of {title}.": "Přečtena část přepisu schůzky {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Hledání „{query}“ našlo {count} schůzku.",
+    "other": "Hledání „{query}“ našlo {count} schůzek.",
+    "few": "Hledání „{query}“ našlo {count} schůzky.",
+    "many": "Hledání „{query}“ našlo {count} schůzek."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Hledání podle významu našlo {count} schůzku.",
+    "other": "Hledání podle významu našlo {count} schůzek.",
+    "few": "Hledání podle významu našlo {count} schůzky.",
+    "many": "Hledání podle významu našlo {count} schůzek."
+  },
+  "Answering from what was found.": "Odpověď se tvoří z nalezených informací.",
+  "That search could not finish.": "Toto hledání se nepodařilo dokončit.",
+  "Looked through your meetings.": "Vaše schůzky byly prohledány.",
+  "Which {title} meeting do you mean, {dates}?": "Kterou schůzku {title} máte na mysli, {dates}?",
+  "another date": "jiné datum",
+  "Which meeting do you mean?": "Kterou schůzku máte na mysli?"
 }

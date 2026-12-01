@@ -3,14 +3,14 @@
  * tool result (`<tool_response>…`), e.g. after the thinking budget cut its thought short. They never belong in
  * a reply. Only the exact tags are matched, so `<b>` or `a < b` in an answer stay as written.
  */
-const TAGS = ['<|channel>', '<|turn>', '<|tool_call>', '<|tool>', '<|think>', '<channel|>', '<turn|>', '<tool_call|>', '<tool|>', '<think|>', '</tool_response>']
-const RESPONSE_OPEN = '<tool_response>'
-const RESPONSE_ENDS = ['</tool_response>', '<tool_call|>']
+const TAGS = ['<|channel>', '<|turn>', '<|tool_call>', '<|tool>', '<|think>', '<channel|>', '<turn|>', '<tool_call|>', '<tool|>', '<think|>', '</tool_response>', '<tool_response|>']
+const RESPONSE_OPENS = ['<tool_response>', '<|tool_response>']
+const RESPONSE_ENDS = ['</tool_response>', '<tool_response|>', '<tool_call|>']
 const END_OF_THOUGHT = '<channel|>'
 
 const escape = (s: string) => s.replace(/[|/]/g, '\\$&')
 const ANY_TAG = new RegExp(TAGS.map(escape).join('|'), 'g')
-const MADE_UP_RESULT = new RegExp(`${RESPONSE_OPEN}[\\s\\S]*?(${RESPONSE_ENDS.map(escape).join('|')}|$)`, 'g')
+const MADE_UP_RESULT = new RegExp(`(?:${RESPONSE_OPENS.map(escape).join('|')})[\\s\\S]*?(${RESPONSE_ENDS.map(escape).join('|')}|$)`, 'g')
 const OPEN_THOUGHT = /<\|channel>(thought\n?)?[\s\S]*?(<channel\|>|$)/g
 
 /**
@@ -101,13 +101,15 @@ export function streamCleaner(onThought: (text: string) => void = () => {}) {
       const tag = TAGS.find((t) => buf.startsWith(t))
       // after the end of thinking, a new reply starts (it can open with a made-up thinking tag)
       if (tag) { buf = buf.slice(tag.length); if (tag === END_OF_THOUGHT) state = 'start'; continue }
-      if (buf.startsWith(RESPONSE_OPEN)) { buf = buf.slice(RESPONSE_OPEN.length); inResult = true; continue }
-      if ([...TAGS, RESPONSE_OPEN].some((t) => t.startsWith(buf))) return out
+      const resultOpen = RESPONSE_OPENS.find(t => buf.startsWith(t))
+      if (resultOpen) { buf = buf.slice(resultOpen.length); inResult = true; continue }
+      if ([...TAGS, ...RESPONSE_OPENS].some((t) => t.startsWith(buf))) return out
       out += '<'; buf = buf.slice(1)
     }
   }
   const end = () => {
     let rest = inResult ? '' : buf
+    if (rest.length > 1 && [...TAGS, ...RESPONSE_OPENS, ...RESPONSE_ENDS].some(t => t.startsWith(rest))) rest = ''
     if (state === 'start' && opener(rest.trimStart(), true)) { onThought(rest.trimStart()); rest = '' }
     if (state === 'thought') { if (rest) onThought(rest); rest = '' }
     buf = ''
@@ -115,3 +117,6 @@ export function streamCleaner(onThought: (text: string) => void = () => {}) {
   }
   return { push, end }
 }
+
+/** Textual control syntax, including malformed continuations that never opened a tool call. */
+export const hasControlSyntax = (text: string): boolean => [...TAGS, ...RESPONSE_OPENS, ...RESPONSE_ENDS].some(t => text.includes(t)) || !!opener(text.trimStart(), true)

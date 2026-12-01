@@ -13,6 +13,7 @@ import { respell, spellingLine, type MeetingWords } from '../vocab'
 export type Llm = {
   /** tokens the loaded model can read at once */
   contextSize: number
+  agent?: import('../library/agent').AgentModel['turn']
   /** tokens in each text, by the loaded model's own tokenizer */
   count(texts: string[]): Promise<number[]>
   /**

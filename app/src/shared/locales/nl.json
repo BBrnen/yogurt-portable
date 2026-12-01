@@ -886,5 +886,25 @@
   "Battery, live transcript": "batterij, live transcript",
   "Yogurt needs Local Network access": "Yogurt heeft toegang tot het lokale netwerk nodig",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Sta Yogurt toe in de instellingen voor Lokaal netwerk. Staat de app er niet bij, start Yogurt dan opnieuw.",
-  "Open Privacy & Security settings": "Instellingen voor Privacy en beveiliging openen"
+  "Open Privacy & Security settings": "Instellingen voor Privacy en beveiliging openen",
+  "Found {count} meetings.": {
+    "one": "{count} vergadering gevonden.",
+    "other": "{count} vergaderingen gevonden."
+  },
+  "Read the summary of {title}.": "De samenvatting van {title} gelezen.",
+  "Read part of the transcript of {title}.": "Een deel van het transcript van {title} gelezen.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Gezocht naar “{query}” en {count} vergadering gevonden.",
+    "other": "Gezocht naar “{query}” en {count} vergaderingen gevonden."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Op betekenis gezocht en {count} vergadering gevonden.",
+    "other": "Op betekenis gezocht en {count} vergaderingen gevonden."
+  },
+  "Answering from what was found.": "Het antwoord wordt opgesteld op basis van de resultaten.",
+  "That search could not finish.": "Die zoekopdracht kon niet worden voltooid.",
+  "Looked through your meetings.": "Je vergaderingen doorgenomen.",
+  "Which {title} meeting do you mean, {dates}?": "Welke {title}-vergadering bedoel je, {dates}?",
+  "another date": "een andere datum",
+  "Which meeting do you mean?": "Welke vergadering bedoel je?"
 }

@@ -318,3 +318,28 @@ it('translates both citation destinations in every locale', () => {
     if (id !== 'en') expect(load(id)[key]).not.toBe(key)
   }
 })
+
+it('translates the Ask meeting clarification in every locale', () => {
+  for (const { id } of LOCALES) {
+    for (const key of ['Which {title} meeting do you mean, {dates}?', 'another date']) {
+      const text = load(id)[key]
+      expect(keys).toContain(key)
+      expect(text).toBeTypeOf('string')
+      expect(blanks(text as string)).toEqual(blanks(key))
+      expect(text).not.toMatch(/[:—!]/)
+      if (id !== 'en') expect(text).not.toBe(key)
+    }
+  }
+})
+
+
+it('translates the unresolved meeting question in every locale', () => {
+  const key = 'Which meeting do you mean?'
+  expect(keys).toContain(key)
+  for (const { id } of LOCALES) {
+    expect(load(id)[key]).toBeTypeOf('string')
+    expect(load(id)[key]).not.toBe('')
+    expect(load(id)[key]).not.toMatch(/[:—!]/)
+    if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+  }
+})
