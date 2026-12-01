@@ -133,8 +133,8 @@ export function transcriptDoc(lines: Segment[], o: { gap?: boolean } = {}): PMNo
 
 // ---------- file ----------
 
-/** The Markdown file: title, date and a link to Yogurt, people, the notes (and the person's own under them when given), then the transcript with names */
-export function toMarkdownFile(meeting: Meeting, notes: string, segments: Segment[], includeCredit = true, myNotes = ''): string {
+/** The Markdown file: title, date and a link to Yogurt, people, a line of its own when given (links to the recording), the notes (and the person's own under them when given), then the transcript with names */
+export function toMarkdownFile(meeting: Meeting, notes: string, segments: Segment[], includeCredit = true, myNotes = '', line = ''): string {
   const when = new Date(meeting.startedAt).toLocaleString(language(), { dateStyle: 'long', timeStyle: 'short' })
   const title = meeting.title.replace(/\s+/g, ' ').trim()
   // a small credit on the date line: whoever the file is shared with can find the app
@@ -142,6 +142,7 @@ export function toMarkdownFile(meeting: Meeting, notes: string, segments: Segmen
   const head = [`# ${escapeText(title)}`, '', dateLine]
   const people = meeting.attendees.map((a) => a.name.trim()).filter(Boolean)
   if (people.length) head.push('', t('With: {names}', { names: people.join(', ') }))
+  if (line) head.push('', line)
   const body = notes.replace(/<\/?mine>/g, '').trim()
   const out = [head.join('\n')]
   if (body) out.push(body)

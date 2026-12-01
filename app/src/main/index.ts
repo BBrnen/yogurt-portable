@@ -1044,12 +1044,17 @@ app.whenReady().then(() => {
   const foldersChanged = () => { win?.webContents.send('folders:changed'); folderSuggestions.refresh() }
   hookFolders({ store, changed: foldersChanged })
   // every meeting to one file and back; what an import adds shows up on home
+  /** a finished meeting's recordings as they were made, one per side: what AI apps are given and what the export folder gets */
+  const recordingFiles = async (id: string) => {
+    await rejoined; await recordingSettled(id)
+    return (['me', 'them'] as const).flatMap((track) => { const path = trackFile(meetingDir(id), track, audioKinds); return path ? [{ track, path }] : [] })
+  }
   hookBackup({ getRecordingPill: () => visibilityOf(loadSettings(settingsFile), platform).showRecordingPill,
     setRecordingPill: preferences.setRecordingPill, db: store.db, meetingsDir: join(userDataDir(), 'meetings'), window: () => win, recording: () => !!activeMeeting() || !!resumingId,
     changed: () => { win?.webContents.send('meetings:changed'); win?.webContents.send('conversations:list', conversations.list()); void indexer.refresh(); folderSuggestions.refresh() },
     beforeExport: () => { notes.retryDrafts(); return notes.pendingDraftId() } })
   // a copy of each meeting in the person's own folder, kept up to date; the database itself stays here
-  hookAutoExport({ settingsFile, indexFile: join(userDataDir(), 'auto-export.json'), store, window: () => win,
+  hookAutoExport({ settingsFile, indexFile: join(userDataDir(), 'auto-export.json'), store, window: () => win, audio: recordingFiles,
     credit: () => includesRecordingCredit(loadSettings(settingsFile)), busy: (id) => ['waiting', 'writing'].includes(notes.view(id).status) })
   // AI apps change things only through the functions behind the app's own buttons
   const noteSaved = (id: string, r: ReturnType<typeof notes.replace>) => { if (r === 'saved') win?.webContents.send('meetings:changed'); return r }
@@ -1093,10 +1098,7 @@ app.whenReady().then(() => {
     enabled: () => !!loadSettings(settingsFile).aiApps, setEnabled: (on) => { updateSettings(settingsFile, { aiApps: on || undefined }) },
     changesEnabled: () => !!loadSettings(settingsFile).aiAppChanges, setChangesEnabled: (on) => { updateSettings(settingsFile, { aiAppChanges: on || undefined }) },
     app: meetingActions,
-    audio: async (id) => {
-      await rejoined; await recordingSettled(id)
-      return (['me', 'them'] as const).flatMap((track) => { const path = trackFile(meetingDir(id), track, audioKinds); return path ? [{ track, path }] : [] })
-    },
+    audio: recordingFiles,
     send: (clients) => { quietStart?.clients(clients.length); win?.webContents.send('mcp:clients', clients) },
   })
   // notes only for a meeting that exists: saving one for an unknown id would throw (its row must exist)

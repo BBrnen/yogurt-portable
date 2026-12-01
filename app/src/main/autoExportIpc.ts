@@ -10,16 +10,17 @@ import type { AutoExportState } from '../shared/types'
  * panel (tests name it with YOGURT_AUTO_EXPORT_PATH); the window only says on, off, change, open or save earlier ones.
  */
 export function hookAutoExport(d: { settingsFile: string; indexFile: string; store: Parameters<typeof createAutoExporter>[0]['store']
-  window: () => BrowserWindow | undefined; credit: () => boolean; busy: (id: string) => boolean; everyMs?: number }) {
+  window: () => BrowserWindow | undefined; credit: () => boolean; busy: (id: string) => boolean; audio: Parameters<typeof createAutoExporter>[0]['audio']; everyMs?: number }) {
   const settings = () => loadSettings(d.settingsFile)
   const send = (channel: string, payload: unknown) => { const w = d.window(); if (w && !w.isDestroyed()) w.webContents.send(channel, payload) }
   const exporter = createAutoExporter({ store: d.store, indexFile: d.indexFile, credit: d.credit, busy: d.busy,
+    audio: async (id) => (settings().autoExportAudio ? d.audio(id) : []),
     folder: () => { const s = settings(); return s.autoExport && s.autoExportFolder ? s.autoExportFolder : undefined },
     status: () => send('auto-export:state', state()) })
   const state = (): AutoExportState => {
     const s = settings()
     const on = !!s.autoExport && !!s.autoExportFolder
-    return { on, folder: s.autoExportFolder ?? null, failed: on && exporter.status().failed, offerEarlier: on && s.autoExportAsked !== s.autoExportFolder }
+    return { on, folder: s.autoExportFolder ?? null, failed: on && exporter.status().failed, offerEarlier: on && s.autoExportAsked !== s.autoExportFolder, audio: !!s.autoExportAudio }
   }
   const pick = async (): Promise<string | undefined> => {
     if (isFake()) return process.env.YOGURT_AUTO_EXPORT_PATH
@@ -37,6 +38,11 @@ export function hookAutoExport(d: { settingsFile: string; indexFile: string; sto
     if (on !== true) { updateSettings(d.settingsFile, { autoExport: undefined }); return state() }
     const folder = settings().autoExportFolder ?? await pick()
     if (folder) use(folder)
+    return state()
+  })
+  // earlier meetings are offered again, this time for their recordings
+  ipcMain.handle('auto-export:audio', (_e, on: unknown) => {
+    updateSettings(d.settingsFile, on === true ? { autoExportAudio: true, autoExportAsked: undefined } : { autoExportAudio: undefined })
     return state()
   })
   ipcMain.handle('auto-export:choose', async () => {

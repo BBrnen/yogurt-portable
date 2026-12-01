@@ -822,6 +822,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Microfon oprit. Yogurt nu poate auzi sunetul apelului.",
   "Save a copy of each meeting to a folder": "Salvați o copie a fiecărei întâlniri într-un dosar",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Fiecare întâlnire e salvată ca fișier Markdown și ținută la zi. Merge cu Obsidian, Dropbox și Google Drive.",
+  "Save the recordings too": "Salvează și înregistrările",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Sunetul este pus lângă fiecare notiță, cu un link pentru redare: un fișier pentru partea ta și unul pentru toți ceilalți. Aproximativ 20 MB pe oră.",
   "Open folder": "Deschideți dosarul",
   "Change": "Schimbați",
   "Couldn't save to this folder. Choose another.": "Nu am putut salva în acest dosar. Alegeți altul.",

@@ -793,6 +793,8 @@
   "Mic off. Yogurt can’t hear call audio.": "A mikrofon néma. A Yogurt nem érzékeli a hívás hangját.",
   "Save a copy of each meeting to a folder": "Minden megbeszélés másolatának mentése egy mappába",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Minden megbeszélés Markdown-fájlként mentődik, és naprakész marad. Működik az Obsidiannel, a Dropboxszal és a Google Drive-val.",
+  "Save the recordings too": "A felvételek mentése is",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "A hang minden jegyzet mellé kerül, lejátszási hivatkozással: egy fájl a te oldaladról, egy pedig a többiekéről. Óránként körülbelül 20 MB.",
   "Open folder": "Mappa megnyitása",
   "Change": "Módosítás",
   "Couldn't save to this folder. Choose another.": "Nem sikerült menteni ebbe a mappába. Válassz másikat.",

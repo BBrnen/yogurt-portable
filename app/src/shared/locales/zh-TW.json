@@ -763,6 +763,8 @@
   "Mic off. Yogurt can’t hear call audio.": "麥克風已關閉。Yogurt 無法接收通話音訊。",
   "Save a copy of each meeting to a folder": "將每場會議的副本儲存到資料夾",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "每場會議都會儲存為 Markdown 檔案，並保持最新。適用於 Obsidian、Dropbox 和 Google 雲端硬碟。",
+  "Save the recordings too": "同時儲存錄音",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "音訊會放在每則筆記旁邊，並附上播放連結：你這一側一個檔案，其他人一個檔案。每小時約 20 MB。",
   "Open folder": "開啟資料夾",
   "Change": "變更",
   "Couldn't save to this folder. Choose another.": "無法儲存到這個資料夾。請換一個。",

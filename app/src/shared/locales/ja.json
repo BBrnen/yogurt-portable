@@ -763,6 +763,8 @@
   "Mic off. Yogurt can’t hear call audio.": "マイクはオフです。Yogurt に通話音声が届いていません。",
   "Save a copy of each meeting to a folder": "各ミーティングのコピーをフォルダに保存",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "ミーティングごとに Markdown ファイルとして保存し、常に最新に保ちます。Obsidian、Dropbox、Google ドライブで使えます。",
+  "Save the recordings too": "録音も保存する",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "音声は各ノートの隣に保存され、再生用のリンクが付きます。自分側のファイルと、ほかの参加者側のファイルの2つです。1時間で約20 MB。",
   "Open folder": "フォルダを開く",
   "Change": "変更",
   "Couldn't save to this folder. Choose another.": "このフォルダに保存できませんでした。別のフォルダを選んでください。",

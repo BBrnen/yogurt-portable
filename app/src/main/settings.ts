@@ -82,6 +82,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   autoExportFolder?: string
   /** the folder whose "Also save your earlier meetings?" was answered: asked again only for a new folder */
   autoExportAsked?: string
+  /** each meeting's recording goes to the folder too, next to its Markdown; off unless turned on */
+  autoExportAudio?: boolean
   /** new versions download by themselves; on unless turned off */
   autoUpdate?: boolean
   /** when the updater last fetched latest*.yml (ms): checks happen about once a day (updates.ts) */

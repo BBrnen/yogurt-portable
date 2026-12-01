@@ -793,6 +793,8 @@
   "Mic off. Yogurt can’t hear call audio.": "মাইক বন্ধ। Yogurt কলের শব্দ শুনতে পাচ্ছে না।",
   "Save a copy of each meeting to a folder": "প্রতিটি মিটিংয়ের একটি কপি একটি ফোল্ডারে সেভ করুন",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "প্রতিটি মিটিং একটি Markdown ফাইল হিসেবে সেভ হয় এবং আপডেট থাকে। Obsidian, Dropbox এবং Google Drive-এর সাথে কাজ করে।",
+  "Save the recordings too": "রেকর্ডিংগুলোও সেভ করুন",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "অডিও প্রতিটি নোটের পাশে থাকে, চালানোর লিংকসহ: একটি ফাইল আপনার দিকের, আরেকটি বাকি সবার। এক ঘণ্টায় প্রায় ২০ MB।",
   "Open folder": "ফোল্ডার খুলুন",
   "Change": "বদলান",
   "Couldn't save to this folder. Choose another.": "এই ফোল্ডারে সেভ করা যায়নি। অন্য একটি বেছে নিন।",

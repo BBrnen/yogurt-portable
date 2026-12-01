@@ -569,6 +569,7 @@ function AutoExport() {
     setEarlier((s) => earlierStep(s, { finished: save && !r.failed }))
   }
   const label = t('Save a copy of each meeting to a folder')
+  const audioLabel = t('Save the recordings too')
   return (
     <LoadingContent pending={!s} testId="auto-export-loading"><div data-testid="auto-export" className="settings-group mt-3">
       <div className="settings-row">
@@ -597,6 +598,14 @@ function AutoExport() {
           </p>}
         </div>
         <button data-testid="auto-export-change" disabled={busy} onClick={() => void act(() => window.yogurt.autoExport.choose())} className="workspace-button settings-action">{t('Change')}</button>
+      </div>}
+      {s?.on && s.folder && <div data-testid="auto-export-audio-row" className="settings-row">
+        <div className="settings-row-copy">
+          <p className="settings-label">{audioLabel}</p>
+          <p id="auto-export-audio-description" className="settings-description">{t('The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.')}</p>
+        </div>
+        <SettingsToggle data-testid="auto-export-audio-toggle" role="switch" aria-checked={s.audio} aria-label={audioLabel} aria-describedby="auto-export-audio-description" disabled={busy}
+          onClick={() => act(() => window.yogurt.autoExport.audio(!s.audio))} className="settings-toggle"><span className="settings-toggle-knob" /></SettingsToggle>
       </div>}
     </div></LoadingContent>
   )

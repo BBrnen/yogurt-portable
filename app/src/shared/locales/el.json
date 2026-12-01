@@ -808,6 +808,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Μικρόφωνο σε σίγαση. Το Yogurt δεν λαμβάνει τον ήχο της κλήσης.",
   "Save a copy of each meeting to a folder": "Αποθήκευση αντιγράφου κάθε σύσκεψης σε φάκελο",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Κάθε σύσκεψη αποθηκεύεται ως αρχείο Markdown και μένει ενημερωμένη. Λειτουργεί με Obsidian, Dropbox και Google Drive.",
+  "Save the recordings too": "Αποθήκευση και των ηχογραφήσεων",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Ο ήχος μπαίνει δίπλα σε κάθε σημείωση, με σύνδεσμο για αναπαραγωγή: ένα αρχείο για τη δική σου πλευρά και ένα για όλους τους άλλους. Περίπου 20 MB για μία ώρα.",
   "Open folder": "Άνοιγμα φακέλου",
   "Change": "Αλλαγή",
   "Couldn't save to this folder. Choose another.": "Δεν ήταν δυνατή η αποθήκευση σε αυτόν τον φάκελο. Επιλέξτε άλλον.",

@@ -259,6 +259,7 @@ const api: YogurtApi = {
     get: () => ipcRenderer.invoke('auto-export:get'),
     set: (on) => ipcRenderer.invoke('auto-export:set', on),
     choose: () => ipcRenderer.invoke('auto-export:choose'),
+    audio: (on) => ipcRenderer.invoke('auto-export:audio', on),
     open: () => ipcRenderer.invoke('auto-export:open'),
     earlier: (save) => ipcRenderer.invoke('auto-export:earlier', save),
     onState: (fn) => { const f = (_e: unknown, s: AutoExportState) => fn(s); ipcRenderer.on('auto-export:state', f); return () => { ipcRenderer.off('auto-export:state', f) } },

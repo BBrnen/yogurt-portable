@@ -805,6 +805,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Mikrofon aus. Yogurt empfängt keinen Ton aus dem Gespräch.",
   "Save a copy of each meeting to a folder": "Eine Kopie jedes Meetings in einem Ordner sichern",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Jedes Meeting wird als Markdown-Datei gesichert und bleibt aktuell. Klappt mit Obsidian, Dropbox und Google Drive.",
+  "Save the recordings too": "Auch die Aufnahmen sichern",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Der Ton liegt neben jeder Notiz, mit einem Link zum Abspielen: eine Datei für deine Seite und eine für alle anderen. Etwa 20 MB pro Stunde.",
   "Open folder": "Ordner öffnen",
   "Change": "Ändern",
   "Couldn't save to this folder. Choose another.": "In diesem Ordner ließ sich nichts sichern. Wähle einen anderen.",

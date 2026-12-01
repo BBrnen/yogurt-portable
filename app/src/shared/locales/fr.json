@@ -821,6 +821,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Micro coupé. Yogurt ne reçoit pas le son de l’appel.",
   "Save a copy of each meeting to a folder": "Enregistrer une copie de chaque réunion dans un dossier",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Chaque réunion est enregistrée dans un fichier Markdown, toujours à jour. Compatible avec Obsidian, Dropbox et Google Drive.",
+  "Save the recordings too": "Enregistrer aussi l'audio des réunions",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "L'audio est placé à côté de chaque note, avec un lien pour l'écouter : un fichier pour votre côté et un pour tous les autres. Environ 20 Mo par heure.",
   "Open folder": "Ouvrir le dossier",
   "Change": "Modifier",
   "Couldn't save to this folder. Choose another.": "Impossible d’enregistrer dans ce dossier. Choisissez-en un autre.",

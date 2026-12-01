@@ -763,6 +763,8 @@
   "Mic off. Yogurt can’t hear call audio.": "마이크가 꺼져 있습니다. Yogurt에서 통화 소리를 들을 수 없습니다.",
   "Save a copy of each meeting to a folder": "각 회의의 사본을 폴더에 저장",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "회의마다 Markdown 파일로 저장되고 항상 최신 상태로 유지돼요. Obsidian, Dropbox, Google Drive에서 쓸 수 있어요.",
+  "Save the recordings too": "녹음도 저장",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "오디오는 각 노트 옆에 저장되고 재생 링크가 붙습니다. 내 쪽 파일 하나와 다른 사람들 쪽 파일 하나입니다. 한 시간에 약 20MB.",
   "Open folder": "폴더 열기",
   "Change": "변경",
   "Couldn't save to this folder. Choose another.": "이 폴더에 저장하지 못했어요. 다른 폴더를 고르세요.",

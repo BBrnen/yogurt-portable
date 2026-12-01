@@ -805,6 +805,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Mikrofonen er av. Yogurt får ikke lyd fra samtalen.",
   "Save a copy of each meeting to a folder": "Lagre en kopi av hvert møte i en mappe",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Hvert møte lagres som en Markdown-fil og holdes oppdatert. Fungerer med Obsidian, Dropbox og Google Disk.",
+  "Save the recordings too": "Lagre opptakene også",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Lyden legges ved siden av hvert notat, med en lenke for å spille den av: én fil for din side og én for alle andre. Omtrent 20 MB for en time.",
   "Open folder": "Åpne mappe",
   "Change": "Endre",
   "Couldn't save to this folder. Choose another.": "Kunne ikke lagre i denne mappen. Velg en annen.",

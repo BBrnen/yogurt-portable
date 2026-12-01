@@ -811,6 +811,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Mikrofoni on mykistetty. Yogurt ei kuule puhelun ääntä.",
   "Save a copy of each meeting to a folder": "Tallenna kopio jokaisesta kokouksesta kansioon",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Jokainen kokous tallennetaan Markdown-tiedostona ja pidetään ajan tasalla. Toimii Obsidianin, Dropboxin ja Google Driven kanssa.",
+  "Save the recordings too": "Tallenna myös äänitteet",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Ääni tallentuu jokaisen muistiinpanon viereen, ja siihen on linkki toistoa varten: yksi tiedosto sinun puolellesi ja yksi kaikille muille. Noin 20 Mt tunnilta.",
   "Open folder": "Avaa kansio",
   "Change": "Vaihda",
   "Couldn't save to this folder. Choose another.": "Tähän kansioon ei voitu tallentaa. Valitse toinen.",

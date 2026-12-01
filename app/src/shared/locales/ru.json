@@ -833,6 +833,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Микрофон выключен. Yogurt не слышит звук звонка.",
   "Save a copy of each meeting to a folder": "Сохранять копию каждой встречи в папку",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Каждая встреча сохраняется как файл Markdown и остаётся актуальной. Подходит для Obsidian, Dropbox и Google Диска.",
+  "Save the recordings too": "Сохранять и записи",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Звук кладётся рядом с каждой заметкой, со ссылкой для прослушивания: один файл для вашей стороны и один для всех остальных. Около 20 МБ за час.",
   "Open folder": "Открыть папку",
   "Change": "Изменить",
   "Couldn't save to this folder. Choose another.": "Не удалось сохранить в эту папку. Выберите другую.",

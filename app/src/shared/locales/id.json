@@ -763,6 +763,8 @@
   "Mic off. Yogurt can’t hear call audio.": "Mikrofon nonaktif. Yogurt tidak dapat mendengar audio panggilan.",
   "Save a copy of each meeting to a folder": "Simpan salinan setiap rapat ke sebuah folder",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "Setiap rapat disimpan sebagai file Markdown dan selalu diperbarui. Bisa dipakai dengan Obsidian, Dropbox, dan Google Drive.",
+  "Save the recordings too": "Simpan juga rekamannya",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "Audio disimpan di samping setiap catatan, dengan tautan untuk memutarnya: satu file untuk sisi Anda dan satu untuk yang lain. Sekitar 20 MB per jam.",
   "Open folder": "Buka folder",
   "Change": "Ubah",
   "Couldn't save to this folder. Choose another.": "Tidak bisa menyimpan ke folder ini. Pilih folder lain.",

@@ -207,6 +207,8 @@ export type YogurtApi = {
     /** on without a folder asks for one; cancelled stays off */
     set(on: boolean): Promise<AutoExportState>
     choose(): Promise<AutoExportState>
+    /** the recordings too, next to each Markdown file */
+    audio(on: boolean): Promise<AutoExportState>
     open(): Promise<void>
     /** answers "Also save your earlier meetings?": true saves them now */
     earlier(save: boolean): Promise<{ saved: number; failed: boolean }>
@@ -446,8 +448,8 @@ export type SearchResult = {
  * Where a meeting's enhanced notes are: idle (none yet, the meeting may still be on), waiting (for the transcript or
  * the model), writing (draft streaming in), done (enhanced saved), failed, or empty (nothing was said or typed)
  */
-/** failed: the folder couldn't be written last time (tried again on the next change) */
-export type AutoExportState = { on: boolean; folder: string | null; failed: boolean; offerEarlier: boolean }
+/** failed: the folder couldn't be written last time (tried again on the next change); audio: recordings are saved there too */
+export type AutoExportState = { on: boolean; folder: string | null; failed: boolean; offerEarlier: boolean; audio: boolean }
 export type NoteStatus = 'idle' | 'waiting' | 'writing' | 'done' | 'failed' | 'empty' | 'stopped'
 export type NoteSide = 'mine' | 'enhanced'
 export type NoteSaveResult = { revision: number; status: 'saved' | 'failed'; retained?: boolean; reason?: 'too-long' }

@@ -815,6 +815,8 @@
   "Mic off. Yogurt can’t hear call audio.": "המיקרופון מושתק. Yogurt לא קולט את שמע השיחה.",
   "Save a copy of each meeting to a folder": "שמירת עותק של כל פגישה בתיקייה",
   "Each meeting is saved as a Markdown file and kept up to date. Works with Obsidian, Dropbox and Google Drive.": "כל פגישה נשמרת כקובץ Markdown ומתעדכנת. עובד עם Obsidian, ‏Dropbox ו-Google Drive.",
+  "Save the recordings too": "לשמור גם את ההקלטות",
+  "The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.": "האודיו נשמר ליד כל פתק, עם קישור להשמעה: קובץ אחד לצד שלך ואחד לכל השאר. בערך 20 MB לשעה.",
   "Open folder": "פתיחת התיקייה",
   "Change": "שינוי",
   "Couldn't save to this folder. Choose another.": "לא ניתן היה לשמור בתיקייה הזו. אפשר לבחור תיקייה אחרת.",
