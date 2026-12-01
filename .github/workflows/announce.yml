@@ -44,8 +44,8 @@ jobs:
           notes=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body | grep -v '^\*\*Full Changelog\*\*' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
           if [ -z "$TITLE" ]; then
             if [ -z "$notes" ]; then echo "::error::$TAG has no notes yet, and no title was given"; exit 1; fi
-            # the first point, without its dash and final full stop; the other points go below it
-            TITLE=$(printf '%s\n' "$notes" | head -n 1 | sed -e 's/^[-*] *//' -e 's/\.$//')
+            # the first sentence of the first point, without its dash and full stop; the other points go below it
+            TITLE=$(printf '%s\n' "$notes" | head -n 1 | sed -E -e 's/^[-*] *//' -e 's/\. .*$//' -e 's/\.$//')
             [ -n "$TEXT" ] || TEXT=$(printf '%s\n' "$notes" | tail -n +2)
           fi
           # the release's own page on the site, once the site has it (it is rebuilt at each release); GitHub's until then
