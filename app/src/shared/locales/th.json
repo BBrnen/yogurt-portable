@@ -865,5 +865,14 @@
   "Transcribes recordings after the meeting.": "ถอดเสียงบันทึกหลังจบการประชุม",
   "Transcribes your meetings.": "ถอดเสียงการประชุมของคุณ",
   "Takes over if a larger transcription model is too slow.": "รับช่วงต่อหากโมเดลถอดเสียงที่ใหญ่กว่าทำงานช้าเกินไป",
-  "A transcription model Yogurt isn’t using.": "โมเดลถอดเสียงที่ Yogurt ไม่ได้ใช้งาน"
+  "A transcription model Yogurt isn’t using.": "โมเดลถอดเสียงที่ Yogurt ไม่ได้ใช้งาน",
+  "Tell speakers apart": "แยกแยะผู้พูด",
+  "Beta": "เบต้า",
+  "Try things we’re still working on. They may change or have rough edges.": "ลองใช้สิ่งที่เรายังพัฒนาอยู่ สิ่งเหล่านี้อาจเปลี่ยนแปลงหรือยังไม่สมบูรณ์",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "หลังการประชุม Yogurt จะแยกแต่ละคนจากเสียงและตั้งชื่อเป็น Speaker 1, Speaker 2 และต่อไปเรื่อย ๆ ทุกอย่างทำบนคอมพิวเตอร์เครื่องนี้ เมื่อเปิดใช้จะดาวน์โหลดโมเดลขนาดเล็ก ประมาณ 100 MB",
+  "The voice model is downloading ({percent}).": "กำลังดาวน์โหลดโมเดลเสียง ({percent})",
+  "Waiting to download": "รอดาวน์โหลด",
+  "Ready": "พร้อมแล้ว",
+  "Couldn't download": "ดาวน์โหลดไม่สำเร็จ",
+  "Tells speakers apart after a meeting.": "แยกแยะผู้พูดหลังการประชุม"
 }

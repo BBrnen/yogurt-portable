@@ -19,6 +19,7 @@ import { rememberedScroll, useScrollMemory } from '../useScrollMemory'
 import { followGlide, scrollBehavior } from '../motion'
 import { followTarget, inView } from '../../../shared/follow'
 import { afterFinal, joinWords } from '../../../shared/liveWords'
+import { isMine } from '../../../shared/micVoice'
 
 type Line = Omit<Segment, 'id'> & { id?: number; previous?:boolean }
 const key = (l: { track: string; startMs: number }) => `${l.track}:${l.startMs}`
@@ -415,7 +416,8 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
           {drawn.earlier > 0 && <li className="flex justify-center"><button data-testid="transcript-earlier" onClick={() => { visibility.current?.programmatic(); stick.current = false; setShowAll(true) }} className="ghost-btn">{t('Show earlier lines')}</button></li>}
           {drawn.runs.map(run => <Fragment key={run.rowKey}>
             {turns(run.lines).map((turn, i, groups) => {
-            const me = turn[0].track === 'me', first = turn[0]
+            // the person's own lines; another voice in a room (told apart on the mic) is drawn like the other side of a call
+            const first = turn[0], me = isMine(first)
             const color = me || !('speakerColor' in first) ? undefined : first.speakerColor
             // a name comes with the first final line; until then its place is kept, so nothing moves when it shows
             const named = turn.some((x) => !('live' in x))

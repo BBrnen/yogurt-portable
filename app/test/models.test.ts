@@ -176,12 +176,39 @@ it('refreshes speech descriptions when the configured roles change, without chan
   r.activity.parakeetOff = true
   expect(r.storage.list().models.find(m => m.id === main.id)!.purpose).toBe('Transcribes your meetings.')
 })
-it('uses the approved summary copy and keeps a single search model with no invented speaker download', async () => {
+it('uses the approved summary copy and keeps a single search model and the one voice model the catalog has', async () => {
   const { PARAKEET_LANGUAGES } = await import('../src/main/asr/parakeet')
   expect(PARAKEET_LANGUAGES.en).toBe('english')
   expect(Object.keys(PARAKEET_LANGUAGES)).toHaveLength(25)
   const files = modelFiles(catalog)
   expect(files.filter(m => m.file.startsWith('llm')).every(m => m.purpose === 'Writes summaries and answers questions.')).toBe(true)
   expect(files.filter(m => m.file.startsWith('embed'))).toEqual([expect.objectContaining({ id: catalog.embedding.id, purpose: 'Helps you search across meetings.' })])
-  expect(files).toHaveLength(catalog.asr.length + catalog.models.flatMap(m => m.builds).length + 2)
+  // Parakeet, the search model, and the voice model of Tell speakers apart
+  expect(files.filter(m => m.file.startsWith('voices'))).toEqual([expect.objectContaining({ id: catalog.voices!.id, purpose: 'Tells speakers apart after a meeting.' })])
+  expect(files).toHaveLength(catalog.asr.length + catalog.models.flatMap(m => m.builds).length + 3)
+})
+
+it('lists the voice model of Tell speakers apart by its name, in use while that is switched on and removable once it is off', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'yogurt-models-voices-'))
+  try {
+    const voices = catalog.voices!
+    const file = join(dir, 'voices', 'nemo_en_titanet_large.onnx')
+    mkdirSync(join(dir, 'voices'), { recursive: true })
+    writeFileSync(file, 'made-up weights'); writeFileSync(file + '.ok', voices.sha256)
+    expect(modelFiles(catalog).find(m => m.id === voices.id)).toMatchObject({ name: voices.name, purpose: 'Tells speakers apart after a meeting.', file: join('voices', 'nemo_en_titanet_large.onnx') })
+    let on = true
+    const storage = createModelStorage({ dir, catalog, activity: () => ({ inUse: on ? [file] : [], downloads: new Map(), busy: false }) })
+    // never among the "files left by older downloads"
+    expect(storage.list().models.map(m => m.id)).toEqual([voices.id])
+    expect(storage.list().models[0]).toMatchObject({ inUse: true, blocked: 'in-use' })
+    expect(storage.remove(voices.id)).toBe('in-use')
+    on = false
+    expect(storage.remove(voices.id)).toBe('removed')
+    expect(storage.list().models).toEqual([])
+    // while it downloads it shows with its progress and can't be removed
+    writeFileSync(file + '.part', 'half')
+    const fetching = createModelStorage({ dir, catalog, activity: () => ({ inUse: [file], downloads: new Map([[file, 0.5]]), busy: false }) })
+    expect(fetching.list().models[0]).toMatchObject({ id: voices.id, fraction: 0.5 })
+    expect(fetching.remove(voices.id)).not.toBe('removed')
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

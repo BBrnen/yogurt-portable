@@ -865,5 +865,14 @@
   "Transcribes recordings after the meeting.": "Mentranskripsikan rakaman selepas mesyuarat.",
   "Transcribes your meetings.": "Mentranskripsikan mesyuarat anda.",
   "Takes over if a larger transcription model is too slow.": "Mengambil alih jika model transkripsi yang lebih besar terlalu perlahan.",
-  "A transcription model Yogurt isn’t using.": "Model transkripsi yang tidak digunakan oleh Yogurt."
+  "A transcription model Yogurt isn’t using.": "Model transkripsi yang tidak digunakan oleh Yogurt.",
+  "Tell speakers apart": "Bezakan penutur",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Cuba perkara yang masih kami usahakan. Ia mungkin berubah atau masih ada kekurangan.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Selepas mesyuarat, Yogurt membezakan orang melalui suara mereka dan melabelkan mereka Speaker 1, Speaker 2 dan seterusnya. Semuanya berlaku pada komputer ini. Menghidupkannya akan memuat turun model kecil, kira-kira 100 MB.",
+  "The voice model is downloading ({percent}).": "Model suara sedang dimuat turun ({percent}).",
+  "Waiting to download": "Menunggu muat turun",
+  "Ready": "Sedia",
+  "Couldn't download": "Muat turun gagal",
+  "Tells speakers apart after a meeting.": "Membezakan penutur selepas mesyuarat."
 }

@@ -865,5 +865,14 @@
   "Transcribes recordings after the meeting.": "會議結束後轉錄錄音。",
   "Transcribes your meetings.": "轉錄你的會議。",
   "Takes over if a larger transcription model is too slow.": "較大的轉錄模型速度過慢時接手。",
-  "A transcription model Yogurt isn’t using.": "Yogurt 目前未使用的轉錄模型。"
+  "A transcription model Yogurt isn’t using.": "Yogurt 目前未使用的轉錄模型。",
+  "Tell speakers apart": "區分發言者",
+  "Beta": "測試版功能",
+  "Try things we’re still working on. They may change or have rough edges.": "試用我們仍在改進的功能。它們可能會變動，或還不夠完善。",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "會議結束後，Yogurt 會依聲音分辨每個人，並將他們標示為 Speaker 1、Speaker 2 等。一切都在這台電腦上完成。開啟後會下載一個約 100 MB 的小模型。",
+  "The voice model is downloading ({percent}).": "語音模型正在下載（{percent}）。",
+  "Waiting to download": "等待下載",
+  "Ready": "已就緒",
+  "Couldn't download": "下載失敗",
+  "Tells speakers apart after a meeting.": "會議結束後區分發言者。"
 }

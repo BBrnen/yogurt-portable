@@ -913,5 +913,14 @@
   "Transcribes recordings after the meeting.": "Gumagawa ng transcript ng mga recording pagkatapos ng pulong.",
   "Transcribes your meetings.": "Gumagawa ng transcript ng iyong mga pulong.",
   "Takes over if a larger transcription model is too slow.": "Pumapalit kung masyadong mabagal ang mas malaking modelo para sa transcript.",
-  "A transcription model Yogurt isn’t using.": "Isang modelo para sa transcript na hindi ginagamit ng Yogurt."
+  "A transcription model Yogurt isn’t using.": "Isang modelo para sa transcript na hindi ginagamit ng Yogurt.",
+  "Tell speakers apart": "Kilalanin kung sino ang nagsasalita",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Subukan ang mga bagay na ginagawa pa namin. Maaaring magbago ang mga ito o may kaunting gusot pa.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Pagkatapos ng meeting, pinag-iiba ng Yogurt ang mga tao ayon sa boses nila at tinatawag silang Speaker 1, Speaker 2 at iba pa. Lahat ay nangyayari sa computer na ito. Kapag in-on mo ito, magda-download ng maliit na model, mga 100 MB.",
+  "The voice model is downloading ({percent}).": "Dina-download ang modelo ng boses ({percent}).",
+  "Waiting to download": "Naghihintay ng download",
+  "Ready": "Handa na",
+  "Couldn't download": "Hindi ma-download",
+  "Tells speakers apart after a meeting.": "Kinikilala kung sino ang nagsasalita pagkatapos ng meeting."
 }

@@ -2,6 +2,7 @@ import { ModelsSettings } from '../components/ModelsSettings'
 import type { SettingsSection } from '../../../shared/routes'
 import { TRASH_DAYS } from '../../../shared/trash'
 import { sectionFor, sections } from '../settingsSections'
+import { BETA_FEATURES } from '../../../shared/beta'
 import { ImportSettings } from '../components/GranolaImport'
 import { AboutYogurt } from '../components/AboutYogurt'
 import { retryToast, toasts } from '../components/TrashToast'
@@ -20,6 +21,7 @@ import { SpokenSetting } from '../components/SpokenSetting'
 import { rememberedScroll, useScrollMemory } from '../useScrollMemory'
 import { MicMenu } from '../components/MicMenu'
 import { SettingsToggle } from '../components/SettingsToggle'
+import { VoiceModelStatus } from '../components/VoiceModelStatus'
 import { CalendarSettings } from '../components/CalendarSettings'
 import { PhoneSettings } from '../components/PhoneSettings'
 import { supportedKinds } from '../../../shared/platform'
@@ -384,6 +386,31 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
           <Backup onImported={() => { void window.yogurt.settings.get().then(setPrefs) }} />
           <p className="settings-privacy">{t("Meetings you remove stay in the Trash for {count} days, then they're deleted for good.", { count: TRASH_DAYS })}</p>
           <p className="settings-privacy"><Lock size={12} aria-hidden="true" />{t('Yogurt stores your meetings, notes and audio on this computer.')}</p>
+        </>)}
+        {page('beta', () => <>
+          <p data-testid="settings-beta-intro" className="settings-description settings-beta-intro">{t('Try things we’re still working on. They may change or have rough edges.')}</p>
+          <div className="settings-group"><LoadingContent pending={!prefs} testId="settings-loading">
+            {BETA_FEATURES.map(({ key, title, description }) => {
+              const on = !!prefs?.beta?.[key]
+              return (
+                <div key={key} className="settings-row" data-testid={`settings-beta-${key}`}>
+                  <div className="settings-row-copy">
+                    <label htmlFor={`beta-${key}`} className="settings-label">{t(title)}</label>
+                    <p id={`beta-${key}-description`} className="settings-description">{t(description)}</p>
+                    {key === 'tellSpeakersApart' && on && <VoiceModelStatus />}
+                  </div>
+                  <SettingsToggle id={`beta-${key}`} data-testid={`settings-beta-${key}-toggle`} role="switch" aria-checked={on} aria-describedby={`beta-${key}-description`}
+                    disabled={!prefs} className="settings-toggle" onClick={() => {
+                      if (!prefs) return
+                      return general.save(async () => {
+                        await window.yogurt.settings.setBeta(key, !on)
+                        setPrefs(p => p && { ...p, beta: { ...p.beta, [key]: !on } })
+                      }, `beta-${key}-retry`)
+                    }}><span className="settings-toggle-knob" /></SettingsToggle>
+                </div>
+              )
+            })}
+          </LoadingContent></div>
         </>)}
       </div>
     </main>

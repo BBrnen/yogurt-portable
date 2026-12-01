@@ -913,5 +913,14 @@
   "Transcribes recordings after the meeting.": "Transkriberar inspelningar efter mötet.",
   "Transcribes your meetings.": "Transkriberar dina möten.",
   "Takes over if a larger transcription model is too slow.": "Tar över om en större transkriptionsmodell är för långsam.",
-  "A transcription model Yogurt isn’t using.": "En transkriptionsmodell som Yogurt inte använder."
+  "A transcription model Yogurt isn’t using.": "En transkriptionsmodell som Yogurt inte använder.",
+  "Tell speakers apart": "Skilj på talare",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Prova saker vi fortfarande jobbar med. De kan ändras eller ha en del skavanker.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Efter ett möte skiljer Yogurt på personer utifrån deras röster och kallar dem Speaker 1, Speaker 2 och så vidare. Allt sker på den här datorn. När du slår på det laddas en liten modell ner, ungefär 100 MB.",
+  "The voice model is downloading ({percent}).": "Röstmodellen laddas ned ({percent}).",
+  "Waiting to download": "Väntar på nedladdning",
+  "Ready": "Klar",
+  "Couldn't download": "Nedladdningen misslyckades",
+  "Tells speakers apart after a meeting.": "Skiljer på talare efter ett möte."
 }

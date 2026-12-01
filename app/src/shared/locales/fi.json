@@ -919,5 +919,14 @@
   "Transcribes recordings after the meeting.": "Litteroi tallenteet kokouksen jälkeen.",
   "Transcribes your meetings.": "Litteroi kokouksesi.",
   "Takes over if a larger transcription model is too slow.": "Korvaa suuremman litterointimallin, jos se on liian hidas.",
-  "A transcription model Yogurt isn’t using.": "Litterointimalli, jota Yogurt ei käytä."
+  "A transcription model Yogurt isn’t using.": "Litterointimalli, jota Yogurt ei käytä.",
+  "Tell speakers apart": "Erota puhujat toisistaan",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Kokeile asioita, joita vielä työstämme. Ne voivat muuttua tai olla keskeneräisiä.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Kokouksen jälkeen Yogurt erottaa ihmiset toisistaan äänen perusteella ja nimeää heidät Speaker 1, Speaker 2 ja niin edelleen. Kaikki tapahtuu tällä tietokoneella. Kun otat tämän käyttöön, pieni malli ladataan, noin 100 Mt.",
+  "The voice model is downloading ({percent}).": "Äänimallia ladataan ({percent}).",
+  "Waiting to download": "Odottaa latausta",
+  "Ready": "Valmis",
+  "Couldn't download": "Lataus epäonnistui",
+  "Tells speakers apart after a meeting.": "Erottaa puhujat toisistaan kokouksen jälkeen."
 }

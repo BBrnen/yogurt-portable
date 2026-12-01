@@ -898,5 +898,14 @@
   "Transcribes recordings after the meeting.": "Kayıtları toplantıdan sonra yazıya döker.",
   "Transcribes your meetings.": "Toplantılarınızı yazıya döker.",
   "Takes over if a larger transcription model is too slow.": "Daha büyük bir transkripsiyon modeli çok yavaşsa devralır.",
-  "A transcription model Yogurt isn’t using.": "Yogurt’un kullanmadığı bir transkripsiyon modeli."
+  "A transcription model Yogurt isn’t using.": "Yogurt’un kullanmadığı bir transkripsiyon modeli.",
+  "Tell speakers apart": "Konuşmacıları ayırt et",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Üzerinde hâlâ çalıştığımız şeyleri deneyin. Değişebilir veya pürüzleri olabilir.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Toplantıdan sonra Yogurt kişileri seslerinden ayırt eder ve onları Speaker 1, Speaker 2 şeklinde etiketler. Her şey bu bilgisayarda gerçekleşir. Açtığınızda yaklaşık 100 MB’lık küçük bir model indirilir.",
+  "The voice model is downloading ({percent}).": "Ses modeli indiriliyor ({percent}).",
+  "Waiting to download": "İndirme bekleniyor",
+  "Ready": "Hazır",
+  "Couldn't download": "İndirilemedi",
+  "Tells speakers apart after a meeting.": "Toplantıdan sonra konuşmacıları ayırt eder."
 }

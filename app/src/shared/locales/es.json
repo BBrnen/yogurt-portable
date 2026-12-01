@@ -928,5 +928,14 @@
   "Transcribes recordings after the meeting.": "Transcribe las grabaciones después de la reunión.",
   "Transcribes your meetings.": "Transcribe tus reuniones.",
   "Takes over if a larger transcription model is too slow.": "Toma el relevo si un modelo de transcripción más grande es demasiado lento.",
-  "A transcription model Yogurt isn’t using.": "Un modelo de transcripción que Yogurt no está usando."
+  "A transcription model Yogurt isn’t using.": "Un modelo de transcripción que Yogurt no está usando.",
+  "Tell speakers apart": "Distinguir a quienes hablan",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Prueba cosas en las que todavía estamos trabajando. Pueden cambiar o tener detalles por pulir.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Después de una reunión, Yogurt distingue a las personas por su voz y las etiqueta como Speaker 1, Speaker 2, etc. Todo ocurre en este ordenador. Al activarlo se descarga un modelo pequeño, de unos 100 MB.",
+  "The voice model is downloading ({percent}).": "El modelo de voz se está descargando ({percent}).",
+  "Waiting to download": "Esperando la descarga",
+  "Ready": "Listo",
+  "Couldn't download": "No se pudo descargar",
+  "Tells speakers apart after a meeting.": "Distingue a quienes hablan después de una reunión."
 }

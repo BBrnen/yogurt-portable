@@ -898,5 +898,14 @@
   "Transcribes recordings after the meeting.": "मीटिंग के बाद रिकॉर्डिंग का ट्रांसक्रिप्ट बनाता है।",
   "Transcribes your meetings.": "आपकी मीटिंग का ट्रांसक्रिप्ट बनाता है।",
   "Takes over if a larger transcription model is too slow.": "बड़ा ट्रांसक्रिप्शन मॉडल बहुत धीमा हो तो उसकी जगह काम करता है।",
-  "A transcription model Yogurt isn’t using.": "ट्रांसक्रिप्शन का एक मॉडल जिसका Yogurt उपयोग नहीं कर रहा है।"
+  "A transcription model Yogurt isn’t using.": "ट्रांसक्रिप्शन का एक मॉडल जिसका Yogurt उपयोग नहीं कर रहा है।",
+  "Tell speakers apart": "वक्ताओं को अलग पहचानें",
+  "Beta": "बीटा",
+  "Try things we’re still working on. They may change or have rough edges.": "वे चीज़ें आज़माएँ जिन पर हम अभी काम कर रहे हैं। वे बदल सकती हैं या उनमें कुछ कमियाँ हो सकती हैं।",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "मीटिंग के बाद Yogurt लोगों को उनकी आवाज़ से अलग पहचानता है और उन्हें Speaker 1, Speaker 2 आदि नाम देता है। यह सब इसी कंप्यूटर पर होता है। इसे चालू करने पर एक छोटा मॉडल डाउनलोड होता है, लगभग 100 MB।",
+  "The voice model is downloading ({percent}).": "आवाज़ का मॉडल डाउनलोड हो रहा है ({percent})।",
+  "Waiting to download": "डाउनलोड का इंतज़ार है",
+  "Ready": "तैयार",
+  "Couldn't download": "डाउनलोड नहीं हो सका",
+  "Tells speakers apart after a meeting.": "मीटिंग के बाद वक्ताओं को अलग पहचानता है।"
 }

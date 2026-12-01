@@ -39,6 +39,8 @@ export function modelFiles(catalog: Catalog, installed?: Installed, parakeetOff 
       purpose: msg('Writes summaries and answers questions.'), file: join('llm', fileNameFor(b.url)), sha256: b.sha256,
     }))),
     { id: catalog.embedding.id, name: catalog.embedding.name, purpose: msg('Helps you search across meetings.'), file: join('embed', fileNameFor(catalog.embedding.url)), sha256: catalog.embedding.sha256 },
+    // the voice model of Tell speakers apart (Settings → Beta): there only once that was switched on
+    ...(catalog.voices ? [{ id: catalog.voices.id, name: catalog.voices.name, purpose: msg('Tells speakers apart after a meeting.'), file: join('voices', fileNameFor(catalog.voices.url)), sha256: catalog.voices.sha256 }] : []),
   ]
 }
 

@@ -527,7 +527,7 @@ it.each([false, true])('opens a pending command-search question as a draft when 
 
 it.each([
   ['General', '/settings'], ['Notifications', '/settings/notifications'], ['Recording & notes', '/settings/recording'],
-  ['Connections', '/settings/connections'], ['Storage & backup', '/settings/storage'],
+  ['Connections', '/settings/connections'], ['Storage & backup', '/settings/storage'], ['Beta', '/settings/beta'],
 ])('opens Settings: %s from the palette inside Settings with Enter', async (name, route) => {
   vi.useFakeTimers()
   vi.stubGlobal('document', { activeElement: null })
@@ -556,7 +556,7 @@ it.each(['', 'notifications', 'settings'])('keeps Settings section destinations 
   vi.mocked(useEffect).mock.calls.find(([, deps]) => deps?.length === 6)![0]()
   await vi.runAllTimersAsync()
   const tree = draw()
-  for (const section of ['general', 'notifications', 'recording', 'connections', 'storage']) {
+  for (const section of ['general', 'notifications', 'recording', 'connections', 'storage', 'beta']) {
     expect(() => find(tree, 'command-settings-' + section)).toThrow()
   }
   if (q !== 'notifications') expect(find(tree, 'command-settings')).toBeDefined()

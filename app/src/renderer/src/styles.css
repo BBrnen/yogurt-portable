@@ -502,7 +502,7 @@ html.widget, .widget-pill[data-illustration] { --pill:#232326;--pill-ink:#F7F7FA
 .inline-error>span { flex:1 1 auto;min-width:0;overflow-wrap:anywhere; }
 .inline-error-actions { display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:100%;margin-inline-start:auto; }
 .inline-error>.workspace-button { margin-inline-start:auto; }
-.player-read-error a.text-action { min-height:24px;text-decoration:underline;text-underline-offset:3px; }
+.player-read-error a.text-action,.settings-description .text-action { min-height:24px;text-decoration:underline;text-underline-offset:3px; }
 .inline-error.player-read-error { flex-wrap:wrap;gap:8px;padding:4px 10px;border:0;background:transparent;font-size:12px;line-height:18px; }
 .transcript-player-dock:has(.player-read-error) { inset-inline:max(16px, calc((100% - 520px)/2)); }
 .player-read-error .inline-error-actions>.workspace-icon { margin-inline-start:0; }
@@ -1118,3 +1118,6 @@ button.primary:disabled { background:var(--control);border-color:transparent;box
 .folder-meeting-choice:has(:disabled) { cursor:default; }
 .folder-meeting-choice:focus-within { background:var(--selected); }
 @media (hover:hover) { .folder-meeting-choice:hover:has(:enabled) { background:var(--control-hover); } }
+
+/* Settings → Beta: the line that says what the section is, above its switches */
+.settings-beta-intro { padding-inline:2px;margin-block-end:10px; }

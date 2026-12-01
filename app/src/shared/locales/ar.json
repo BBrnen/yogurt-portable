@@ -977,5 +977,14 @@
   "Transcribes recordings after the meeting.": "يفرّغ التسجيلات إلى نص بعد الاجتماع.",
   "Transcribes your meetings.": "يفرّغ اجتماعاتك إلى نص.",
   "Takes over if a larger transcription model is too slow.": "يتولّى المهمة إذا كان نموذج التفريغ الأكبر بطيئًا جدًا.",
-  "A transcription model Yogurt isn’t using.": "نموذج تفريغ لا يستخدمه Yogurt."
+  "A transcription model Yogurt isn’t using.": "نموذج تفريغ لا يستخدمه Yogurt.",
+  "Tell speakers apart": "التمييز بين المتحدثين",
+  "Beta": "تجريبي",
+  "Try things we’re still working on. They may change or have rough edges.": "جرّب أشياء ما زلنا نعمل عليها. قد تتغير أو تكون فيها بعض العيوب.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "بعد الاجتماع، يميّز Yogurt بين الأشخاص من أصواتهم ويسمّيهم Speaker 1 و Speaker 2 وهكذا. كل ذلك يحدث على هذا الحاسوب. تشغيل هذا الخيار ينزّل نموذجًا صغيرًا، نحو 100 ميغابايت.",
+  "The voice model is downloading ({percent}).": "جارٍ تنزيل نموذج الصوت ({percent}).",
+  "Waiting to download": "بانتظار التنزيل",
+  "Ready": "جاهز",
+  "Couldn't download": "تعذّر التنزيل",
+  "Tells speakers apart after a meeting.": "يميّز بين المتحدثين بعد الاجتماع."
 }

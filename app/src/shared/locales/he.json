@@ -925,5 +925,14 @@
   "Transcribes recordings after the meeting.": "מתמלל הקלטות אחרי הפגישה.",
   "Transcribes your meetings.": "מתמלל את הפגישות שלך.",
   "Takes over if a larger transcription model is too slow.": "מחליף מודל תמלול גדול יותר אם הוא איטי מדי.",
-  "A transcription model Yogurt isn’t using.": "מודל תמלול ש-Yogurt לא משתמש בו."
+  "A transcription model Yogurt isn’t using.": "מודל תמלול ש-Yogurt לא משתמש בו.",
+  "Tell speakers apart": "הבחנה בין דוברים",
+  "Beta": "בטא",
+  "Try things we’re still working on. They may change or have rough edges.": "נסו דברים שאנחנו עדיין עובדים עליהם. הם עשויים להשתנות או להיות לא מלוטשים.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "אחרי פגישה, Yogurt מבחין בין האנשים לפי הקול שלהם ומסמן אותם Speaker 1,‏ Speaker 2 וכן הלאה. הכול קורה במחשב הזה. הפעלה מורידה מודל קטן, כ-100 מ״ב.",
+  "The voice model is downloading ({percent}).": "מודל הקול יורד ({percent}).",
+  "Waiting to download": "ממתין להורדה",
+  "Ready": "מוכן",
+  "Couldn't download": "ההורדה נכשלה",
+  "Tells speakers apart after a meeting.": "מבחין בין הדוברים אחרי פגישה."
 }

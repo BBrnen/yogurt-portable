@@ -948,5 +948,14 @@
   "Transcribes recordings after the meeting.": "Přepisuje nahrávky po schůzce.",
   "Transcribes your meetings.": "Přepisuje vaše schůzky.",
   "Takes over if a larger transcription model is too slow.": "Zastoupí větší model pro přepis, pokud je příliš pomalý.",
-  "A transcription model Yogurt isn’t using.": "Model pro přepis, který Yogurt nepoužívá."
+  "A transcription model Yogurt isn’t using.": "Model pro přepis, který Yogurt nepoužívá.",
+  "Tell speakers apart": "Rozlišovat mluvčí",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Vyzkoušejte věci, na kterých ještě pracujeme. Mohou se měnit nebo mít drobné nedostatky.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Po schůzce Yogurt rozliší lidi podle hlasu a označí je Speaker 1, Speaker 2 a tak dále. Všechno probíhá v tomto počítači. Po zapnutí se stáhne malý model, asi 100 MB.",
+  "The voice model is downloading ({percent}).": "Hlasový model se stahuje ({percent}).",
+  "Waiting to download": "Čeká na stažení",
+  "Ready": "Připraveno",
+  "Couldn't download": "Stažení se nezdařilo",
+  "Tells speakers apart after a meeting.": "Po schůzce rozlišuje mluvčí."
 }

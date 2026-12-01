@@ -898,5 +898,14 @@
   "Transcribes recordings after the meeting.": "A megbeszélés után írja át a felvételeket.",
   "Transcribes your meetings.": "Átírja a megbeszéléseidet.",
   "Takes over if a larger transcription model is too slow.": "Átveszi a feladatot, ha egy nagyobb átírómodell túl lassú.",
-  "A transcription model Yogurt isn’t using.": "Egy átírómodell, amelyet a Yogurt nem használ."
+  "A transcription model Yogurt isn’t using.": "Egy átírómodell, amelyet a Yogurt nem használ.",
+  "Tell speakers apart": "Beszélők megkülönböztetése",
+  "Beta": "Béta",
+  "Try things we’re still working on. They may change or have rough edges.": "Próbálj ki olyan dolgokat, amelyeken még dolgozunk. Változhatnak, és lehetnek apró hibáik.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Megbeszélés után a Yogurt a hangjuk alapján megkülönbözteti az embereket, és Speaker 1, Speaker 2 stb. néven jelöli őket. Minden ezen a számítógépen történik. Bekapcsoláskor letölt egy kis modellt, nagyjából 100 MB-ot.",
+  "The voice model is downloading ({percent}).": "A hangmodell letöltése folyamatban van ({percent}).",
+  "Waiting to download": "Letöltésre vár",
+  "Ready": "Kész",
+  "Couldn't download": "Sikertelen letöltés",
+  "Tells speakers apart after a meeting.": "Megbeszélés után megkülönbözteti a beszélőket."
 }

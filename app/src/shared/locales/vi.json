@@ -865,5 +865,14 @@
   "Transcribes recordings after the meeting.": "Chép lời bản ghi âm sau cuộc họp.",
   "Transcribes your meetings.": "Chép lời các cuộc họp của bạn.",
   "Takes over if a larger transcription model is too slow.": "Thay thế nếu mô hình chép lời lớn hơn quá chậm.",
-  "A transcription model Yogurt isn’t using.": "Một mô hình chép lời mà Yogurt không sử dụng."
+  "A transcription model Yogurt isn’t using.": "Một mô hình chép lời mà Yogurt không sử dụng.",
+  "Tell speakers apart": "Phân biệt người nói",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Dùng thử những thứ chúng tôi vẫn đang hoàn thiện. Chúng có thể thay đổi hoặc còn thô ráp.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Sau cuộc họp, Yogurt phân biệt mọi người qua giọng nói và gắn nhãn Speaker 1, Speaker 2, v.v. Mọi thứ diễn ra trên máy tính này. Khi bật, một mô hình nhỏ khoảng 100 MB sẽ được tải về.",
+  "The voice model is downloading ({percent}).": "Mô hình giọng nói đang được tải xuống ({percent}).",
+  "Waiting to download": "Đang chờ tải xuống",
+  "Ready": "Sẵn sàng",
+  "Couldn't download": "Không thể tải xuống",
+  "Tells speakers apart after a meeting.": "Phân biệt người nói sau cuộc họp."
 }

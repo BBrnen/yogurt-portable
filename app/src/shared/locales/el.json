@@ -916,5 +916,14 @@
   "Transcribes recordings after the meeting.": "Απομαγνητοφωνεί ηχογραφήσεις μετά τη συνάντηση.",
   "Transcribes your meetings.": "Απομαγνητοφωνεί τις συναντήσεις σας.",
   "Takes over if a larger transcription model is too slow.": "Αναλαμβάνει αν ένα μεγαλύτερο μοντέλο απομαγνητοφώνησης είναι πολύ αργό.",
-  "A transcription model Yogurt isn’t using.": "Ένα μοντέλο απομαγνητοφώνησης που δεν χρησιμοποιεί το Yogurt."
+  "A transcription model Yogurt isn’t using.": "Ένα μοντέλο απομαγνητοφώνησης που δεν χρησιμοποιεί το Yogurt.",
+  "Tell speakers apart": "Διάκριση ομιλητών",
+  "Beta": "Beta",
+  "Try things we’re still working on. They may change or have rough edges.": "Δοκιμάστε πράγματα που ακόμη δουλεύουμε. Μπορεί να αλλάξουν ή να έχουν ατέλειες.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Μετά από μια σύσκεψη, το Yogurt ξεχωρίζει τους ανθρώπους από τη φωνή τους και τους ονομάζει Speaker 1, Speaker 2 και ούτω καθεξής. Όλα γίνονται σε αυτόν τον υπολογιστή. Όταν το ενεργοποιήσετε, κατεβαίνει ένα μικρό μοντέλο, περίπου 100 MB.",
+  "The voice model is downloading ({percent}).": "Γίνεται λήψη του φωνητικού μοντέλου ({percent}).",
+  "Waiting to download": "Αναμονή για λήψη",
+  "Ready": "Έτοιμο",
+  "Couldn't download": "Η λήψη απέτυχε",
+  "Tells speakers apart after a meeting.": "Ξεχωρίζει τους ομιλητές μετά από μια σύσκεψη."
 }

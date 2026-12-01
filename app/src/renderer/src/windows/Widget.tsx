@@ -1,4 +1,5 @@
 import { transcriptRowKey, transcriptSpeaker } from '../../../shared/transcript'
+import { isMine } from '../../../shared/micVoice'
 import { SPEAKER_COLORS } from '../../../shared/speakerColors'
 import { widgetDragDelta, isWidgetClick, type WidgetPress } from '../../../shared/widgetGesture'
 import { Loading } from '../components/Loading'
@@ -217,7 +218,7 @@ function Preview({ view, open }: { view: WidgetView; open: boolean }) {
       <div ref={content}>
       {!loaded ? <Loading layout="transcript" testId="widget-preview-loading" /> : !grouped.length && <p className="widget-preview-empty">{failed ? t("Couldn't load the transcript. Open Yogurt to try again.") : view.transcriptionManual ? t('You can transcribe this call when you are ready.') : view.transcriptionDeferred ? t('Yogurt will transcribe this call after you stop recording.') : t('Listening for speech…')}</p>}
       {grouped.map((turn, i) => {
-        const first = turn[0], me = first.track === 'me'
+        const first = turn[0], me = isMine(first)
         const who = transcriptSpeaker(first)
         const color = me || !('speakerColor' in first) ? undefined : first.speakerColor
         return <div key={transcriptRowKey(first.track, grouped[i - 1]?.at(-1))} className="widget-preview-turn" data-me={me}>

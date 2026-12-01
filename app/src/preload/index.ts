@@ -1,4 +1,5 @@
 import type { MeterPacket } from '../shared/speechWave'
+import type { VoiceModelState } from '../shared/beta'
 import { audioUpload } from './audioUpload'
 import type { WidgetLayout } from '../shared/widgetMorph'
 import { contextBridge, ipcRenderer } from 'electron'
@@ -28,6 +29,15 @@ const api: YogurtApi = {
     skipUpgrade: () => ipcRenderer.invoke('setup:skip-upgrade'),
     downloadUpgrade: () => ipcRenderer.invoke('setup:download-upgrade'),
     removeUpgrade: () => ipcRenderer.invoke('setup:remove-upgrade'),
+  },
+  voiceModel: {
+    state: () => ipcRenderer.invoke('voices:state'),
+    onState: (cb) => {
+      const on = (_e: unknown, state: VoiceModelState) => cb(state)
+      ipcRenderer.on('voices:state', on)
+      return () => { ipcRenderer.removeListener('voices:state', on) }
+    },
+    retry: () => ipcRenderer.invoke('voices:retry'),
   },
   prompt: {
     state: () => ipcRenderer.invoke('prompt:state'),
@@ -297,6 +307,7 @@ const api: YogurtApi = {
     setDetectMeetingsAutomatically: on => ipcRenderer.invoke('settings:detect-meetings', on),
     setStopWhenCallEnds: (on) => ipcRenderer.invoke('settings:auto-stop', on),
     setIncludeRecordingCredit: (on) => ipcRenderer.invoke('settings:recording-credit', on),
+    setBeta: (key, on) => ipcRenderer.invoke('settings:beta', key, on),
     setLiveTranscript: on => ipcRenderer.invoke('settings:live-transcript', on),
     setTranscriptionTiming: value => ipcRenderer.invoke('settings:transcription-timing', value),
     setSummaryTiming: value => ipcRenderer.invoke('settings:summary-timing', value),

@@ -945,5 +945,14 @@
   "Transcribes recordings after the meeting.": "Розшифровує записи після зустрічі.",
   "Transcribes your meetings.": "Розшифровує ваші зустрічі.",
   "Takes over if a larger transcription model is too slow.": "Замінює більшу модель розшифровки, якщо та працює надто повільно.",
-  "A transcription model Yogurt isn’t using.": "Модель розшифровки, яку Yogurt не використовує."
+  "A transcription model Yogurt isn’t using.": "Модель розшифровки, яку Yogurt не використовує.",
+  "Tell speakers apart": "Розрізняти мовців",
+  "Beta": "Бета",
+  "Try things we’re still working on. They may change or have rough edges.": "Спробуйте те, над чим ми ще працюємо. Воно може змінюватися або бути недосконалим.",
+  "After a meeting, Yogurt tells people apart by their voices and labels them Speaker 1, Speaker 2 and so on. It all happens on this computer. Turning this on downloads a small model, about 100 MB.": "Після зустрічі Yogurt розрізняє людей за голосом і позначає їх Speaker 1, Speaker 2 і так далі. Усе відбувається на цьому комп’ютері. Після ввімкнення завантажується невелика модель, приблизно 100 МБ.",
+  "The voice model is downloading ({percent}).": "Голосова модель завантажується ({percent}).",
+  "Waiting to download": "Очікування завантаження",
+  "Ready": "Готово",
+  "Couldn't download": "Не вдалося завантажити",
+  "Tells speakers apart after a meeting.": "Розрізняє мовців після зустрічі."
 }
