@@ -227,6 +227,7 @@ Meeting data stays local; Yogurt goes online for model downloads and update chec
 ## Development
 
 - [Build and run locally](docs/building.md)
+- [Contributing](CONTRIBUTING.md)
 
 ---
 
