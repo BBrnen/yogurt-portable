@@ -23,6 +23,13 @@
 .settings-permission-icon { display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;color:var(--written);background:var(--control); }
 .settings-permission-status { display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-size:11px;line-height:16px;font-weight:400;color:var(--muted);background:var(--control); }
 .settings-action { flex:none; }
+.settings-row-actions { display:flex;flex:none;align-items:center;gap:8px;margin-inline-start:auto; }
+/* a row whose text can shrink or wrap: its buttons never drop under it */
+.settings-row.settings-row-inline { flex-wrap:nowrap; }
+.settings-row-status { display:flex;align-items:center;gap:6px;margin:0; }
+/* a folder's path on one line, cut at its start */
+.settings-path { overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;text-align:left; }
+:root:dir(rtl) .settings-path { text-align:right; }
 .phone-network { display:flex;align-items:flex-start;gap:12px;margin:0 20px 16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--control);color:var(--ink);font-size:13px;line-height:19px; }
 .phone-network>svg { flex:none;margin-top:1px; }
 .phone-network-copy { min-width:0; }

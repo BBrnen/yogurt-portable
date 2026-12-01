@@ -24,7 +24,7 @@ import { CalendarSettings } from '../components/CalendarSettings'
 import { PhoneSettings } from '../components/PhoneSettings'
 import { supportedKinds } from '../../../shared/platform'
 import { Swap, SwapText } from '../components/Swap'
-import { earlierStep, type Earlier } from '../autoExportProgress'
+import { earlierStep, savingText, type Earlier } from '../autoExportProgress'
 
 export function NextMeetingSetting({ visible, on, onChange }: { visible: boolean; on: boolean; onChange(on: boolean): void | Promise<void> }) {
   if (!visible) return null
@@ -580,24 +580,17 @@ function AutoExport() {
         <SettingsToggle data-testid="auto-export-toggle" role="switch" aria-checked={!!s?.on} aria-label={label} aria-describedby="auto-export-description" disabled={!s || busy}
           onClick={() => { if (s) return act(() => window.yogurt.autoExport.set(!s.on)) }} className="settings-toggle"><span className="settings-toggle-knob" /></SettingsToggle>
       </div>
-      {s?.on && s.folder && <div data-testid="auto-export-folder-row" className="settings-row">
+      {s?.on && s.folder && <div data-testid="auto-export-folder-row" className="settings-row settings-row-inline">
         <span className="settings-permission-icon"><Folder size={17} aria-hidden="true" /></span>
-        <div className="settings-row-copy" aria-live="polite">
-          <p data-testid="auto-export-folder" dir="ltr" title={s.folder} className="settings-label truncate text-start">{s.folder}</p>
-          <button data-testid="auto-export-open" onClick={() => void window.yogurt.autoExport.open()} className="ghost-btn">{t('Open folder')}</button>
+        <div className="settings-row-copy">
+          {/* cut at the start, so the folder's own name always shows */}
+          <p data-testid="auto-export-folder" title={s.folder} className="settings-label settings-path"><bdi dir="ltr">{s.folder}</bdi></p>
           {s.failed && <p data-testid="auto-export-failed" role="alert" className="settings-description text-danger">{t("Couldn't save to this folder. Choose another.")}</p>}
-          {s.offerEarlier && !s.failed && <p data-testid="auto-export-earlier" className="settings-backup-status text-ink">
-            {t('Also save your earlier meetings?')}
-            <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="ghost-btn">{t('Save them')}</button>
-            <button data-testid="auto-export-earlier-skip" onClick={() => void answer(false)} className="ghost-btn">{t('Not now')}</button>
-          </p>}
-          {earlier && !s.offerEarlier && !s.failed && <p data-testid="auto-export-earlier-status" className="settings-backup-status text-ink">
-            {earlier === 'done'
-              ? <span className="flex items-center gap-1.5"><Check size={14} aria-hidden="true" className="text-muted" />{t('Earlier meetings saved.')}</span>
-              : t('Saving {done} of {total}…', { done: earlier.done, total: earlier.total || '…' })}
-          </p>}
         </div>
-        <button data-testid="auto-export-change" disabled={busy} onClick={() => void act(() => window.yogurt.autoExport.choose())} className="workspace-button settings-action">{t('Change')}</button>
+        <div className="settings-row-actions">
+          <button data-testid="auto-export-open" onClick={() => void window.yogurt.autoExport.open()} className="workspace-button settings-action">{t('Open folder')}</button>
+          <button data-testid="auto-export-change" disabled={busy} onClick={() => void act(() => window.yogurt.autoExport.choose())} className="workspace-button settings-action">{t('Change')}</button>
+        </div>
       </div>}
       {s?.on && s.folder && <div data-testid="auto-export-audio-row" className="settings-row">
         <div className="settings-row-copy">
@@ -606,6 +599,18 @@ function AutoExport() {
         </div>
         <SettingsToggle data-testid="auto-export-audio-toggle" role="switch" aria-checked={s.audio} aria-label={audioLabel} aria-describedby="auto-export-audio-description" disabled={busy}
           onClick={() => act(() => window.yogurt.autoExport.audio(!s.audio))} className="settings-toggle"><span className="settings-toggle-knob" /></SettingsToggle>
+      </div>}
+      {s?.on && s.folder && !s.failed && s.offerEarlier && <div data-testid="auto-export-earlier" className="settings-row settings-row-inline">
+        <div className="settings-row-copy"><p className="settings-label">{t('Also save your earlier meetings?')}</p></div>
+        <div className="settings-row-actions">
+          <button data-testid="auto-export-earlier-skip" onClick={() => void answer(false)} className="ghost-btn settings-action">{t('Not now')}</button>
+          <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="workspace-button settings-action primary">{t('Save them')}</button>
+        </div>
+      </div>}
+      {s?.on && s.folder && !s.failed && !s.offerEarlier && earlier && <div className="settings-row settings-row-inline">
+        <p data-testid="auto-export-earlier-status" role="status" className="settings-description settings-row-status">
+          {earlier === 'done' ? <><Check size={14} aria-hidden="true" />{t('Earlier meetings saved.')}</> : savingText(earlier)}
+        </p>
       </div>}
     </div></LoadingContent>
   )
