@@ -913,5 +913,11 @@
   "Transcribes recordings after the meeting.": "Transkriberer opptak etter møtet.",
   "Transcribes your meetings.": "Transkriberer møtene dine.",
   "Takes over if a larger transcription model is too slow.": "Tar over hvis en større transkripsjonsmodell er for treg.",
-  "A transcription model Yogurt isn’t using.": "En transkripsjonsmodell som Yogurt ikke bruker."
+  "A transcription model Yogurt isn’t using.": "En transkripsjonsmodell som Yogurt ikke bruker.",
+  "Announcements": "Kunngjøringer",
+  "Dismiss {title}": "Lukk {title}",
+  "Imported": "Importert",
+  "Use Granola?": "Bruker du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Koble til Granola for å hente møtene dine inn i Yogurt.",
+  "Import now": "Importer nå"
 }

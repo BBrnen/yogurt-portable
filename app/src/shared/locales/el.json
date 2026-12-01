@@ -916,5 +916,11 @@
   "Transcribes recordings after the meeting.": "Απομαγνητοφωνεί ηχογραφήσεις μετά τη συνάντηση.",
   "Transcribes your meetings.": "Απομαγνητοφωνεί τις συναντήσεις σας.",
   "Takes over if a larger transcription model is too slow.": "Αναλαμβάνει αν ένα μεγαλύτερο μοντέλο απομαγνητοφώνησης είναι πολύ αργό.",
-  "A transcription model Yogurt isn’t using.": "Ένα μοντέλο απομαγνητοφώνησης που δεν χρησιμοποιεί το Yogurt."
+  "A transcription model Yogurt isn’t using.": "Ένα μοντέλο απομαγνητοφώνησης που δεν χρησιμοποιεί το Yogurt.",
+  "Announcements": "Ανακοινώσεις",
+  "Dismiss {title}": "Κλείσιμο του {title}",
+  "Imported": "Εισήχθη",
+  "Use Granola?": "Χρησιμοποιείτε Granola;",
+  "Connect Granola to bring your meetings into Yogurt.": "Συνδέστε το Granola για να φέρετε τις συναντήσεις σας στο Yogurt.",
+  "Import now": "Εισαγωγή τώρα"
 }

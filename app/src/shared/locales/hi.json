@@ -898,5 +898,11 @@
   "Transcribes recordings after the meeting.": "मीटिंग के बाद रिकॉर्डिंग का ट्रांसक्रिप्ट बनाता है।",
   "Transcribes your meetings.": "आपकी मीटिंग का ट्रांसक्रिप्ट बनाता है।",
   "Takes over if a larger transcription model is too slow.": "बड़ा ट्रांसक्रिप्शन मॉडल बहुत धीमा हो तो उसकी जगह काम करता है।",
-  "A transcription model Yogurt isn’t using.": "ट्रांसक्रिप्शन का एक मॉडल जिसका Yogurt उपयोग नहीं कर रहा है।"
+  "A transcription model Yogurt isn’t using.": "ट्रांसक्रिप्शन का एक मॉडल जिसका Yogurt उपयोग नहीं कर रहा है।",
+  "Announcements": "घोषणाएँ",
+  "Dismiss {title}": "{title} बंद करें",
+  "Imported": "आयात किया गया",
+  "Use Granola?": "Granola इस्तेमाल करते हैं?",
+  "Connect Granola to bring your meetings into Yogurt.": "अपनी मीटिंग Yogurt में लाने के लिए Granola कनेक्ट करें।",
+  "Import now": "अभी आयात करें"
 }

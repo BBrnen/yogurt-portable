@@ -913,5 +913,11 @@
   "Transcribes recordings after the meeting.": "Transcribeert opnamen na de vergadering.",
   "Transcribes your meetings.": "Transcribeert je vergaderingen.",
   "Takes over if a larger transcription model is too slow.": "Neemt het over als een groter transcriptiemodel te traag is.",
-  "A transcription model Yogurt isn’t using.": "Een transcriptiemodel dat Yogurt niet gebruikt."
+  "A transcription model Yogurt isn’t using.": "Een transcriptiemodel dat Yogurt niet gebruikt.",
+  "Announcements": "Aankondigingen",
+  "Dismiss {title}": "{title} sluiten",
+  "Imported": "Geïmporteerd",
+  "Use Granola?": "Gebruik je Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Koppel Granola om je vergaderingen naar Yogurt over te zetten.",
+  "Import now": "Nu importeren"
 }

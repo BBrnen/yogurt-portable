@@ -925,5 +925,11 @@
   "Transcribes recordings after the meeting.": "מתמלל הקלטות אחרי הפגישה.",
   "Transcribes your meetings.": "מתמלל את הפגישות שלך.",
   "Takes over if a larger transcription model is too slow.": "מחליף מודל תמלול גדול יותר אם הוא איטי מדי.",
-  "A transcription model Yogurt isn’t using.": "מודל תמלול ש-Yogurt לא משתמש בו."
+  "A transcription model Yogurt isn’t using.": "מודל תמלול ש-Yogurt לא משתמש בו.",
+  "Announcements": "הודעות",
+  "Dismiss {title}": "סגירת {title}",
+  "Imported": "יובא",
+  "Use Granola?": "משתמשים ב-Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "חברו את Granola כדי לייבא את הפגישות שלכם ל-Yogurt.",
+  "Import now": "ייבוא עכשיו"
 }

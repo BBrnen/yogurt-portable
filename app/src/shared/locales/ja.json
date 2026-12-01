@@ -865,5 +865,11 @@
   "Transcribes recordings after the meeting.": "会議の終了後に録音を文字に起こします。",
   "Transcribes your meetings.": "会議を文字に起こします。",
   "Takes over if a larger transcription model is too slow.": "大きい文字起こしモデルが遅すぎる場合に引き継ぎます。",
-  "A transcription model Yogurt isn’t using.": "Yogurtが使用していない文字起こしモデルです。"
+  "A transcription model Yogurt isn’t using.": "Yogurtが使用していない文字起こしモデルです。",
+  "Announcements": "お知らせ",
+  "Dismiss {title}": "{title}を閉じる",
+  "Imported": "インポート済み",
+  "Use Granola?": "Granola をお使いですか？",
+  "Connect Granola to bring your meetings into Yogurt.": "Granola を連携して、ミーティングを Yogurt に取り込みましょう。",
+  "Import now": "今すぐインポート"
 }

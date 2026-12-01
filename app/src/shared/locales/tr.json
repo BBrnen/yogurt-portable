@@ -898,5 +898,11 @@
   "Transcribes recordings after the meeting.": "Kayıtları toplantıdan sonra yazıya döker.",
   "Transcribes your meetings.": "Toplantılarınızı yazıya döker.",
   "Takes over if a larger transcription model is too slow.": "Daha büyük bir transkripsiyon modeli çok yavaşsa devralır.",
-  "A transcription model Yogurt isn’t using.": "Yogurt’un kullanmadığı bir transkripsiyon modeli."
+  "A transcription model Yogurt isn’t using.": "Yogurt’un kullanmadığı bir transkripsiyon modeli.",
+  "Announcements": "Duyurular",
+  "Dismiss {title}": "{title} duyurusunu kapat",
+  "Imported": "İçe aktarıldı",
+  "Use Granola?": "Granola kullanıyor musun?",
+  "Connect Granola to bring your meetings into Yogurt.": "Toplantılarını Yogurt’a aktarmak için Granola’yı bağla.",
+  "Import now": "Şimdi içe aktar"
 }

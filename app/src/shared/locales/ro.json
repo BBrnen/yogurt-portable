@@ -932,5 +932,11 @@
   "Transcribes recordings after the meeting.": "Transcrie înregistrările după întâlnire.",
   "Transcribes your meetings.": "Transcrie întâlnirile tale.",
   "Takes over if a larger transcription model is too slow.": "Preia sarcina dacă un model de transcriere mai mare este prea lent.",
-  "A transcription model Yogurt isn’t using.": "Un model de transcriere pe care Yogurt nu îl folosește."
+  "A transcription model Yogurt isn’t using.": "Un model de transcriere pe care Yogurt nu îl folosește.",
+  "Announcements": "Anunțuri",
+  "Dismiss {title}": "Închide {title}",
+  "Imported": "Importat",
+  "Use Granola?": "Folosești Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Conectează Granola pentru a aduce întâlnirile tale în Yogurt.",
+  "Import now": "Importă acum"
 }

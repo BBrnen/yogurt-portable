@@ -865,5 +865,11 @@
   "Transcribes recordings after the meeting.": "Mentranskripsikan rekaman setelah rapat.",
   "Transcribes your meetings.": "Mentranskripsikan rapat Anda.",
   "Takes over if a larger transcription model is too slow.": "Mengambil alih jika model transkripsi yang lebih besar terlalu lambat.",
-  "A transcription model Yogurt isn’t using.": "Model transkripsi yang tidak sedang dipakai Yogurt."
+  "A transcription model Yogurt isn’t using.": "Model transkripsi yang tidak sedang dipakai Yogurt.",
+  "Announcements": "Pengumuman",
+  "Dismiss {title}": "Tutup {title}",
+  "Imported": "Diimpor",
+  "Use Granola?": "Pakai Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Hubungkan Granola untuk membawa rapat Anda ke Yogurt.",
+  "Import now": "Impor sekarang"
 }

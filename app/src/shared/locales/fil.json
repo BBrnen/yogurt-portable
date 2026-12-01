@@ -913,5 +913,11 @@
   "Transcribes recordings after the meeting.": "Gumagawa ng transcript ng mga recording pagkatapos ng pulong.",
   "Transcribes your meetings.": "Gumagawa ng transcript ng iyong mga pulong.",
   "Takes over if a larger transcription model is too slow.": "Pumapalit kung masyadong mabagal ang mas malaking modelo para sa transcript.",
-  "A transcription model Yogurt isn’t using.": "Isang modelo para sa transcript na hindi ginagamit ng Yogurt."
+  "A transcription model Yogurt isn’t using.": "Isang modelo para sa transcript na hindi ginagamit ng Yogurt.",
+  "Announcements": "Mga anunsyo",
+  "Dismiss {title}": "Isara ang {title}",
+  "Imported": "Na-import",
+  "Use Granola?": "Gumagamit ng Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Ikonekta ang Granola para dalhin ang mga meeting mo sa Yogurt.",
+  "Import now": "I-import ngayon"
 }

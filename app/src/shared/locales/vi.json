@@ -865,5 +865,11 @@
   "Transcribes recordings after the meeting.": "Chép lời bản ghi âm sau cuộc họp.",
   "Transcribes your meetings.": "Chép lời các cuộc họp của bạn.",
   "Takes over if a larger transcription model is too slow.": "Thay thế nếu mô hình chép lời lớn hơn quá chậm.",
-  "A transcription model Yogurt isn’t using.": "Một mô hình chép lời mà Yogurt không sử dụng."
+  "A transcription model Yogurt isn’t using.": "Một mô hình chép lời mà Yogurt không sử dụng.",
+  "Announcements": "Thông báo",
+  "Dismiss {title}": "Đóng {title}",
+  "Imported": "Đã nhập",
+  "Use Granola?": "Bạn dùng Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Kết nối Granola để đưa các cuộc họp của bạn vào Yogurt.",
+  "Import now": "Nhập ngay"
 }

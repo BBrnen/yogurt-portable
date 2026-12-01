@@ -948,5 +948,11 @@
   "Transcribes recordings after the meeting.": "Přepisuje nahrávky po schůzce.",
   "Transcribes your meetings.": "Přepisuje vaše schůzky.",
   "Takes over if a larger transcription model is too slow.": "Zastoupí větší model pro přepis, pokud je příliš pomalý.",
-  "A transcription model Yogurt isn’t using.": "Model pro přepis, který Yogurt nepoužívá."
+  "A transcription model Yogurt isn’t using.": "Model pro přepis, který Yogurt nepoužívá.",
+  "Announcements": "Oznámení",
+  "Dismiss {title}": "Zavřít {title}",
+  "Imported": "Importováno",
+  "Use Granola?": "Používáte Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Propojte Granola a přeneste své schůzky do Yogurt.",
+  "Import now": "Importovat nyní"
 }

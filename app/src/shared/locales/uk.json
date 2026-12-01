@@ -945,5 +945,11 @@
   "Transcribes recordings after the meeting.": "Розшифровує записи після зустрічі.",
   "Transcribes your meetings.": "Розшифровує ваші зустрічі.",
   "Takes over if a larger transcription model is too slow.": "Замінює більшу модель розшифровки, якщо та працює надто повільно.",
-  "A transcription model Yogurt isn’t using.": "Модель розшифровки, яку Yogurt не використовує."
+  "A transcription model Yogurt isn’t using.": "Модель розшифровки, яку Yogurt не використовує.",
+  "Announcements": "Оголошення",
+  "Dismiss {title}": "Закрити {title}",
+  "Imported": "Імпортовано",
+  "Use Granola?": "Користуєтеся Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Під’єднайте Granola, щоб перенести зустрічі до Yogurt.",
+  "Import now": "Імпортувати зараз"
 }

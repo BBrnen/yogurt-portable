@@ -898,5 +898,11 @@
   "Transcribes recordings after the meeting.": "A megbeszélés után írja át a felvételeket.",
   "Transcribes your meetings.": "Átírja a megbeszéléseidet.",
   "Takes over if a larger transcription model is too slow.": "Átveszi a feladatot, ha egy nagyobb átírómodell túl lassú.",
-  "A transcription model Yogurt isn’t using.": "Egy átírómodell, amelyet a Yogurt nem használ."
+  "A transcription model Yogurt isn’t using.": "Egy átírómodell, amelyet a Yogurt nem használ.",
+  "Announcements": "Közlemények",
+  "Dismiss {title}": "{title} bezárása",
+  "Imported": "Importálva",
+  "Use Granola?": "Granolát használsz?",
+  "Connect Granola to bring your meetings into Yogurt.": "Kapcsold össze a Granolát, hogy megbeszéléseid átkerüljenek a Yogurtba.",
+  "Import now": "Importálás most"
 }

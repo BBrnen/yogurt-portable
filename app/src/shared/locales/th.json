@@ -865,5 +865,11 @@
   "Transcribes recordings after the meeting.": "ถอดเสียงบันทึกหลังจบการประชุม",
   "Transcribes your meetings.": "ถอดเสียงการประชุมของคุณ",
   "Takes over if a larger transcription model is too slow.": "รับช่วงต่อหากโมเดลถอดเสียงที่ใหญ่กว่าทำงานช้าเกินไป",
-  "A transcription model Yogurt isn’t using.": "โมเดลถอดเสียงที่ Yogurt ไม่ได้ใช้งาน"
+  "A transcription model Yogurt isn’t using.": "โมเดลถอดเสียงที่ Yogurt ไม่ได้ใช้งาน",
+  "Announcements": "ประกาศ",
+  "Dismiss {title}": "ปิด {title}",
+  "Imported": "นำเข้าแล้ว",
+  "Use Granola?": "ใช้ Granola อยู่ไหม?",
+  "Connect Granola to bring your meetings into Yogurt.": "เชื่อมต่อ Granola เพื่อนำการประชุมของคุณมายัง Yogurt",
+  "Import now": "นำเข้าตอนนี้"
 }

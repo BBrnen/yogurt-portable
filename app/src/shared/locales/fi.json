@@ -919,5 +919,11 @@
   "Transcribes recordings after the meeting.": "Litteroi tallenteet kokouksen jälkeen.",
   "Transcribes your meetings.": "Litteroi kokouksesi.",
   "Takes over if a larger transcription model is too slow.": "Korvaa suuremman litterointimallin, jos se on liian hidas.",
-  "A transcription model Yogurt isn’t using.": "Litterointimalli, jota Yogurt ei käytä."
+  "A transcription model Yogurt isn’t using.": "Litterointimalli, jota Yogurt ei käytä.",
+  "Announcements": "Ilmoitukset",
+  "Dismiss {title}": "Sulje {title}",
+  "Imported": "Tuotu",
+  "Use Granola?": "Käytätkö Granolaa?",
+  "Connect Granola to bring your meetings into Yogurt.": "Yhdistä Granola ja tuo kokouksesi Yogurtiin.",
+  "Import now": "Tuo nyt"
 }

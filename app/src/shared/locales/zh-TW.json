@@ -865,5 +865,11 @@
   "Transcribes recordings after the meeting.": "會議結束後轉錄錄音。",
   "Transcribes your meetings.": "轉錄你的會議。",
   "Takes over if a larger transcription model is too slow.": "較大的轉錄模型速度過慢時接手。",
-  "A transcription model Yogurt isn’t using.": "Yogurt 目前未使用的轉錄模型。"
+  "A transcription model Yogurt isn’t using.": "Yogurt 目前未使用的轉錄模型。",
+  "Announcements": "公告",
+  "Dismiss {title}": "關閉{title}",
+  "Imported": "已匯入",
+  "Use Granola?": "在用 Granola？",
+  "Connect Granola to bring your meetings into Yogurt.": "連結 Granola，將你的會議匯入 Yogurt。",
+  "Import now": "立即匯入"
 }

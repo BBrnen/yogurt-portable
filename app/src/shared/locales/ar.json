@@ -977,5 +977,11 @@
   "Transcribes recordings after the meeting.": "يفرّغ التسجيلات إلى نص بعد الاجتماع.",
   "Transcribes your meetings.": "يفرّغ اجتماعاتك إلى نص.",
   "Takes over if a larger transcription model is too slow.": "يتولّى المهمة إذا كان نموذج التفريغ الأكبر بطيئًا جدًا.",
-  "A transcription model Yogurt isn’t using.": "نموذج تفريغ لا يستخدمه Yogurt."
+  "A transcription model Yogurt isn’t using.": "نموذج تفريغ لا يستخدمه Yogurt.",
+  "Announcements": "الإعلانات",
+  "Dismiss {title}": "إغلاق {title}",
+  "Imported": "تم الاستيراد",
+  "Use Granola?": "هل تستخدم Granola؟",
+  "Connect Granola to bring your meetings into Yogurt.": "اربط Granola لاستيراد اجتماعاتك إلى Yogurt.",
+  "Import now": "استيراد الآن"
 }

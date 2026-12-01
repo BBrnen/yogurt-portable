@@ -931,5 +931,11 @@
   "Transcribes recordings after the meeting.": "Transcreve gravações após a reunião.",
   "Transcribes your meetings.": "Transcreve suas reuniões.",
   "Takes over if a larger transcription model is too slow.": "Assume se um modelo de transcrição maior estiver lento demais.",
-  "A transcription model Yogurt isn’t using.": "Um modelo de transcrição que o Yogurt não está usando."
+  "A transcription model Yogurt isn’t using.": "Um modelo de transcrição que o Yogurt não está usando.",
+  "Announcements": "Anúncios",
+  "Dismiss {title}": "Dispensar {title}",
+  "Imported": "Importado",
+  "Use Granola?": "Usa o Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Conecte o Granola para trazer suas reuniões para o Yogurt.",
+  "Import now": "Importar agora"
 }
