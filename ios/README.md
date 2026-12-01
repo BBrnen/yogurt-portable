@@ -82,6 +82,6 @@ Useful launch arguments (DEBUG builds only):
 
 ### Launch, lock and unlock
 
-`LaunchGradient.storyboard` and `LaunchCover` share the gradient and the white mark, and lock and unlock use the same cover. After Face ID succeeds, the lock window hides and the cover slides away over 540 ms. With Reduce Motion on, it fades over 200 ms instead.
+`LaunchGradient.storyboard` and `LaunchCover` share the gradient and the white mark, and lock and unlock use the same cover. After Face ID succeeds, the lock window hides and the cover fades over 200 ms. Everyone gets the same quiet fade, including with Reduce Motion on.
 
 Run `python3 ios/Tests/check-lock.py` to check the launch resources and the lock controller's lifecycle without opening the app or a simulator. Add `--disable-macro-sandbox` if the Swift macro host can't create a nested sandbox.

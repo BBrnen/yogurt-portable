@@ -14,13 +14,13 @@ start = source.index('@MainActor @Observable\nfinal class LockController')
 end = source.index('/// What the lock window shows:', start)
 controller = source[start:end]
 reveal = (ios/'Yogurt/Views/UnlockReveal.swift').read_text()
-motion = reveal[reveal.index('enum UnlockMotion {'):reveal.index('struct UnlockEdge:')]
+motion = reveal[reveal.index('enum UnlockMotion {'):]
 view = source[source.index('struct LockView: View'):]
 assert 'if phase.showsControls {' in view and 'var phase: LockPhase = .waiting' in view
 assert 'LockStyle' not in source and 'previewLockStyle' not in source
-assert 'UnlockRevealSurface(progress: frame.progress)' in reveal and '.opacity(frame.opacity)' in reveal
-assert '@Environment(\\.accessibilityReduceMotion) private var reduceMotion' in reveal
-assert '#if' not in reveal and 'UserDefaults' not in reveal, 'Reveal must use the system preference in every build'
+assert 'LaunchCover()' in reveal and '.opacity(UnlockMotion.opacity(elapsed: elapsed))' in reveal
+assert all(term not in reveal for term in ('UnlockEdge', 'UnlockRevealSurface', 'reduceMotion', '.offset(', '.mask('))
+assert '#if' not in reveal and 'UserDefaults' not in reveal, 'Every build and motion setting uses the same fade'
 assert '.accessibilityHidden(lock.showing || lock.revealing)' in source
 info = plistlib.loads((ios/'Yogurt/Info.plist').read_bytes())
 assert info['UILaunchStoryboardName'] == 'LaunchGradient' and 'UILaunchScreen' not in info

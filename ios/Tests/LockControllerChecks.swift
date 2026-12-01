@@ -201,27 +201,12 @@ extension Double { static var alert: Double { 2000 }; static var normal: Double 
         UserDefaults.standard.lockEnabled = false
         revealLock.phaseChanged(.active)
         precondition(!revealLock.showing && !revealLock.revealing && scene.windows.last!.isHidden && base.isKey)
-        precondition(UnlockMotion.duration == 0.54 && UnlockMotion.fade == 0.2)
-        for elapsed in [-1.0,0,0.05,0.1,0.15,0.2,0.27,0.54,1] {
-            let reduced = UnlockMotion.frame(elapsed:elapsed,reduceMotion:true)
-            precondition(reduced.progress == 0, "Reduce Motion must never advance the Wave")
-            precondition(abs(reduced.opacity - max(0,min(1,1-elapsed/0.2)))<1e-12)
-            let wave = UnlockMotion.frame(elapsed:elapsed,reduceMotion:false)
-            precondition(wave.opacity == 1)
-            precondition(abs(wave.progress - max(0,min(1,elapsed/0.54)))<1e-12)
-        }
-        for height in [CGFloat(667),874,932] {
-            precondition(UnlockMotion.fall(0,height:height) == 0)
-            precondition(UnlockMotion.fall(1,height:height) > height)
-            var previous: CGFloat = 0
-            for step in 0...120 {
-                let fall = UnlockMotion.fall(Double(step)/120,height:height)
-                precondition(fall >= previous)
-                previous = fall
-            }
+        precondition(UnlockMotion.duration == 0.2)
+        for (elapsed, expected) in [(-1.0,1.0),(0,1),(0.05,0.75),(0.1,0.5),(0.15,0.25),(0.2,0),(1,0)] {
+            precondition(abs(UnlockMotion.opacity(elapsed: elapsed) - expected) < 1e-12)
         }
         print("PASS: production lock states: cold launch, Replay/return, success/false/cancels/error, duplicate triggers, stale results, prompts on/off, background notification/layout, unavailable auth")
-        print("PASS: product Wave: held until lock window hides, key window restored, background cancels/rearms, stale completion ignored, inactive alert does not interrupt/replay, disabling the lock removes a prepared reveal")
-        print("PASS: actual reveal frame model: Wave stays opaque for 540ms; Reduce Motion stays still and fades over 200ms; clamped endpoints, monotone fall and full clearance")
+        print("PASS: product fade: held until lock window hides, key window restored, background cancels/rearms, stale completion ignored, inactive alert does not interrupt/replay, disabling the lock removes a prepared reveal")
+        print("PASS: actual reveal opacity: the same 200ms fade for everyone, clamped endpoints and quarter-duration samples")
     }
 }
