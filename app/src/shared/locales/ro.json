@@ -905,5 +905,26 @@
   "Battery, live transcript": "baterie, transcriere live",
   "Yogurt needs Local Network access": "Yogurt are nevoie de acces la rețeaua locală",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Permite accesul Yogurt în configurările Rețea locală. Dacă nu apare în listă, repornește Yogurt.",
-  "Open Privacy & Security settings": "Deschide configurările Confidențialitate și securitate"
+  "Open Privacy & Security settings": "Deschide configurările Confidențialitate și securitate",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone-ul tău nu vede acest computer. Permite rețeaua locală pentru Yogurt în Configurări sistem → Confidențialitate și securitate.",
+  "Found {count} meetings.": {
+    "one": "A fost găsită {count} întâlnire.",
+    "other": "Au fost găsite {count} întâlniri."
+  },
+  "Read the summary of {title}.": "A fost citit rezumatul întâlnirii {title}.",
+  "Read part of the transcript of {title}.": "A fost citită o parte din transcrierea întâlnirii {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Căutarea „{query}” a găsit {count} întâlnire.",
+    "other": "Căutarea „{query}” a găsit {count} întâlniri."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Căutarea după sens a găsit {count} întâlnire.",
+    "other": "Căutarea după sens a găsit {count} întâlniri."
+  },
+  "Answering from what was found.": "Răspunsul se bazează pe ce s-a găsit.",
+  "That search could not finish.": "Acea căutare nu a putut fi finalizată.",
+  "Looked through your meetings.": "Întâlnirile tale au fost consultate.",
+  "Which {title} meeting do you mean, {dates}?": "La care întâlnire {title} vă referiți, {dates}?",
+  "another date": "altă dată",
+  "Which meeting do you mean?": "La ce întâlnire te referi?"
 }

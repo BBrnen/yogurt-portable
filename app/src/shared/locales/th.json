@@ -838,5 +838,17 @@
   "Battery, live transcript": "แบตเตอรี่, การถอดเสียงสด",
   "Yogurt needs Local Network access": "Yogurt ต้องการสิทธิ์เข้าถึงเครือข่ายภายใน",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "อนุญาต Yogurt ในการตั้งค่าเครือข่ายภายใน หากไม่อยู่ในรายการ ให้เปิด Yogurt ใหม่",
-  "Open Privacy & Security settings": "เปิดการตั้งค่าความเป็นส่วนตัวและความปลอดภัย"
+  "Open Privacy & Security settings": "เปิดการตั้งค่าความเป็นส่วนตัวและความปลอดภัย",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone ของคุณมองไม่เห็นคอมพิวเตอร์เครื่องนี้ อนุญาตเครือข่ายเฉพาะที่ให้ Yogurt ในการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย",
+  "Found {count} meetings.": "พบการประชุม {count} รายการแล้ว",
+  "Read the summary of {title}.": "อ่านสรุปของ {title} แล้ว",
+  "Read part of the transcript of {title}.": "อ่านบางส่วนของบทถอดเสียง {title} แล้ว",
+  "Searched for “{query}” and found {count} meetings.": "ค้นหา “{query}” และพบการประชุม {count} รายการแล้ว",
+  "Searched by meaning and found {count} meetings.": "ค้นหาตามความหมายและพบการประชุม {count} รายการแล้ว",
+  "Answering from what was found.": "กำลังตอบจากข้อมูลที่พบ",
+  "That search could not finish.": "ไม่สามารถค้นหาครั้งนั้นให้เสร็จได้",
+  "Looked through your meetings.": "ตรวจดูการประชุมของคุณแล้ว",
+  "Which {title} meeting do you mean, {dates}?": "คุณหมายถึงการประชุม {title} ครั้งไหน {dates}?",
+  "another date": "วันอื่น",
+  "Which meeting do you mean?": "คุณหมายถึงการประชุมไหน?"
 }

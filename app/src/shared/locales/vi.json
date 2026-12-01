@@ -838,5 +838,17 @@
   "Battery, live transcript": "pin, chép lời trực tiếp",
   "Yogurt needs Local Network access": "Yogurt cần quyền truy cập Mạng cục bộ",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Cho phép Yogurt trong cài đặt Mạng cục bộ. Nếu không có trong danh sách, hãy khởi động lại Yogurt.",
-  "Open Privacy & Security settings": "Mở cài đặt Quyền riêng tư & Bảo mật"
+  "Open Privacy & Security settings": "Mở cài đặt Quyền riêng tư & Bảo mật",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone không thấy máy tính này. Hãy cho phép Mạng cục bộ cho Yogurt trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật.",
+  "Found {count} meetings.": "Đã tìm thấy {count} cuộc họp.",
+  "Read the summary of {title}.": "Đã đọc bản tóm tắt của {title}.",
+  "Read part of the transcript of {title}.": "Đã đọc một phần bản chép lời của {title}.",
+  "Searched for “{query}” and found {count} meetings.": "Đã tìm “{query}” và thấy {count} cuộc họp.",
+  "Searched by meaning and found {count} meetings.": "Đã tìm theo ý nghĩa và thấy {count} cuộc họp.",
+  "Answering from what was found.": "Đang trả lời dựa trên nội dung đã tìm thấy.",
+  "That search could not finish.": "Không thể hoàn tất lượt tìm kiếm đó.",
+  "Looked through your meetings.": "Đã xem qua các cuộc họp của bạn.",
+  "Which {title} meeting do you mean, {dates}?": "Bạn muốn nói đến cuộc họp {title} nào, {dates}?",
+  "another date": "ngày khác",
+  "Which meeting do you mean?": "Bạn đang nói đến cuộc họp nào?"
 }

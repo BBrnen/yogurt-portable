@@ -838,5 +838,17 @@
   "Battery, live transcript": "バッテリー、リアルタイム文字起こし",
   "Yogurt needs Local Network access": "Yogurtにはローカルネットワークへのアクセスが必要です",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "ローカルネットワーク設定でYogurtを許可してください。表示されない場合は、Yogurtを再起動してください。",
-  "Open Privacy & Security settings": "プライバシーとセキュリティ設定を開く"
+  "Open Privacy & Security settings": "プライバシーとセキュリティ設定を開く",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhoneからこのコンピュータが見えません。システム設定 → プライバシーとセキュリティで、Yogurtのローカルネットワークを許可してください。",
+  "Found {count} meetings.": "{count}件の会議が見つかりました。",
+  "Read the summary of {title}.": "「{title}」の要約を読みました。",
+  "Read part of the transcript of {title}.": "「{title}」の文字起こしの一部を読みました。",
+  "Searched for “{query}” and found {count} meetings.": "「{query}」を検索し、{count}件の会議が見つかりました。",
+  "Searched by meaning and found {count} meetings.": "意味で検索し、{count}件の会議が見つかりました。",
+  "Answering from what was found.": "見つかった内容から回答しています。",
+  "That search could not finish.": "この検索を完了できませんでした。",
+  "Looked through your meetings.": "会議を確認しました。",
+  "Which {title} meeting do you mean, {dates}?": "どの {title} の会議ですか、{dates}？",
+  "another date": "別の日付",
+  "Which meeting do you mean?": "どの会議のことですか？"
 }

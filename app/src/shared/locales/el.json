@@ -889,5 +889,26 @@
   "Battery, live transcript": "μπαταρία, ζωντανή απομαγνητοφώνηση",
   "Yogurt needs Local Network access": "Το Yogurt χρειάζεται πρόσβαση στο τοπικό δίκτυο",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Επιτρέψτε το Yogurt στις ρυθμίσεις τοπικού δικτύου. Αν δεν εμφανίζεται στη λίστα, επανεκκινήστε το Yogurt.",
-  "Open Privacy & Security settings": "Άνοιγμα ρυθμίσεων απορρήτου και ασφάλειας"
+  "Open Privacy & Security settings": "Άνοιγμα ρυθμίσεων απορρήτου και ασφάλειας",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Το iPhone σου δεν βλέπει αυτόν τον υπολογιστή. Επίτρεψε το Τοπικό δίκτυο για το Yogurt στις Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια.",
+  "Found {count} meetings.": {
+    "one": "Βρέθηκε {count} συνάντηση.",
+    "other": "Βρέθηκαν {count} συναντήσεις."
+  },
+  "Read the summary of {title}.": "Διαβάστηκε η σύνοψη του {title}.",
+  "Read part of the transcript of {title}.": "Διαβάστηκε μέρος της απομαγνητοφώνησης του {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Η αναζήτηση για «{query}» βρήκε {count} συνάντηση.",
+    "other": "Η αναζήτηση για «{query}» βρήκε {count} συναντήσεις."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Η αναζήτηση βάσει νοήματος βρήκε {count} συνάντηση.",
+    "other": "Η αναζήτηση βάσει νοήματος βρήκε {count} συναντήσεις."
+  },
+  "Answering from what was found.": "Η απάντηση βασίζεται σε όσα βρέθηκαν.",
+  "That search could not finish.": "Αυτή η αναζήτηση δεν ολοκληρώθηκε.",
+  "Looked through your meetings.": "Εξετάστηκαν οι συναντήσεις σας.",
+  "Which {title} meeting do you mean, {dates}?": "Ποια συνάντηση {title} εννοείτε, {dates};",
+  "another date": "άλλη ημερομηνία",
+  "Which meeting do you mean?": "Ποια συνάντηση εννοείτε;"
 }

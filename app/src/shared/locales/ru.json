@@ -918,5 +918,32 @@
   "Battery, live transcript": "батарея, расшифровка в реальном времени",
   "Yogurt needs Local Network access": "Yogurt нужен доступ к локальной сети",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Разрешите доступ для Yogurt в настройках локальной сети. Если приложения нет в списке, перезапустите Yogurt.",
-  "Open Privacy & Security settings": "Открыть настройки конфиденциальности и безопасности"
+  "Open Privacy & Security settings": "Открыть настройки конфиденциальности и безопасности",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone не видит этот компьютер. Разрешите Yogurt доступ к локальной сети в Системных настройках → Конфиденциальность и безопасность.",
+  "Found {count} meetings.": {
+    "one": "Найдена {count} встреча.",
+    "other": "Найдено {count} встреч.",
+    "few": "Найдено {count} встречи.",
+    "many": "Найдено {count} встреч."
+  },
+  "Read the summary of {title}.": "Прочитано резюме встречи {title}.",
+  "Read part of the transcript of {title}.": "Прочитана часть расшифровки встречи {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "По запросу «{query}» найдена {count} встреча.",
+    "other": "По запросу «{query}» найдено {count} встреч.",
+    "few": "По запросу «{query}» найдено {count} встречи.",
+    "many": "По запросу «{query}» найдено {count} встреч."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "По смыслу найдена {count} встреча.",
+    "other": "По смыслу найдено {count} встреч.",
+    "few": "По смыслу найдено {count} встречи.",
+    "many": "По смыслу найдено {count} встреч."
+  },
+  "Answering from what was found.": "Ответ составляется по найденным данным.",
+  "That search could not finish.": "Не удалось завершить этот поиск.",
+  "Looked through your meetings.": "Ваши встречи просмотрены.",
+  "Which {title} meeting do you mean, {dates}?": "Какую встречу {title} вы имеете в виду, {dates}?",
+  "another date": "другая дата",
+  "Which meeting do you mean?": "Какую встречу вы имеете в виду?"
 }

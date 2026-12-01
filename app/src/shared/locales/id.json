@@ -838,5 +838,17 @@
   "Battery, live transcript": "baterai, transkrip langsung",
   "Yogurt needs Local Network access": "Yogurt memerlukan akses Jaringan Lokal",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Izinkan Yogurt di pengaturan Jaringan Lokal. Jika tidak ada dalam daftar, mulai ulang Yogurt.",
-  "Open Privacy & Security settings": "Buka pengaturan Privasi & Keamanan"
+  "Open Privacy & Security settings": "Buka pengaturan Privasi & Keamanan",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone kamu tidak bisa melihat komputer ini. Izinkan Jaringan Lokal untuk Yogurt di Pengaturan Sistem → Privasi & Keamanan.",
+  "Found {count} meetings.": "Ditemukan {count} rapat.",
+  "Read the summary of {title}.": "Ringkasan {title} telah dibaca.",
+  "Read part of the transcript of {title}.": "Sebagian transkrip {title} telah dibaca.",
+  "Searched for “{query}” and found {count} meetings.": "Pencarian “{query}” menemukan {count} rapat.",
+  "Searched by meaning and found {count} meetings.": "Pencarian berdasarkan makna menemukan {count} rapat.",
+  "Answering from what was found.": "Menjawab berdasarkan hasil yang ditemukan.",
+  "That search could not finish.": "Pencarian itu tidak dapat diselesaikan.",
+  "Looked through your meetings.": "Rapat Anda telah ditinjau.",
+  "Which {title} meeting do you mean, {dates}?": "Rapat {title} yang mana yang Anda maksud, {dates}?",
+  "another date": "tanggal lain",
+  "Which meeting do you mean?": "Rapat mana yang Anda maksud?"
 }

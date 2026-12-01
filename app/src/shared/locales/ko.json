@@ -838,5 +838,17 @@
   "Battery, live transcript": "배터리, 실시간 녹취록",
   "Yogurt needs Local Network access": "Yogurt에 로컬 네트워크 접근 권한이 필요합니다",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "로컬 네트워크 설정에서 Yogurt를 허용하세요. 목록에 없다면 Yogurt를 다시 시작하세요.",
-  "Open Privacy & Security settings": "개인정보 보호 및 보안 설정 열기"
+  "Open Privacy & Security settings": "개인정보 보호 및 보안 설정 열기",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone에서 이 컴퓨터가 보이지 않습니다. 시스템 설정 → 개인정보 보호 및 보안에서 Yogurt의 로컬 네트워크를 허용하세요.",
+  "Found {count} meetings.": "회의 {count}개를 찾았습니다.",
+  "Read the summary of {title}.": "{title}의 요약을 읽었습니다.",
+  "Read part of the transcript of {title}.": "{title}의 대화 기록 일부를 읽었습니다.",
+  "Searched for “{query}” and found {count} meetings.": "“{query}” 검색으로 회의 {count}개를 찾았습니다.",
+  "Searched by meaning and found {count} meetings.": "의미 검색으로 회의 {count}개를 찾았습니다.",
+  "Answering from what was found.": "찾은 내용을 바탕으로 답변하고 있습니다.",
+  "That search could not finish.": "이 검색을 완료하지 못했습니다.",
+  "Looked through your meetings.": "회의를 살펴보았습니다.",
+  "Which {title} meeting do you mean, {dates}?": "어느 {title} 회의를 말씀하시나요, {dates}?",
+  "another date": "다른 날짜",
+  "Which meeting do you mean?": "어떤 회의를 말씀하시나요?"
 }

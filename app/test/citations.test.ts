@@ -219,3 +219,11 @@ describe('citation sentence candidates', () => {
     expect(citationPassage('## 次の手順\n計画を木曜日に送ります。金曜日に確認します。', '木曜日に送ります').match).toBe('計画を木曜日に送ります。')
   })
 })
+
+
+it('repairs only known [nN] citations in final text and the live document', () => {
+  const sources = of('ab')
+  expect(tidyCitations('Supported [n2]. Unknown [n9]. Other [N1] [n1, n2] [n 1].', sources)).toBe('Supported [2]. Unknown [n9]. Other [N1] [n1, n2] [n 1].')
+  for (const live of [false, true]) expect(marks('Supported [n2].', sources, live)).toEqual([{ source: 2, number: 1 }])
+  expect(tidyCitations('No sources [n1].', [])).toBe('No sources [n1].')
+})

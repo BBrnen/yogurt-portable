@@ -83,6 +83,7 @@ import type { ContextChip } from '../shared/askContext'
 import { Library } from './library/store'
 import { createEmbedder } from './library/embedder'
 import { createIndexer } from './library/indexer'
+import { agentEnabled } from './library/agent'
 import { hookConversations } from './library/conversations'
 import { hookShare } from './share'
 import { hookBackup } from './backupIpc'
@@ -968,6 +969,8 @@ app.whenReady().then(() => {
   // Both Ask surfaces share saved conversations and the same recording-first model queue.
   const conversations = hookConversations({
     store, library, indexer, embedder, queue, model,
+    agentEnabled: () => agentEnabled(process.env.YOGURT_ASK_AGENT === '1' || loadSettings(settingsFile).askAgent === true,
+      bundledCatalog.models.find(m => m.builds.some(b => basename(setup.notesPath() ?? '') === b.url.split('/').pop()))?.id),
     send: (v) => {
       win?.webContents.send('conversations:changed', v)
       if (v.chips.length === 1 && v.chips[0].kind === 'meeting') win?.webContents.send('chat:changed', { ...v, meetingId: v.chips[0].id })

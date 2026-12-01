@@ -950,5 +950,17 @@
   "Battery, live transcript": "البطارية، التفريغ المباشر",
   "Yogurt needs Local Network access": "يحتاج Yogurt إلى الوصول إلى الشبكة المحلية",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "اسمح لـ Yogurt بالوصول في إعدادات الشبكة المحلية. إذا لم يظهر في القائمة، فأعد تشغيل Yogurt.",
-  "Open Privacy & Security settings": "فتح إعدادات الخصوصية والأمان"
+  "Open Privacy & Security settings": "فتح إعدادات الخصوصية والأمان",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "لا يستطيع iPhone رؤية هذا الكمبيوتر. اسمح لـ Yogurt بالشبكة المحلية في إعدادات النظام ← الخصوصية والأمن.",
+  "Found {count} meetings.": "تم العثور على {count} من الاجتماعات.",
+  "Read the summary of {title}.": "تمت قراءة ملخص {title}.",
+  "Read part of the transcript of {title}.": "تمت قراءة جزء من نص {title}.",
+  "Searched for “{query}” and found {count} meetings.": "تم البحث عن «{query}» والعثور على {count} من الاجتماعات.",
+  "Searched by meaning and found {count} meetings.": "تم البحث حسب المعنى والعثور على {count} من الاجتماعات.",
+  "Answering from what was found.": "تجري الإجابة بناءً على ما تم العثور عليه.",
+  "That search could not finish.": "تعذر إكمال ذلك البحث.",
+  "Looked through your meetings.": "تمت مراجعة اجتماعاتك.",
+  "Which {title} meeting do you mean, {dates}?": "أي اجتماع {title} تقصد، {dates}؟",
+  "another date": "تاريخ آخر",
+  "Which meeting do you mean?": "أي اجتماع تقصد؟"
 }

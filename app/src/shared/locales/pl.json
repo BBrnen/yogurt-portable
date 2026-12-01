@@ -926,5 +926,32 @@
   "Battery, live transcript": "bateria, transkrypcja na żywo",
   "Yogurt needs Local Network access": "Yogurt potrzebuje dostępu do sieci lokalnej",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Zezwól na dostęp aplikacji Yogurt w ustawieniach sieci lokalnej. Jeśli nie ma jej na liście, uruchom Yogurt ponownie.",
-  "Open Privacy & Security settings": "Otwórz ustawienia prywatności i ochrony"
+  "Open Privacy & Security settings": "Otwórz ustawienia prywatności i ochrony",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Twój iPhone nie widzi tego komputera. Zezwól Yogurtowi na sieć lokalną w Ustawieniach systemowych → Prywatność i ochrona.",
+  "Found {count} meetings.": {
+    "one": "Znaleziono {count} spotkanie.",
+    "other": "Znaleziono {count} spotkań.",
+    "few": "Znaleziono {count} spotkania.",
+    "many": "Znaleziono {count} spotkań."
+  },
+  "Read the summary of {title}.": "Przeczytano podsumowanie {title}.",
+  "Read part of the transcript of {title}.": "Przeczytano część transkrypcji {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Wyszukiwanie „{query}” znalazło {count} spotkanie.",
+    "other": "Wyszukiwanie „{query}” znalazło {count} spotkań.",
+    "few": "Wyszukiwanie „{query}” znalazło {count} spotkania.",
+    "many": "Wyszukiwanie „{query}” znalazło {count} spotkań."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Wyszukiwanie według znaczenia znalazło {count} spotkanie.",
+    "other": "Wyszukiwanie według znaczenia znalazło {count} spotkań.",
+    "few": "Wyszukiwanie według znaczenia znalazło {count} spotkania.",
+    "many": "Wyszukiwanie według znaczenia znalazło {count} spotkań."
+  },
+  "Answering from what was found.": "Odpowiedź powstaje na podstawie znalezionych informacji.",
+  "That search could not finish.": "Nie udało się ukończyć tego wyszukiwania.",
+  "Looked through your meetings.": "Przejrzano Twoje spotkania.",
+  "Which {title} meeting do you mean, {dates}?": "Które spotkanie {title} masz na myśli, {dates}?",
+  "another date": "inna data",
+  "Which meeting do you mean?": "Które spotkanie masz na myśli?"
 }

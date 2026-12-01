@@ -838,5 +838,17 @@
   "Battery, live transcript": "電池、即時轉錄",
   "Yogurt needs Local Network access": "Yogurt 需要區域網路存取權限",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "請在區域網路設定中允許 Yogurt 存取。如果清單中沒有 Yogurt，請重新啟動 Yogurt。",
-  "Open Privacy & Security settings": "開啟隱私權與安全性設定"
+  "Open Privacy & Security settings": "開啟隱私權與安全性設定",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "你的 iPhone 看不到這台電腦。請在「系統設定」→「隱私權與安全性」中允許 Yogurt 使用本地網路。",
+  "Found {count} meetings.": "找到了 {count} 場會議。",
+  "Read the summary of {title}.": "已閱讀《{title}》的摘要。",
+  "Read part of the transcript of {title}.": "已閱讀《{title}》的部分逐字稿。",
+  "Searched for “{query}” and found {count} meetings.": "搜尋「{query}」後找到了 {count} 場會議。",
+  "Searched by meaning and found {count} meetings.": "按含義搜尋後找到了 {count} 場會議。",
+  "Answering from what was found.": "正在根據找到的內容回答。",
+  "That search could not finish.": "未能完成這次搜尋。",
+  "Looked through your meetings.": "已查看你的會議。",
+  "Which {title} meeting do you mean, {dates}?": "你指的是哪次 {title} 會議，{dates}？",
+  "another date": "其他日期",
+  "Which meeting do you mean?": "你指的是哪場會議？"
 }

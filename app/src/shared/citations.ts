@@ -17,12 +17,19 @@ const numbers = (run: string) => [...run.matchAll(CITE)].flatMap((m) => m[1].spl
 /** the source numbers an answer cites, in order, each once */
 export const citedIn = (answer: string): number[] => [...new Set(numbers(answer))]
 
+/** Repair only the model's literal n prefix when the referenced source exists. */
+export function normalizeCitations(answer: string, sources: Array<{ n: number }>): string {
+  const known = new Set(sources.map(s => s.n))
+  return answer.replace(/\[n(\d+)\]/g, (mark, n: string) => known.has(Number(n)) ? `[${n}]` : mark)
+}
+
 /**
  * The answer with each run of citations as one: numbers that were never given out (a small model sometimes makes one
  * up), a meeting cited once however many of its parts were (its first part wins), and a pile naming most of the
  * meetings dropped (a small model cites everything it was given, even when it says nothing there answers).
  */
 export function tidyCitations(answer: string, sources: Array<{ n: number; meetingId: string }>): string {
+  answer = normalizeCitations(answer, sources)
   const meetingOf = new Map(sources.map((s) => [s.n, s.meetingId]))
   const meetings = new Set(meetingOf.values()).size
   return answer.replace(RUN, (run) => {

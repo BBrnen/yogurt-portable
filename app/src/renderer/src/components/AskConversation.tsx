@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Check, Ellipsis, Maximize2, Square, X, Copy } from 
 import { attachContext, mentionAt, type ContextTarget } from '../../../shared/askContext'
 import type { AskStep, ConversationTurn, ConversationView, LibrarySource } from '../../../shared/types'
 import { moreItems, t } from '../../../shared/i18n'
+import { agentStepText } from '../../../shared/askAgent'
 import { stepText, STEP_EVERY_MS } from '../../../shared/askStep'
 import { dayLabel } from '../dates'
 import { useSmoothText } from '../useSmoothText'
@@ -391,6 +392,8 @@ function Turn({ turn, chat, panel, showCopy, onSource, onRetry, retryDisabled }:
     {(turn.status === 'waiting' || live && !answer) && (chat.waitsForModel && turn.status === 'waiting'
       ? <NotesModelWait downloading={percent => <p role="status" className="text-sm text-muted">{t("Your question is waiting for Yogurt's AI to download.")} <span className="whitespace-nowrap">{percent}</span></p>}><p role="status" className="text-sm text-muted">{t('Getting ready to answer. Yogurt is still setting up.')}</p></NotesModelWait>
       : <p className="chat-progress" role="status">{chat.waitsForMeeting && turn.status === 'waiting' ? t('Yogurt will answer once the meeting ends.') : <><ThinkingDots /><StepText step={turn.status === 'waiting' ? undefined : turn.step} /></>}</p>)}
+    {!!turn.steps?.length && (live ? <ol className="text-xs text-muted" aria-live="polite">{turn.steps.map((step, i) => <li key={i}>{agentStepText(step)}</li>)}</ol>
+      : <details className="text-xs text-muted"><summary className="cursor-pointer py-1">{t('Looked through your meetings.')}</summary><ol>{turn.steps.map((step, i) => <li key={i}>{agentStepText(step)}</li>)}</ol></details>)}
     {answer && <div data-testid={`${prefix}-answer`} dir="auto" data-streaming={live || undefined} className={`note-prose chat-answer${live ? ' stream-caret' : ''}`}><AnswerText md={answer} live={live} sources={turn.sources} onSource={onSource} /></div>}
     {answer && !live && <div className="chat-answer-actions"><button className="text-action chat-copy-action" data-testid="chat-copy-answer" aria-label={copied ? t('Copied') : t('Copy answer')} onClick={() => {
       void navigator.clipboard.writeText(turn.answer).then(() => { setCopied(true); setFailed(false) }).catch(() => setFailed(true))

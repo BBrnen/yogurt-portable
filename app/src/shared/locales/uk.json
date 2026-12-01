@@ -918,5 +918,32 @@
   "Battery, live transcript": "батарея, розшифровка наживо",
   "Yogurt needs Local Network access": "Yogurt потрібен доступ до локальної мережі",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Дозвольте доступ для Yogurt у параметрах локальної мережі. Якщо програми немає в списку, перезапустіть Yogurt.",
-  "Open Privacy & Security settings": "Відкрити параметри приватності й безпеки"
+  "Open Privacy & Security settings": "Відкрити параметри приватності й безпеки",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhone не бачить цей комп’ютер. Дозвольте Yogurt доступ до локальної мережі в Системних параметрах → Приватність і безпека.",
+  "Found {count} meetings.": {
+    "one": "Знайдено {count} зустріч.",
+    "other": "Знайдено {count} зустрічей.",
+    "few": "Знайдено {count} зустрічі.",
+    "many": "Знайдено {count} зустрічей."
+  },
+  "Read the summary of {title}.": "Прочитано підсумок зустрічі {title}.",
+  "Read part of the transcript of {title}.": "Прочитано частину розшифровки зустрічі {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "За запитом «{query}» знайдено {count} зустріч.",
+    "other": "За запитом «{query}» знайдено {count} зустрічей.",
+    "few": "За запитом «{query}» знайдено {count} зустрічі.",
+    "many": "За запитом «{query}» знайдено {count} зустрічей."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "За змістом знайдено {count} зустріч.",
+    "other": "За змістом знайдено {count} зустрічей.",
+    "few": "За змістом знайдено {count} зустрічі.",
+    "many": "За змістом знайдено {count} зустрічей."
+  },
+  "Answering from what was found.": "Відповідь складається за знайденими даними.",
+  "That search could not finish.": "Не вдалося завершити цей пошук.",
+  "Looked through your meetings.": "Ваші зустрічі переглянуто.",
+  "Which {title} meeting do you mean, {dates}?": "Яку зустріч {title} ви маєте на увазі, {dates}?",
+  "another date": "інша дата",
+  "Which meeting do you mean?": "Яку зустріч ви маєте на увазі?"
 }

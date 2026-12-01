@@ -11,6 +11,8 @@ import { retrieve, type Item } from './retrieve'
 import { withoutPreamble } from '../../shared/answerPreamble'
 import { byMeeting, libraryPrompt, type History } from './prompt'
 import { citedIn, tidyCitations } from '../../shared/citations'
+import { runAgent } from './agent'
+import { createAskTools } from './agentTools'
 import { attachContext } from '../../shared/askContext'
 
 /** room kept for the tokenizer guessing low */
@@ -28,7 +30,7 @@ export const titleOf = (q: string) => {
 }
 
 type Deps = {
-  store: Pick<Store, 'meeting' | 'notes' | 'segments' | 'segmentHits' | 'speakerOrder'>; library: Library; indexer: Pick<Indexer, 'ensure' | 'vectors'>; embedder: Pick<Embedder, 'query' | 'ready'>
+  store: Pick<Store, 'meeting' | 'notes' | 'segments' | 'segmentHits' | 'speakerOrder' | 'search' | 'folders' | 'folderMeetingIds'>; library: Library; indexer: Pick<Indexer, 'ensure' | 'vectors'>; embedder: Pick<Embedder, 'query' | 'ready'>
   queue: Pick<Queue, 'enqueue'>; model: Pick<NotesModel, 'llm'> & Partial<Pick<NotesModel, 'needsLoad'>>
   send: (v: ConversationView) => void
   sendList: (l: ConversationSummary[]) => void
@@ -38,6 +40,8 @@ type Deps = {
   waitsForModel: () => boolean
   /** reading a meeting in ahead of a question is fine now (no recording that needs the room) */
   warmAllowed?: () => boolean
+  onAgentRead?: (trace: import('./agent').AgentReadTrace) => void
+  agentEnabled?: () => boolean
   now?: () => number
 }
 
@@ -55,7 +59,7 @@ export function hookConversations(p: Deps) {
     if (!list) {
       // Only a question that was waiting for the download resumes after a restart.
       list = p.library.turns(id)
-        .map((t) => ({ id: t.id, question: t.question, answer: t.answer, scope: t.scope, status: t.waitingModel ? 'waiting' as const : t.stopped || !t.answer ? 'stopped' as const : 'done' as const, sources: t.sources }))
+        .map((t) => ({ id: t.id, question: t.question, answer: t.answer, scope: t.scope, steps: t.steps, status: t.waitingModel ? 'waiting' as const : t.stopped || !t.answer ? 'stopped' as const : 'done' as const, sources: t.sources }))
       open.set(id, list)
     }
     return list
@@ -115,7 +119,8 @@ export function hookConversations(p: Deps) {
     if (waitsForTranscript(chips)) return { id: cid, done: Promise.resolve(), waitsForTranscript: true }
     if (!conversation.title) p.library.renameConversation(cid, titleOf(question))
     const scope = p.library.scope(chips) ?? o.scope
-    const single = singleOf(chips)
+    const agent = p.agentEnabled?.() === true
+    const single = agent ? undefined : singleOf(chips)
     const all = turns(cid)
     // asking again after a failure replaces the failed turn
     while (all.at(-1)?.status === 'failed') all.pop()
@@ -132,7 +137,7 @@ export function hookConversations(p: Deps) {
     push(cid)
 
     let timer: NodeJS.Timeout | undefined, last = 0, over = false
-    const flush = () => { timer = undefined; last = Date.now(); if (!over) push(cid) }
+    const flush = () => { if (timer) clearTimeout(timer); timer = undefined; last = Date.now(); if (!over) push(cid) }
     const later = () => {
       // a stopped job can still be finishing in the queue: the turn is settled, nothing more to show
       if (timer || over) return
@@ -145,7 +150,7 @@ export function hookConversations(p: Deps) {
         signal: ac.signal,
         onStart: () => { p.library.startTurn(turn.id); turn.status = 'answering'; later() },
         onStep: (step) => { turn.step = step; later() },
-        onRestart: () => { written = ''; completed = undefined; turn.answer = ''; turn.status = 'waiting'; turn.step = undefined; later() },
+        onRestart: () => { written = ''; completed = undefined; turn.answer = ''; turn.status = 'waiting'; turn.step = undefined; turn.steps = undefined; later() },
         onComplete: answer => { completed = answer },
       })) { written += text; turn.answer = withoutPreamble(written, { streaming: true }); later() }
     })() : p.queue.enqueue(async (stop) => {
@@ -154,6 +159,25 @@ export function hookConversations(p: Deps) {
       p.library.startTurn(turn.id)
       turn.status = 'answering'; turn.step = { kind: 'searching' }; later()
       try {
+        if (agent) {
+          if (p.model.needsLoad?.()) { turn.step = { kind: 'loading' }; later() }
+          const llm = await p.model.llm(signal)
+          if (!llm.agent) throw new Error('Agent model unavailable')
+          turn.steps = []; turn.step = { kind: 'loading' }
+          const got = await runAgent({
+            tools: createAskTools(p, { now: now(), scope }),
+            model: { contextSize: llm.contextSize, count: llm.count, turn: llm.agent },
+            question, history, follow: followOn(done.at(-1)), now: now(), signal,
+            onRead: p.onAgentRead,
+            onStep: step => { turn.steps = [...(turn.steps ?? []), step]; flush() },
+            onSources: sources => { turn.sources = sources; later() },
+            onReset: () => { written = ''; turn.answer = ''; later() },
+            onToken: text => { written += text; turn.answer = withoutPreamble(written, { streaming: true }); later() },
+          })
+          completed = got.answer
+          if (got.timedOut) ac.abort()
+          return
+        }
         const got = await retrieve(p, question, { now: now(), scope, context: done.at(-1)?.question, follow: followOn(done.at(-1)) })
         if (p.model.needsLoad?.()) { turn.step = { kind: 'loading' }; later() }
         const llm = await p.model.llm(signal)
@@ -186,7 +210,7 @@ export function hookConversations(p: Deps) {
         if (!signal.aborted) completed = answer
       } finally {
         // stopped by the queue alone (a recording needs the room): it starts over later, so what was written goes
-        if (stop.aborted && !ac.signal.aborted) { written = ''; completed = undefined; turn.answer = ''; turn.sources = []; turn.status = 'waiting'; turn.step = undefined; later() }
+        if (stop.aborted && !ac.signal.aborted) { written = ''; completed = undefined; turn.answer = ''; turn.sources = []; turn.status = 'waiting'; turn.step = undefined; turn.steps = undefined; later() }
       }
     }, 'chat')
     // a stop ends it at once, even while it still waits in the queue (the job then does nothing when its turn comes)
@@ -200,7 +224,7 @@ export function hookConversations(p: Deps) {
         turn.status = ac.signal.aborted ? 'stopped' : 'done'
         turn.step = undefined
         const cited = new Set(citedIn(turn.answer))
-        p.library.setTurn(turn.id, turn.answer, turn.status === 'stopped', turn.sources.filter((s) => cited.has(s.n)))
+        p.library.setTurn(turn.id, turn.answer, turn.status === 'stopped', turn.sources.filter((s) => cited.has(s.n)), turn.steps)
       } catch (e) {
         console.error('answering a question across meetings failed', e)
         turn.status = 'failed'
@@ -238,6 +262,7 @@ export function hookConversations(p: Deps) {
      */
     warm(id: string) {
       const c = p.library.conversation(id)
+      if (p.agentEnabled?.()) return
       if (!c || p.waitsForModel() || p.waitsForMeeting() || p.warmAllowed?.() === false) return
       const single = singleOf(attachContext(c.chips, c.draftChips))
       if (!single || p.store.meeting(single)?.transcriptionDeferred || now() - (warmed.get(single) ?? -Infinity) < WARM_AGAIN_MS) return

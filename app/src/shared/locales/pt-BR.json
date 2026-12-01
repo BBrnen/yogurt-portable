@@ -904,5 +904,26 @@
   "Battery, live transcript": "bateria, transcrição ao vivo",
   "Yogurt needs Local Network access": "O Yogurt precisa de acesso à Rede Local",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Permita o Yogurt nos ajustes de Rede Local. Se ele não estiver na lista, reinicie o Yogurt.",
-  "Open Privacy & Security settings": "Abrir ajustes de Privacidade e Segurança"
+  "Open Privacy & Security settings": "Abrir ajustes de Privacidade e Segurança",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Seu iPhone não vê este computador. Permita a Rede Local para o Yogurt em Ajustes do Sistema → Privacidade e Segurança.",
+  "Found {count} meetings.": {
+    "one": "Foi encontrada {count} reunião.",
+    "other": "Foram encontradas {count} reuniões."
+  },
+  "Read the summary of {title}.": "O resumo de {title} foi lido.",
+  "Read part of the transcript of {title}.": "Parte da transcrição de {title} foi lida.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "A busca por “{query}” encontrou {count} reunião.",
+    "other": "A busca por “{query}” encontrou {count} reuniões."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "A busca por significado encontrou {count} reunião.",
+    "other": "A busca por significado encontrou {count} reuniões."
+  },
+  "Answering from what was found.": "A resposta usa o que foi encontrado.",
+  "That search could not finish.": "Não foi possível concluir essa busca.",
+  "Looked through your meetings.": "Suas reuniões foram consultadas.",
+  "Which {title} meeting do you mean, {dates}?": "Qual reunião {title} você quer dizer, {dates}?",
+  "another date": "outra data",
+  "Which meeting do you mean?": "A qual reunião você se refere?"
 }

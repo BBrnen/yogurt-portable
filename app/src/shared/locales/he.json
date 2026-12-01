@@ -898,5 +898,26 @@
   "Battery, live transcript": "סוללה, תמלול חי",
   "Yogurt needs Local Network access": "ל־Yogurt נדרשת גישה לרשת המקומית",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "יש לאפשר גישה ל־Yogurt בהגדרות הרשת המקומית. אם האפליקציה לא מופיעה ברשימה, יש להפעיל את Yogurt מחדש.",
-  "Open Privacy & Security settings": "פתיחת הגדרות פרטיות ואבטחה"
+  "Open Privacy & Security settings": "פתיחת הגדרות פרטיות ואבטחה",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "ה-iPhone לא רואה את המחשב הזה. אפשרו ל-Yogurt גישה לרשת המקומית בהגדרות המערכת ← פרטיות ואבטחה.",
+  "Found {count} meetings.": {
+    "one": "נמצאה {count} פגישה.",
+    "other": "נמצאו {count} פגישות."
+  },
+  "Read the summary of {title}.": "נקרא הסיכום של {title}.",
+  "Read part of the transcript of {title}.": "נקרא חלק מהתמלול של {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "בחיפוש „{query}” נמצאה {count} פגישה.",
+    "other": "בחיפוש „{query}” נמצאו {count} פגישות."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "בחיפוש לפי משמעות נמצאה {count} פגישה.",
+    "other": "בחיפוש לפי משמעות נמצאו {count} פגישות."
+  },
+  "Answering from what was found.": "התשובה נכתבת על סמך מה שנמצא.",
+  "That search could not finish.": "לא ניתן היה להשלים את החיפוש הזה.",
+  "Looked through your meetings.": "הפגישות שלך נבדקו.",
+  "Which {title} meeting do you mean, {dates}?": "לאיזו פגישת {title} התכוונת, {dates}?",
+  "another date": "תאריך אחר",
+  "Which meeting do you mean?": "לאיזו פגישה התכוונת?"
 }

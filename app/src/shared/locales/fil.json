@@ -886,5 +886,17 @@
   "Battery, live transcript": "baterya, live na transcript",
   "Yogurt needs Local Network access": "Kailangan ng Yogurt ng access sa lokal na network",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Payagan ang Yogurt sa mga setting ng Lokal na Network. Kung wala ito sa listahan, i-restart ang Yogurt.",
-  "Open Privacy & Security settings": "Buksan ang mga setting ng Privacy at Seguridad"
+  "Open Privacy & Security settings": "Buksan ang mga setting ng Privacy at Seguridad",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Hindi makita ng iPhone mo ang computer na ito. Payagan ang Local Network para sa Yogurt sa System Settings → Privacy & Security.",
+  "Found {count} meetings.": "Nakahanap ng {count} pulong.",
+  "Read the summary of {title}.": "Nabasa ang buod ng {title}.",
+  "Read part of the transcript of {title}.": "Nabasa ang bahagi ng transcript ng {title}.",
+  "Searched for “{query}” and found {count} meetings.": "Hinanap ang “{query}” at nakahanap ng {count} pulong.",
+  "Searched by meaning and found {count} meetings.": "Naghanap ayon sa kahulugan at nakahanap ng {count} pulong.",
+  "Answering from what was found.": "Sumasagot batay sa mga nahanap.",
+  "That search could not finish.": "Hindi natapos ang paghahanap na iyon.",
+  "Looked through your meetings.": "Nasuri ang mga pulong mo.",
+  "Which {title} meeting do you mean, {dates}?": "Aling pulong na {title} ang tinutukoy mo, {dates}?",
+  "another date": "ibang petsa",
+  "Which meeting do you mean?": "Aling pulong ang tinutukoy mo?"
 }

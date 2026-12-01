@@ -886,5 +886,26 @@
   "Battery, live transcript": "batteri, livetranskription",
   "Yogurt needs Local Network access": "Yogurt behöver åtkomst till det lokala nätverket",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Tillåt Yogurt i inställningarna för Lokalt nätverk. Starta om Yogurt om appen inte finns i listan.",
-  "Open Privacy & Security settings": "Öppna inställningar för Integritet och säkerhet"
+  "Open Privacy & Security settings": "Öppna inställningar för Integritet och säkerhet",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "Din iPhone ser inte den här datorn. Tillåt lokalt nätverk för Yogurt i Systeminställningar → Integritet och säkerhet.",
+  "Found {count} meetings.": {
+    "one": "Hittade {count} möte.",
+    "other": "Hittade {count} möten."
+  },
+  "Read the summary of {title}.": "Läste sammanfattningen av {title}.",
+  "Read part of the transcript of {title}.": "Läste en del av transkriptionen av {title}.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Sökte efter ”{query}” och hittade {count} möte.",
+    "other": "Sökte efter ”{query}” och hittade {count} möten."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Sökte efter betydelse och hittade {count} möte.",
+    "other": "Sökte efter betydelse och hittade {count} möten."
+  },
+  "Answering from what was found.": "Svarar utifrån det som hittades.",
+  "That search could not finish.": "Sökningen kunde inte slutföras.",
+  "Looked through your meetings.": "Gick igenom dina möten.",
+  "Which {title} meeting do you mean, {dates}?": "Vilket {title}-möte menar du, {dates}?",
+  "another date": "ett annat datum",
+  "Which meeting do you mean?": "Vilket möte menar du?"
 }

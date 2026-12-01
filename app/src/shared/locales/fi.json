@@ -892,5 +892,26 @@
   "Battery, live transcript": "akku, reaaliaikainen litterointi",
   "Yogurt needs Local Network access": "Yogurt tarvitsee pääsyn lähiverkkoon",
   "Allow Yogurt in Local Network settings. If it isn’t listed, restart Yogurt.": "Salli Yogurt lähiverkon asetuksissa. Jos se ei ole luettelossa, käynnistä Yogurt uudelleen.",
-  "Open Privacy & Security settings": "Avaa tietosuojan ja suojauksen asetukset"
+  "Open Privacy & Security settings": "Avaa tietosuojan ja suojauksen asetukset",
+  "Your iPhone can't see this computer. Allow Local Network for Yogurt in System Settings → Privacy & Security.": "iPhonesi ei näe tätä tietokonetta. Salli Yogurtille paikallisverkko kohdassa Järjestelmäasetukset → Tietosuoja ja turvallisuus.",
+  "Found {count} meetings.": {
+    "one": "Löytyi {count} kokous.",
+    "other": "Löytyi {count} kokousta."
+  },
+  "Read the summary of {title}.": "Luettiin kokouksen {title} yhteenveto.",
+  "Read part of the transcript of {title}.": "Luettiin osa kokouksen {title} litteroinnista.",
+  "Searched for “{query}” and found {count} meetings.": {
+    "one": "Haettiin sanoja ”{query}” ja löytyi {count} kokous.",
+    "other": "Haettiin sanoja ”{query}” ja löytyi {count} kokousta."
+  },
+  "Searched by meaning and found {count} meetings.": {
+    "one": "Haettiin merkityksen perusteella ja löytyi {count} kokous.",
+    "other": "Haettiin merkityksen perusteella ja löytyi {count} kokousta."
+  },
+  "Answering from what was found.": "Vastausta laaditaan löydettyjen tietojen perusteella.",
+  "That search could not finish.": "Hakua ei voitu suorittaa loppuun.",
+  "Looked through your meetings.": "Kokouksesi käytiin läpi.",
+  "Which {title} meeting do you mean, {dates}?": "Mitä {title}-kokousta tarkoitat, {dates}?",
+  "another date": "jokin muu päivä",
+  "Which meeting do you mean?": "Mitä kokousta tarkoitat?"
 }
