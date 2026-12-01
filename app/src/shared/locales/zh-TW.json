@@ -874,5 +874,11 @@
   "Waiting to download": "等待下載",
   "Ready": "已就緒",
   "Couldn't download": "下載失敗",
-  "Tells speakers apart after a meeting.": "會議結束後區分發言者。"
+  "Tells speakers apart after a meeting.": "會議結束後區分發言者。",
+  "Announcements": "公告",
+  "Dismiss {title}": "關閉{title}",
+  "Imported": "已匯入",
+  "Use Granola?": "在用 Granola？",
+  "Connect Granola to bring your meetings into Yogurt.": "連結 Granola，將你的會議匯入 Yogurt。",
+  "Import now": "立即匯入"
 }

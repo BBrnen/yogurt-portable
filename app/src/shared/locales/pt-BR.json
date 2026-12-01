@@ -940,5 +940,11 @@
   "Waiting to download": "Aguardando download",
   "Ready": "Pronto",
   "Couldn't download": "Falha no download",
-  "Tells speakers apart after a meeting.": "Diferencia quem fala depois de uma reunião."
+  "Tells speakers apart after a meeting.": "Diferencia quem fala depois de uma reunião.",
+  "Announcements": "Anúncios",
+  "Dismiss {title}": "Dispensar {title}",
+  "Imported": "Importado",
+  "Use Granola?": "Usa o Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Conecte o Granola para trazer suas reuniões para o Yogurt.",
+  "Import now": "Importar agora"
 }

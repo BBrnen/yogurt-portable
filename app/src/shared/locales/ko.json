@@ -874,5 +874,11 @@
   "Waiting to download": "다운로드 대기 중",
   "Ready": "준비됨",
   "Couldn't download": "다운로드 실패",
-  "Tells speakers apart after a meeting.": "회의가 끝나면 화자를 구분합니다."
+  "Tells speakers apart after a meeting.": "회의가 끝나면 화자를 구분합니다.",
+  "Announcements": "공지",
+  "Dismiss {title}": "{title} 닫기",
+  "Imported": "가져옴",
+  "Use Granola?": "Granola를 쓰시나요?",
+  "Connect Granola to bring your meetings into Yogurt.": "Granola를 연결해 회의를 Yogurt로 가져오세요.",
+  "Import now": "지금 가져오기"
 }

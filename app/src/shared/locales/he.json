@@ -934,5 +934,11 @@
   "Waiting to download": "ממתין להורדה",
   "Ready": "מוכן",
   "Couldn't download": "ההורדה נכשלה",
-  "Tells speakers apart after a meeting.": "מבחין בין הדוברים אחרי פגישה."
+  "Tells speakers apart after a meeting.": "מבחין בין הדוברים אחרי פגישה.",
+  "Announcements": "הודעות",
+  "Dismiss {title}": "סגירת {title}",
+  "Imported": "יובא",
+  "Use Granola?": "משתמשים ב-Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "חברו את Granola כדי לייבא את הפגישות שלכם ל-Yogurt.",
+  "Import now": "ייבוא עכשיו"
 }

@@ -9,19 +9,31 @@ test('Granola offers a local CSV import and remembers the result', async ({}, in
   } })
   try {
     const page = await app.firstWindow()
-    const prompt = page.getByRole('region', { name: 'Bring your notes from Granola' })
+    const prompt = page.getByRole('article', { name: 'Use Granola?', exact: true })
     const settings = page.getByTestId('import-settings')
     const result = settings.locator('.granola-result').getByRole('status')
     for (const width of [1100, 720]) {
+      await page.evaluate(() => window.yogurt.nav.go('/meetings'))
+      await expect(page.getByTestId('home')).toBeVisible()
       await page.setViewportSize({ width, height: width === 720 ? 520 : 760 })
       for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme })
         await page.evaluate(() => window.yogurt.nav.go('/meetings'))
-        await expect(prompt).toBeInViewport()
+        if (width === 720) {
+          await expect(page.locator('#workspace-sidebar')).toHaveAttribute('aria-hidden', 'true')
+          await expect(prompt).toHaveCount(0)
+          await expect(page.getByRole('article', { name: 'Use Granola?', exact: true, includeHidden: true })).not.toBeInViewport()
+        } else {
+          await expect(prompt).toBeInViewport()
+        }
         await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
         await expect.poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(theme === 'dark')
         await page.screenshot({ path: info.outputPath('granola-card-' + width + '-' + theme + '.png') })
-        await prompt.getByRole('button', { name: 'Import notes' }).click()
+        // The sidebar collapses when Meetings narrows below 900px.
+        if (width === 720) await page.evaluate(() => window.yogurt.nav.go('/settings/import'))
+        else await prompt.getByRole('button', { name: 'Import now', exact: true }).click()
+        await expect(settings.getByRole('heading', { name: 'Import', exact: true })).toBeInViewport()
+        await expect(settings.getByRole('button', { name: 'Granola', exact: true })).toHaveAttribute('aria-expanded', 'true')
         await expect(settings.getByRole('button', {name:'Connect Granola'})).toBeInViewport()
         await expect(settings.getByRole('button', {name:'Connect Granola'})).toBeEnabled()
         await expect(settings.getByRole('radio', {name:'Connect', exact:true})).toBeChecked()
@@ -47,7 +59,7 @@ test('Granola offers a local CSV import and remembers the result', async ({}, in
     await expect(result).toContainText('1 was already here.')
     await page.evaluate(() => window.yogurt.nav.go('/meetings'))
     await expect(page.getByTestId('past-note').filter({ hasText: 'Paper samples' })).toBeVisible()
-    await expect(prompt).toHaveCount(0)
+    await expect(page.getByRole('article', {name:'Use Granola?', exact:true, includeHidden:true})).toHaveCount(0)
   } finally { await app.close() }
 })
 
@@ -78,7 +90,7 @@ for (const action of ['skip','csv'] as const) test('optional first-run Granola s
       await step.getByRole('button', {name:'Continue'}).click()
     }
     await expect(page.getByTestId('home')).toBeVisible({timeout:15_000})
-    await expect(page.getByRole('region', {name:'Bring your notes from Granola'})).toHaveCount(0)
+    await expect(page.getByRole('article', {name:'Use Granola?', exact:true, includeHidden:true})).toHaveCount(0)
     await page.evaluate(() => window.yogurt.nav.go('/settings/import'))
     const settings = page.getByTestId('import-settings')
     const result = settings.locator('.granola-result').getByRole('status')

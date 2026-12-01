@@ -954,5 +954,11 @@
   "Waiting to download": "Очікування завантаження",
   "Ready": "Готово",
   "Couldn't download": "Не вдалося завантажити",
-  "Tells speakers apart after a meeting.": "Розрізняє мовців після зустрічі."
+  "Tells speakers apart after a meeting.": "Розрізняє мовців після зустрічі.",
+  "Announcements": "Оголошення",
+  "Dismiss {title}": "Закрити {title}",
+  "Imported": "Імпортовано",
+  "Use Granola?": "Користуєтеся Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Під’єднайте Granola, щоб перенести зустрічі до Yogurt.",
+  "Import now": "Імпортувати зараз"
 }

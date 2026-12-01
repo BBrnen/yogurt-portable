@@ -874,5 +874,11 @@
   "Waiting to download": "ダウンロード待ち",
   "Ready": "準備完了",
   "Couldn't download": "ダウンロードできませんでした",
-  "Tells speakers apart after a meeting.": "会議のあとに話者を区別します。"
+  "Tells speakers apart after a meeting.": "会議のあとに話者を区別します。",
+  "Announcements": "お知らせ",
+  "Dismiss {title}": "{title}を閉じる",
+  "Imported": "インポート済み",
+  "Use Granola?": "Granola をお使いですか？",
+  "Connect Granola to bring your meetings into Yogurt.": "Granola を連携して、ミーティングを Yogurt に取り込みましょう。",
+  "Import now": "今すぐインポート"
 }

@@ -922,5 +922,11 @@
   "Waiting to download": "Naghihintay ng download",
   "Ready": "Handa na",
   "Couldn't download": "Hindi ma-download",
-  "Tells speakers apart after a meeting.": "Kinikilala kung sino ang nagsasalita pagkatapos ng meeting."
+  "Tells speakers apart after a meeting.": "Kinikilala kung sino ang nagsasalita pagkatapos ng meeting.",
+  "Announcements": "Mga anunsyo",
+  "Dismiss {title}": "Isara ang {title}",
+  "Imported": "Na-import",
+  "Use Granola?": "Gumagamit ng Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Ikonekta ang Granola para dalhin ang mga meeting mo sa Yogurt.",
+  "Import now": "I-import ngayon"
 }

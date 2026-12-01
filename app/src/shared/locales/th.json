@@ -874,5 +874,11 @@
   "Waiting to download": "รอดาวน์โหลด",
   "Ready": "พร้อมแล้ว",
   "Couldn't download": "ดาวน์โหลดไม่สำเร็จ",
-  "Tells speakers apart after a meeting.": "แยกแยะผู้พูดหลังการประชุม"
+  "Tells speakers apart after a meeting.": "แยกแยะผู้พูดหลังการประชุม",
+  "Announcements": "ประกาศ",
+  "Dismiss {title}": "ปิด {title}",
+  "Imported": "นำเข้าแล้ว",
+  "Use Granola?": "ใช้ Granola อยู่ไหม?",
+  "Connect Granola to bring your meetings into Yogurt.": "เชื่อมต่อ Granola เพื่อนำการประชุมของคุณมายัง Yogurt",
+  "Import now": "นำเข้าตอนนี้"
 }

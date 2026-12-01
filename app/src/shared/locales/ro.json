@@ -941,5 +941,11 @@
   "Waiting to download": "În așteptarea descărcării",
   "Ready": "Gata",
   "Couldn't download": "Descărcarea a eșuat",
-  "Tells speakers apart after a meeting.": "Deosebește vorbitorii după o întâlnire."
+  "Tells speakers apart after a meeting.": "Deosebește vorbitorii după o întâlnire.",
+  "Announcements": "Anunțuri",
+  "Dismiss {title}": "Închide {title}",
+  "Imported": "Importat",
+  "Use Granola?": "Folosești Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Conectează Granola pentru a aduce întâlnirile tale în Yogurt.",
+  "Import now": "Importă acum"
 }

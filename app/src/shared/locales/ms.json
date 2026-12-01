@@ -874,5 +874,11 @@
   "Waiting to download": "Menunggu muat turun",
   "Ready": "Sedia",
   "Couldn't download": "Muat turun gagal",
-  "Tells speakers apart after a meeting.": "Membezakan penutur selepas mesyuarat."
+  "Tells speakers apart after a meeting.": "Membezakan penutur selepas mesyuarat.",
+  "Announcements": "Pengumuman",
+  "Dismiss {title}": "Tutup {title}",
+  "Imported": "Diimport",
+  "Use Granola?": "Guna Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Sambungkan Granola untuk membawa mesyuarat anda ke Yogurt.",
+  "Import now": "Import sekarang"
 }
