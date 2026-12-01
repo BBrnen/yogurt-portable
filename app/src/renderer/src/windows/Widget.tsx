@@ -113,8 +113,8 @@ function Recording({ view }: { view: WidgetView }) {
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) hover.focus(false) }}
     onMouseMove={e => hover.pointer(e.clientX, e.clientY)}
     onMouseLeave={() => hover.pointer(-1, -1)}
-    aria-label={[t('Open {title}', { title: view.title }), muted && t('Mic off in Yogurt')].filter(Boolean).join('. ')} title={view.note?.text ?? t('Recording {title}', { title: view.title })}>
-    {hover.open && <MicToggle pill id={view.meetingId} state={view.micState} />}
+    aria-label={[t('Recording {title}', { title: view.title }), muted && t('Mic off in Yogurt')].filter(Boolean).join('. ')} title={view.note?.text ?? t('Recording {title}', { title: view.title })}>
+    <div className="widget-mic-control" inert={!hover.open}><MicToggle pill id={view.meetingId} state={view.micState} /></div>
     <Preview view={view} open={hover.open} />
   </RecordingPill>
 }
