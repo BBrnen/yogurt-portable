@@ -591,7 +591,7 @@ function AutoExport() {
             <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="ghost-btn">{t('Save them')}</button>
             <button data-testid="auto-export-earlier-skip" onClick={() => void answer(false)} className="ghost-btn">{t('Not now')}</button>
           </p>}
-          {earlier && !s.failed && <p data-testid="auto-export-earlier-status" className="settings-backup-status text-ink">
+          {earlier && !s.offerEarlier && !s.failed && <p data-testid="auto-export-earlier-status" className="settings-backup-status text-ink">
             {earlier === 'done'
               ? <span className="flex items-center gap-1.5"><Check size={14} aria-hidden="true" className="text-muted" />{t('Earlier meetings saved.')}</span>
               : t('Saving {done} of {total}…', { done: earlier.done, total: earlier.total || '…' })}

@@ -155,6 +155,8 @@ test('a copy of each meeting goes to a chosen folder, and earlier meetings on re
     await page.getByTestId('auto-export-audio-toggle').click()
     await expect(page.getByTestId('auto-export-audio-toggle')).toHaveAttribute('aria-checked', 'true')
     await expect(page.getByTestId('auto-export-earlier-save')).toBeVisible()
+    // the last answer's "saved" doesn't sit next to the new question
+    await expect(page.getByTestId('auto-export-earlier-status')).toHaveCount(0)
     await page.getByTestId('auto-export-toggle').click()
     await expect(page.getByTestId('auto-export-folder-row')).toHaveCount(0)
   } finally { await app.close() }
