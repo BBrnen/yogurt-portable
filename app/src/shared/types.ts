@@ -1,3 +1,4 @@
+import type { ModelInventory, RemoveModelResult } from './models'
 export type TranscriptionTiming = 'live' | 'after-call' | 'manual'
 export type SummaryTiming = 'after-call' | 'manual'
 import type { CompanionStatus } from './companion'
@@ -42,6 +43,10 @@ export type YogurtApi = {
   fake: boolean
   /** whether to show iPhone pairing in Settings */
   phone: boolean
+  models: {
+    list(): Promise<ModelInventory>
+    remove(id: string): Promise<RemoveModelResult>
+  }
   setup: {
     state(): Promise<SetupState>
     /** called with each change; returns the way to stop listening */

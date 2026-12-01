@@ -532,3 +532,9 @@ button.settings-row:focus-visible { --arrow-offset:2px;background-color:var(--ro
 .ob-import-list .ob-card-head { flex-wrap:wrap; }
 
 @container (max-width:500px) { .granola-methods { padding-inline:12px; } }
+
+.settings-models-heading { display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:32px 0 12px; }
+.settings-models-heading .settings-section-heading { margin:0; }
+.settings-model-size { font-variant-numeric:tabular-nums; }
+.settings-model-name { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.settings-model-row .settings-action { white-space:nowrap; }

@@ -13,6 +13,10 @@ const api: YogurtApi = {
   capabilities: capabilities(platformOf(process.platform, process.env)),
   fake: process.env.YOGURT_FAKE === '1',
   phone: phoneCompanionOn(process.env),
+  models: {
+    list: () => ipcRenderer.invoke('models:list'),
+    remove: id => ipcRenderer.invoke('models:remove', id),
+  },
   setup: {
     state: () => ipcRenderer.invoke('setup:state'),
     onState: (cb) => {
