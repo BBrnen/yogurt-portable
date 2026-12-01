@@ -78,7 +78,9 @@ type PromptInput = {
 export const transcriptHead = 'Here is the transcript of a meeting. Each line starts with who said it: "You" is the person who recorded it, a name is someone on the call, and "Them" is the other side of the call when no name is known. \"Audio\" is an uploaded recording with no identified speakers. What to do with it comes after it.\n<transcript>\n'
 
 /** the rule about people, for the notes and for answers about a meeting */
-export const peopleRule = '- People: use their names when known, and "You" for the person these notes are for. "Them" is not a name: write who they are in plain words ("the client", "the other person"), or leave out who said it. \"Audio\" labels an unidentified recording, not a person. Never make up a name.'
+/** unnamed: the transcript has lines from "Them". Said only then: a small model given the example words wrote "The other person" for someone whose every line carried her name (#36). */
+export const peopleRuleFor = (unnamed: boolean): string => `- People: use their names when known, and "You" for the person these notes are for.${unnamed ? ' "Them" is not a name: write who they are in plain words ("the client", "the other person"), or leave out who said it.' : ''} "Audio" labels an unidentified recording, not a person. Never make up a name.`
+export const peopleRule = peopleRuleFor(true)
 
 /** the one other person invited, when there is exactly one: "Them" is then that person */
 function onlyOther(attendees: Person[], me = ''): string | undefined {
@@ -115,7 +117,8 @@ export function enhancePrompt(i: PromptInput): string {
     i.summaryLanguage
       ? `- By default, write in ${lang}, headings too. A rewrite note asking for another language takes precedence over this default.`
       : `- Write in ${lang}, headings too.`,
-    peopleRule,
+    // notes on the parts of a long meeting may say "Them" too, and a count with no transcript yet allows for the longer rule
+    peopleRuleFor(!!i.parts || !i.transcript || /^Them: /m.test(i.transcript)),
     ...(i.spelling ? [i.spelling] : []),
     '- Markdown only. Start right away with the first "## " topic: no title, no introduction, nothing after the last bullet.',
     '- Notes are about the work: customers, deals and prices, numbers, plans, problems, launches, what each person is working on, what was decided. Leave out what was off topic: small talk, greetings, weekends and trips, hobbies, side projects, jokes, gear, errands and other personal chat, and talk about the call itself. Something personal goes in only if the meeting was about it.',

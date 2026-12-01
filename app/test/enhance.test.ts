@@ -108,6 +108,19 @@ describe('enhancePrompt: notes that read like a good note-taker wrote them', () 
       expect(p).toMatch(/fewer sections/)
     }
   })
+  it('says what to call "Them" only when the transcript has lines from "Them" (#36: all lines named, yet "The other person" in the next steps)', () => {
+    const named = enhancePrompt({ ...base, transcript: 'You: Hi Dana.\nDana Smith: Hello. I will send the sketch.' })
+    expect(named).not.toContain('the other person')
+    expect(named).not.toContain('"Them" is not a name')
+    expect(named).toContain('use their names when known')
+    expect(named).toContain('Never make up a name')
+    const unnamed = enhancePrompt(base)
+    expect(unnamed).toContain('"Them" is not a name')
+    expect(unnamed).toContain(peopleRule)
+    // notes written from the parts of a long meeting may still say "Them", and so may a count with no transcript yet
+    expect(enhancePrompt({ ...base, transcript: '## Part 1\n- Dana will send the sketch.', parts: true })).toContain('"Them" is not a name')
+    expect(enhancePrompt({ ...base, transcript: '' })).toContain('"Them" is not a name')
+  })
   it('with one other person invited, "Them" is that person', () => {
     expect(enhancePrompt({ ...base, attendees: [{ name: 'Dana Lund', email: null }] })).toContain('"Them" is Dana Lund')
     // the person who recorded it is not the other one
