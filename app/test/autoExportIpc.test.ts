@@ -71,3 +71,21 @@ it('recordings stay out of the folder until asked for; turning that on offers ea
   expect(await call<State>('auto-export:audio', false)).toMatchObject({ audio: false, offerEarlier: false })
   expect(loadSettings(join(root, 'settings.json')).autoExportAudio).toBeUndefined()
 })
+
+it('after "Not now", turning recordings on does not offer earlier meetings again; a new folder, or off and on, does', async () => {
+  picked.path = join(root, 'Vault'); mkdirSync(picked.path)
+  await call('auto-export:set', true)
+  expect(await call('auto-export:earlier', false)).toEqual({ saved: 0, failed: false })
+  expect(await call<State>('auto-export:audio', true)).toMatchObject({ audio: true, offerEarlier: false })
+  expect(await call<State>('auto-export:audio', false)).toMatchObject({ audio: false, offerEarlier: false })
+  expect(await call<State>('auto-export:audio', true)).toMatchObject({ audio: true, offerEarlier: false })
+  expect(readdirSync(picked.path)).toEqual([])
+  // the folder copy turned off and on again: asked once more
+  await call('auto-export:set', false)
+  expect((await call<State>('auto-export:set', true)).offerEarlier).toBe(true)
+  await call('auto-export:earlier', false)
+  picked.path = join(root, 'Other'); mkdirSync(picked.path)
+  expect((await call<State>('auto-export:choose')).offerEarlier).toBe(true)
+  // unanswered: turning recordings on leaves the question there
+  expect(await call<State>('auto-export:audio', true)).toMatchObject({ offerEarlier: true })
+})

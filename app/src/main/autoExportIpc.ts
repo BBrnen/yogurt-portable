@@ -29,8 +29,10 @@ export function hookAutoExport(d: { settingsFile: string; indexFile: string; sto
     const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
     return r.canceled ? undefined : r.filePaths[0]
   }
+  /** the folder whose offer got "Not now" since Yogurt started: turning recordings on doesn't ask again */
+  let notNow: string | undefined
   // each time it's turned on or moved, earlier meetings are offered once
-  const use = (folder: string) => { updateSettings(d.settingsFile, { autoExport: true, autoExportFolder: folder, autoExportAsked: undefined }); exporter.start() }
+  const use = (folder: string) => { notNow = undefined; updateSettings(d.settingsFile, { autoExport: true, autoExportFolder: folder, autoExportAsked: undefined }); exporter.start() }
 
   ipcMain.handle('auto-export:get', state)
   // turning on without a folder asks for one first; cancelling leaves it off
@@ -40,9 +42,10 @@ export function hookAutoExport(d: { settingsFile: string; indexFile: string; sto
     if (folder) use(folder)
     return state()
   })
-  // earlier meetings are offered again, this time for their recordings
+  // earlier meetings are offered again, this time for their recordings, unless that was just turned down
   ipcMain.handle('auto-export:audio', (_e, on: unknown) => {
-    updateSettings(d.settingsFile, on === true ? { autoExportAudio: true, autoExportAsked: undefined } : { autoExportAudio: undefined })
+    const again = notNow === undefined || notNow !== settings().autoExportFolder
+    updateSettings(d.settingsFile, on === true ? { autoExportAudio: true, ...(again ? { autoExportAsked: undefined } : {}) } : { autoExportAudio: undefined })
     return state()
   })
   ipcMain.handle('auto-export:choose', async () => {
@@ -57,7 +60,7 @@ export function hookAutoExport(d: { settingsFile: string; indexFile: string; sto
   ipcMain.handle('auto-export:earlier', async (_e, save: unknown) => {
     const folder = settings().autoExportFolder
     if (folder) updateSettings(d.settingsFile, { autoExportAsked: folder })
-    if (save !== true) return { saved: 0, failed: false }
+    if (save !== true) { notNow = folder; return { saved: 0, failed: false } }
     return exporter.saveEarlier((done, total) => send('auto-export:progress', { done, total }))
   })
 
