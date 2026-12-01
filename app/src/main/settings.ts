@@ -80,7 +80,7 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   /** a copy of each meeting goes to autoExportFolder as Markdown (autoExport.ts); off unless turned on */
   autoExport?: boolean
   autoExportFolder?: string
-  /** the folder whose "Also save your earlier meetings?" was answered: asked again only for a new folder */
+  /** the folder whose "Save earlier meetings" was answered: asked again only for a new folder */
   autoExportAsked?: string
   /** each meeting's recording goes to the folder too, next to its Markdown; off unless turned on */
   autoExportAudio?: boolean

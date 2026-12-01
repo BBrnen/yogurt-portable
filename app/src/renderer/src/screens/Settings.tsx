@@ -569,7 +569,7 @@ function AutoExport() {
     setEarlier((s) => earlierStep(s, { finished: save && !r.failed }))
   }
   const label = t('Save a copy of each meeting to a folder')
-  const audioLabel = t('Save the recordings too')
+  const audioLabel = t('Save audio recordings')
   return (
     <LoadingContent pending={!s} testId="auto-export-loading"><div data-testid="auto-export" className="settings-group mt-3">
       <div className="settings-row">
@@ -595,13 +595,12 @@ function AutoExport() {
       {s?.on && s.folder && <div data-testid="auto-export-audio-row" className="settings-row">
         <div className="settings-row-copy">
           <p className="settings-label">{audioLabel}</p>
-          <p id="auto-export-audio-description" className="settings-description">{t('The audio goes next to each note, with a link to play it: one file for your side and one for everyone else. About 20 MB for an hour.')}</p>
         </div>
-        <SettingsToggle data-testid="auto-export-audio-toggle" role="switch" aria-checked={s.audio} aria-label={audioLabel} aria-describedby="auto-export-audio-description" disabled={busy}
+        <SettingsToggle data-testid="auto-export-audio-toggle" role="switch" aria-checked={s.audio} aria-label={audioLabel} disabled={busy}
           onClick={() => act(() => window.yogurt.autoExport.audio(!s.audio))} className="settings-toggle"><span className="settings-toggle-knob" /></SettingsToggle>
       </div>}
       {s?.on && s.folder && !s.failed && s.offerEarlier && <div data-testid="auto-export-earlier" className="settings-row settings-row-inline">
-        <div className="settings-row-copy"><p className="settings-label">{t('Also save your earlier meetings?')}</p></div>
+        <div className="settings-row-copy"><p className="settings-label">{t('Save earlier meetings')}</p></div>
         <div className="settings-row-actions">
           <button data-testid="auto-export-earlier-skip" onClick={() => void answer(false)} className="ghost-btn settings-action">{t('Not now')}</button>
           <button data-testid="auto-export-earlier-save" onClick={() => void answer(true)} className="workspace-button settings-action primary">{t('Save them')}</button>

@@ -1,6 +1,6 @@
 import { t } from '../../shared/i18n'
 
-/** "Also save your earlier meetings?": how far along, or 'done' (null: nothing to show) */
+/** "Save earlier meetings": how far along, or 'done' (null: nothing to show) */
 export type Earlier = { done: number; total: number } | 'done' | null
 
 /**

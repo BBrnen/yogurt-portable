@@ -210,7 +210,7 @@ export type YogurtApi = {
     /** the recordings too, next to each Markdown file */
     audio(on: boolean): Promise<AutoExportState>
     open(): Promise<void>
-    /** answers "Also save your earlier meetings?": true saves them now */
+    /** answers "Save earlier meetings": true saves them now */
     earlier(save: boolean): Promise<{ saved: number; failed: boolean }>
     onState(fn: (s: AutoExportState) => void): () => void
     onProgress(fn: (p: { done: number; total: number }) => void): () => void
