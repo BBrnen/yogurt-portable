@@ -12,7 +12,7 @@ import { t, onLanguage } from '../shared/i18n'
 import { widgetLayout, widgetDragLayout, widgetRestLayout, widgetSizedPill, widgetContains, type WidgetSurface, type WidgetLayout } from '../shared/widgetMorph'
 
 const BACKGROUND = process.env.YOGURT_BACKGROUND === '1'
-const FIRST_W = 127, FIRST_H = 42
+const FIRST_W = 79, FIRST_H = 42
 
 /** Remembered while Yogurt runs, including the next meeting and temporary warning cards. */
 let lastWidth = FIRST_W
