@@ -907,5 +907,11 @@
   "Waiting to download": "Letöltésre vár",
   "Ready": "Kész",
   "Couldn't download": "Sikertelen letöltés",
-  "Tells speakers apart after a meeting.": "Megbeszélés után megkülönbözteti a beszélőket."
+  "Tells speakers apart after a meeting.": "Megbeszélés után megkülönbözteti a beszélőket.",
+  "Announcements": "Közlemények",
+  "Dismiss {title}": "{title} bezárása",
+  "Imported": "Importálva",
+  "Use Granola?": "Granolát használsz?",
+  "Connect Granola to bring your meetings into Yogurt.": "Kapcsold össze a Granolát, hogy megbeszéléseid átkerüljenek a Yogurtba.",
+  "Import now": "Importálás most"
 }

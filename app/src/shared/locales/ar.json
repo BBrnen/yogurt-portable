@@ -986,5 +986,11 @@
   "Waiting to download": "بانتظار التنزيل",
   "Ready": "جاهز",
   "Couldn't download": "تعذّر التنزيل",
-  "Tells speakers apart after a meeting.": "يميّز بين المتحدثين بعد الاجتماع."
+  "Tells speakers apart after a meeting.": "يميّز بين المتحدثين بعد الاجتماع.",
+  "Announcements": "الإعلانات",
+  "Dismiss {title}": "إغلاق {title}",
+  "Imported": "تم الاستيراد",
+  "Use Granola?": "هل تستخدم Granola؟",
+  "Connect Granola to bring your meetings into Yogurt.": "اربط Granola لاستيراد اجتماعاتك إلى Yogurt.",
+  "Import now": "استيراد الآن"
 }

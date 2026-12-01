@@ -925,5 +925,11 @@
   "Waiting to download": "Αναμονή για λήψη",
   "Ready": "Έτοιμο",
   "Couldn't download": "Η λήψη απέτυχε",
-  "Tells speakers apart after a meeting.": "Ξεχωρίζει τους ομιλητές μετά από μια σύσκεψη."
+  "Tells speakers apart after a meeting.": "Ξεχωρίζει τους ομιλητές μετά από μια σύσκεψη.",
+  "Announcements": "Ανακοινώσεις",
+  "Dismiss {title}": "Κλείσιμο του {title}",
+  "Imported": "Εισήχθη",
+  "Use Granola?": "Χρησιμοποιείτε Granola;",
+  "Connect Granola to bring your meetings into Yogurt.": "Συνδέστε το Granola για να φέρετε τις συναντήσεις σας στο Yogurt.",
+  "Import now": "Εισαγωγή τώρα"
 }

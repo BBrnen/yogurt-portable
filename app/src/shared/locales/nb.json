@@ -922,5 +922,11 @@
   "Waiting to download": "Venter på nedlasting",
   "Ready": "Klar",
   "Couldn't download": "Nedlastingen mislyktes",
-  "Tells speakers apart after a meeting.": "Skiller mellom de som snakker etter et møte."
+  "Tells speakers apart after a meeting.": "Skiller mellom de som snakker etter et møte.",
+  "Announcements": "Kunngjøringer",
+  "Dismiss {title}": "Lukk {title}",
+  "Imported": "Importert",
+  "Use Granola?": "Bruker du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Koble til Granola for å hente møtene dine inn i Yogurt.",
+  "Import now": "Importer nå"
 }

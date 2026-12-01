@@ -922,5 +922,11 @@
   "Waiting to download": "Wachten op download",
   "Ready": "Gereed",
   "Couldn't download": "Download mislukt",
-  "Tells speakers apart after a meeting.": "Houdt sprekers uit elkaar na een vergadering."
+  "Tells speakers apart after a meeting.": "Houdt sprekers uit elkaar na een vergadering.",
+  "Announcements": "Aankondigingen",
+  "Dismiss {title}": "{title} sluiten",
+  "Imported": "Geïmporteerd",
+  "Use Granola?": "Gebruik je Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Koppel Granola om je vergaderingen naar Yogurt over te zetten.",
+  "Import now": "Nu importeren"
 }

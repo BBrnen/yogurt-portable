@@ -377,5 +377,11 @@
   "The voice model is downloading ({percent}).": "The voice model is downloading ({percent}).",
   "Waiting to download": "Waiting to download",
   "Ready": "Ready",
-  "Couldn't download": "Couldn't download"
+  "Couldn't download": "Couldn't download",
+  "Announcements": "Announcements",
+  "Dismiss {title}": "Dismiss {title}",
+  "Imported": "Imported",
+  "Use Granola?": "Use Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Connect Granola to bring your meetings into Yogurt.",
+  "Import now": "Import now"
 }

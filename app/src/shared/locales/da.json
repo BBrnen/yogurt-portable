@@ -922,5 +922,11 @@
   "Waiting to download": "Venter på download",
   "Ready": "Klar",
   "Couldn't download": "Kunne ikke downloades",
-  "Tells speakers apart after a meeting.": "Skelner mellem talere efter et møde."
+  "Tells speakers apart after a meeting.": "Skelner mellem talere efter et møde.",
+  "Announcements": "Meddelelser",
+  "Dismiss {title}": "Luk {title}",
+  "Imported": "Importeret",
+  "Use Granola?": "Bruger du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Forbind Granola for at hente dine møder ind i Yogurt.",
+  "Import now": "Importér nu"
 }

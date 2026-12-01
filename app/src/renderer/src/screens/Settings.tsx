@@ -173,7 +173,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
   const heading = useRef<HTMLHeadingElement>(null)
   const previousPage = useRef(focus)
   useEffect(() => {
-    if (previousPage.current !== focus && focus !== 'recordings' && focus !== 'calendar') heading.current?.focus({ preventScroll: true })
+    if (previousPage.current !== focus && focus !== 'recordings' && focus !== 'calendar' && focus !== 'import') heading.current?.focus({ preventScroll: true })
     previousPage.current = focus
   }, [focus])
 
@@ -440,7 +440,7 @@ function NotesModel({ reveal = false }: { reveal?: boolean }) {
     } catch { setFailed(true) }
     finally { setBusy(false) }
   }
-  return <div ref={row} className={`settings-row${reveal ? ' settings-reveal' : ''}`} data-testid="settings-notes-model">
+  return <div ref={row} className="settings-row" data-testid="settings-notes-model">
     <div className="settings-row-copy">
       <p className="settings-label">{t('Better notes model')}</p>
       <p className="settings-description">{setup.notesRestoreFraction !== undefined
@@ -749,7 +749,7 @@ export function RecordingSetting({ on, disabled, onChange, reveal = false }: { o
     row.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
     row.current?.querySelector<HTMLButtonElement>('[role="switch"]')?.focus({ preventScroll: true })
   }, [reveal, disabled])
-  return <div ref={row} data-testid="recording-setting" className={`settings-row${reveal && !disabled ? ' settings-reveal' : ''}`}>
+  return <div ref={row} data-testid="recording-setting" className="settings-row">
     <div className="settings-row-copy">
       <p className="settings-label">{t('Keep audio recordings after meetings')}</p>
       <p className="settings-description">{t("When off, new meetings' audio is deleted once the summary is saved.")}</p>

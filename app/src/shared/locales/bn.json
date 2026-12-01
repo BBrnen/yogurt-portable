@@ -907,5 +907,11 @@
   "Waiting to download": "ডাউনলোডের অপেক্ষায়",
   "Ready": "প্রস্তুত",
   "Couldn't download": "ডাউনলোড করা যায়নি",
-  "Tells speakers apart after a meeting.": "মিটিংয়ের পরে বক্তাদের আলাদা করে।"
+  "Tells speakers apart after a meeting.": "মিটিংয়ের পরে বক্তাদের আলাদা করে।",
+  "Announcements": "ঘোষণা",
+  "Dismiss {title}": "{title} বন্ধ করুন",
+  "Imported": "আমদানি হয়েছে",
+  "Use Granola?": "Granola ব্যবহার করেন?",
+  "Connect Granola to bring your meetings into Yogurt.": "আপনার মিটিং Yogurt-এ আনতে Granola সংযুক্ত করুন।",
+  "Import now": "এখনই আনুন"
 }

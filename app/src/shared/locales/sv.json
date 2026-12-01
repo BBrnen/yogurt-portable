@@ -922,5 +922,11 @@
   "Waiting to download": "Väntar på nedladdning",
   "Ready": "Klar",
   "Couldn't download": "Nedladdningen misslyckades",
-  "Tells speakers apart after a meeting.": "Skiljer på talare efter ett möte."
+  "Tells speakers apart after a meeting.": "Skiljer på talare efter ett möte.",
+  "Announcements": "Meddelanden",
+  "Dismiss {title}": "Stäng {title}",
+  "Imported": "Importerad",
+  "Use Granola?": "Använder du Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Anslut Granola för att föra över dina möten till Yogurt.",
+  "Import now": "Importera nu"
 }

@@ -874,5 +874,11 @@
   "Waiting to download": "等待下载",
   "Ready": "已就绪",
   "Couldn't download": "下载失败",
-  "Tells speakers apart after a meeting.": "会议结束后区分发言人。"
+  "Tells speakers apart after a meeting.": "会议结束后区分发言人。",
+  "Announcements": "公告",
+  "Dismiss {title}": "关闭{title}",
+  "Imported": "已导入",
+  "Use Granola?": "在用 Granola？",
+  "Connect Granola to bring your meetings into Yogurt.": "连接 Granola，将你的会议导入 Yogurt。",
+  "Import now": "立即导入"
 }

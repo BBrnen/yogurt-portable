@@ -957,5 +957,11 @@
   "Waiting to download": "Čeká na stažení",
   "Ready": "Připraveno",
   "Couldn't download": "Stažení se nezdařilo",
-  "Tells speakers apart after a meeting.": "Po schůzce rozlišuje mluvčí."
+  "Tells speakers apart after a meeting.": "Po schůzce rozlišuje mluvčí.",
+  "Announcements": "Oznámení",
+  "Dismiss {title}": "Zavřít {title}",
+  "Imported": "Importováno",
+  "Use Granola?": "Používáte Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Propojte Granola a přeneste své schůzky do Yogurt.",
+  "Import now": "Importovat nyní"
 }

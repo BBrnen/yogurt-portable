@@ -962,5 +962,11 @@
   "Waiting to download": "Oczekiwanie na pobranie",
   "Ready": "Gotowy",
   "Couldn't download": "Pobieranie nie powiodło się",
-  "Tells speakers apart after a meeting.": "Rozróżnia mówców po spotkaniu."
+  "Tells speakers apart after a meeting.": "Rozróżnia mówców po spotkaniu.",
+  "Announcements": "Ogłoszenia",
+  "Dismiss {title}": "Zamknij {title}",
+  "Imported": "Zaimportowano",
+  "Use Granola?": "Korzystasz z Granola?",
+  "Connect Granola to bring your meetings into Yogurt.": "Połącz Granola, aby przenieść spotkania do Yogurt.",
+  "Import now": "Importuj teraz"
 }

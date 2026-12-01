@@ -928,5 +928,11 @@
   "Waiting to download": "Odottaa latausta",
   "Ready": "Valmis",
   "Couldn't download": "Lataus epäonnistui",
-  "Tells speakers apart after a meeting.": "Erottaa puhujat toisistaan kokouksen jälkeen."
+  "Tells speakers apart after a meeting.": "Erottaa puhujat toisistaan kokouksen jälkeen.",
+  "Announcements": "Ilmoitukset",
+  "Dismiss {title}": "Sulje {title}",
+  "Imported": "Tuotu",
+  "Use Granola?": "Käytätkö Granolaa?",
+  "Connect Granola to bring your meetings into Yogurt.": "Yhdistä Granola ja tuo kokouksesi Yogurtiin.",
+  "Import now": "Tuo nyt"
 }
