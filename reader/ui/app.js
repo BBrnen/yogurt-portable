@@ -3,6 +3,10 @@
 
   const { iconSvg, folderGlyphHtml, logoSvg, FOLDER_ICON_LIST, FOLDER_COLOR_LIST } = window.YogurtIcons;
   const { createRichEditor, hideToolbar } = window.YogurtEditor;
+  const {
+    PANEL_IDS, PANEL_TITLES, normalizeLayout, isPanelOpen, clickTab, focusPanel,
+    dockPanel, floatPanel, closePanel, clampFloatingRect, computeSnapTarget,
+  } = window.YogurtLayout;
 
   const SPEAKER_COLORS = ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'rose'];
   const PERSONAL_DOMAINS = new Set([
@@ -18,35 +22,26 @@
     { id: 'pink-dark', name: 'Pink Dark', side: '#261d22', bg: '#1d161a', line: '#3e2f37', accent: '#f472b6', dots: ['#1d161a', '#2d2228', '#f472b6'] },
   ];
 
-  const NOTES_PANEL_KEY = 'yogurtReader.notesPanel.v1';
+  const LAYOUT_KEY = 'yogurtReader.layout.v1';
 
-  function loadNotesPanelPrefs() {
+  function loadLayoutPrefs() {
     try {
-      const raw = JSON.parse(localStorage.getItem(NOTES_PANEL_KEY) || '{}');
-      return {
-        mode: raw.mode === 'docked' || raw.mode === 'floating' ? raw.mode : 'tab',
-        x: Number.isFinite(raw.x) ? raw.x : null,
-        y: Number.isFinite(raw.y) ? raw.y : null,
-        w: Number.isFinite(raw.w) ? Math.max(280, Math.min(720, raw.w)) : 400,
-        h: Number.isFinite(raw.h) ? Math.max(240, Math.min(820, raw.h)) : 480,
-        dockWidth: Number.isFinite(raw.dockWidth) ? Math.max(260, Math.min(640, raw.dockWidth)) : 380,
-      };
-    } catch {
-      return { mode: 'tab', x: null, y: null, w: 400, h: 480, dockWidth: 380 };
-    }
+      const saved = localStorage.getItem(LAYOUT_KEY);
+      if (saved) return normalizeLayout(JSON.parse(saved));
+      // One-time migration from older My-notes-only preference
+      const legacy = JSON.parse(localStorage.getItem('yogurtReader.notesPanel.v1') || 'null');
+      if (legacy && legacy.mode === 'docked') {
+        return normalizeLayout({ docked: ['transcript', 'mine'], focused: 'transcript' });
+      }
+      if (legacy && legacy.mode === 'floating') {
+        return normalizeLayout({ docked: ['transcript'], floating: { mine: legacy }, focused: 'transcript' });
+      }
+    } catch {}
+    return normalizeLayout({ docked: ['summary'], focused: 'summary' });
   }
 
-  function saveNotesPanelPrefs() {
-    try {
-      localStorage.setItem(NOTES_PANEL_KEY, JSON.stringify({
-        mode: state.notesPanel.mode,
-        x: state.notesPanel.x,
-        y: state.notesPanel.y,
-        w: state.notesPanel.w,
-        h: state.notesPanel.h,
-        dockWidth: state.notesPanel.dockWidth,
-      }));
-    } catch {}
+  function saveLayoutPrefs() {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(state.layout)); } catch {}
   }
 
   const state = {
@@ -62,12 +57,12 @@
     cardsMore: false,
     selectedIds: new Set(),
     detail: null,
-    activeTab: 'summary', // 'transcript' | 'mine' | 'summary'
+    layout: loadLayoutPrefs(),
     saveStatus: 'saved', // 'saved' | 'saving' | 'failed'
     dirtySides: {}, // { mine?: string, enhanced?: string }
     saveTimers: {},
-    editors: { tab: null, panel: null },
-    notesPanel: loadNotesPanelPrefs(), // mode: 'tab' | 'floating' | 'docked'
+    editors: {}, // { mine?: RichEditor, summary?: RichEditor }
+    panelHosts: {}, // { [panelId]: { scrollEl, bodyEl, toolsEl, compact, single } }
     showHiddenEcho: false,
     findOpen: false,
     findQuery: '',
@@ -401,7 +396,7 @@
   }
 
   function highlightPlayingSegment(ms) {
-    if (!state.detail || state.activeTab !== 'transcript') return;
+    if (!state.detail || !isPanelOpen(state.layout, 'transcript')) return;
     const ctrl = state.audio;
     const prev = document.querySelector('.seg-wrap[data-playing="true"]');
     if (!ctrl || (!ctrl.playing && !ctrl.touched)) {
@@ -434,7 +429,7 @@
   }
 
   function scrollPlayingIntoView(force) {
-    const scroll = $('note-body-scroll');
+    const scroll = state.panelHosts.transcript?.scrollEl;
     const el = document.querySelector('.seg-wrap[data-playing="true"]');
     if (!scroll || !el) return;
     const sRect = scroll.getBoundingClientRect();
@@ -443,12 +438,12 @@
     const inView = r.top >= sRect.top + 24 && r.bottom <= bottomSafe;
     if (!inView || force) {
       const target = scroll.scrollTop + (r.top - sRect.top) - (sRect.height - 96) * 0.36;
-      scroll.scrollTo({ top: Math.max(0, target), behavior: force ? 'smooth' : 'smooth' });
+      scroll.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
     }
   }
 
   function checkAwayDirection(el) {
-    const scroll = $('note-body-scroll');
+    const scroll = state.panelHosts.transcript?.scrollEl;
     if (!scroll || !el) return;
     const sRect = scroll.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -464,38 +459,28 @@
   function updateBackToPlayingBtn() {
     const btn = $('btn-back-to-playing');
     if (!btn) return;
-    const show = !!(state.activeTab === 'transcript' && state.audio && state.audio.playing && state.userScrolledAway && state.awayDir && !state.findOpen);
+    const show = !!(isPanelOpen(state.layout, 'transcript') && state.audio && state.audio.playing && state.userScrolledAway && state.awayDir && !state.findOpen);
     btn.hidden = !show;
     if (show) {
       btn.innerHTML = `${iconSvg(state.awayDir === 'up' ? 'arrowUp' : 'arrowDown', 13)}<span>Back to playing</span>`;
     }
   }
 
-  // --- Notes Autosave (Summary & My notes, synchronized across tabs & draggable Notes panel) ---
+  // --- Notes Autosave (Summary & My notes — single editor instance per panel) ---
   function updateSaveStatusUI() {
     const footerStatus = $('note-save-status-text');
-    const panelStatus = $('floating-notes-status');
-    const dockedStatus = $('docked-notes-status');
     const text = state.saveStatus === 'saving' ? 'Saving…'
       : state.saveStatus === 'failed' ? 'Could not save'
       : 'Saved on this computer';
     if (footerStatus) footerStatus.textContent = text;
     const short = state.saveStatus === 'saving' ? 'Saving…' : state.saveStatus === 'failed' ? 'Error' : '';
-    if (panelStatus) panelStatus.textContent = short;
-    if (dockedStatus) dockedStatus.textContent = short;
+    for (const el of document.querySelectorAll('.pane-save-status')) el.textContent = short;
   }
 
-  function scheduleNoteSave(side, content, sourceEditor) {
+  function scheduleNoteSave(side, content) {
     if (!state.detail) return;
     if (side === 'mine') {
       state.detail.notes.mine = content;
-      // Live sync between tab editor and floating/docked panel editor!
-      if (state.editors.tab && state.editors.tab !== sourceEditor && state.activeTab === 'mine') {
-        state.editors.tab.setMarkdown(content);
-      }
-      if (state.editors.panel && state.editors.panel !== sourceEditor) {
-        state.editors.panel.setMarkdown(content);
-      }
     } else {
       state.detail.notes.enhanced = content;
       state.detail.notes.edited = true;
@@ -536,6 +521,18 @@
     }
   }
 
+  function destroyAllEditors() {
+    for (const k of Object.keys(state.editors)) {
+      state.editors[k].destroy();
+      delete state.editors[k];
+    }
+  }
+
+  function clearFloatingPanels() {
+    const host = $('floating-panels-host');
+    if (host) host.innerHTML = '';
+  }
+
   async function flushAllNotes() {
     await Promise.all([flushNoteSide('mine'), flushNoteSide('enhanced')]);
   }
@@ -555,9 +552,9 @@
     }
     if (next.view !== 'note' || (state.detail && next.id !== state.detail.id)) {
       destroyAudio();
-      hideFloatingNotesPanel();
-      if (state.editors.tab) { state.editors.tab.destroy(); state.editors.tab = null; }
-      if (state.editors.panel) { state.editors.panel.destroy(); state.editors.panel = null; }
+      destroyAllEditors();
+      clearFloatingPanels();
+      state.panelHosts = {};
       state.detail = null;
       state.findOpen = false;
       state.findQuery = '';
@@ -767,10 +764,11 @@
         state.awayDir = null;
         const hasSummary = !!(detail.notes.enhanced && detail.notes.enhanced.trim());
         const hasMine = !!(detail.notes.mine && detail.notes.mine.trim());
-        state.activeTab = hasSummary ? 'summary' : (detail.segments.length ? 'transcript' : (hasMine ? 'mine' : 'summary'));
-        // If floating/docked notes panel was open and activeTab is 'mine', show Transcript beside it
-        if (state.notesPanel.mode !== 'tab' && state.activeTab === 'mine') {
-          state.activeTab = detail.segments.length ? 'transcript' : 'summary';
+        // Preserve multi-panel / floating layout across meetings; auto-pick best initial tab only in single-tab mode
+        const isSingleClassic = state.layout.docked.length === 1 && !Object.keys(state.layout.floating).length;
+        if (isSingleClassic) {
+          const best = hasSummary ? 'summary' : (detail.segments.length ? 'transcript' : (hasMine ? 'mine' : 'summary'));
+          state.layout = normalizeLayout({ docked: [best], focused: best });
         }
         initAudio(detail.id, detail.tracks);
       }
@@ -787,7 +785,9 @@
     const res = await api('/api/meetings', { method: 'POST', body: { title: 'Meeting', folderId } });
     if (res.ok && res.id) {
       await refreshBootstrap();
-      state.activeTab = 'mine';
+      state.layout = isPanelOpen(state.layout, 'mine')
+        ? focusPanel(state.layout, 'mine')
+        : clickTab(state.layout, 'mine');
       await navigate({ view: 'note', id: res.id });
     }
   }
@@ -1271,12 +1271,12 @@
 
           <div class="note-primary-tabs" id="note-primary-tabs">
             <div class="note-tabs-list" role="tablist">
-              <button id="tab-transcript" class="note-tab-btn${state.activeTab === 'transcript' ? ' active' : ''}" data-tab="transcript" role="tab" type="button">Transcript</button>
-              <button id="tab-mine" class="note-tab-btn draggable-tab${state.activeTab === 'mine' ? ' active' : ''}${state.notesPanel.mode !== 'tab' ? ' detached' : ''}" data-tab="mine" role="tab" type="button" title="Click to open, or drag out to float beside Transcript">
-                <span>My notes</span>
-                <span class="tab-drag-hint">${iconSvg('grip', 12)}</span>
-              </button>
-              <button id="tab-summary" class="note-tab-btn${state.activeTab === 'summary' ? ' active' : ''}" data-tab="summary" role="tab" type="button">Summary</button>
+              ${PANEL_IDS.map((id) => `
+                <button id="tab-${id}" class="note-tab-btn draggable-tab" data-tab="${id}" role="tab" type="button" title="Click to open/focus · Drag to snap split or float">
+                  <span>${PANEL_TITLES[id]}</span>
+                  <span class="tab-drag-hint">${iconSvg('grip', 12)}</span>
+                </button>
+              `).join('')}
             </div>
             <div class="note-tab-tools" id="note-tab-tools"></div>
             <span class="note-tab-indicator" id="note-tab-indicator" aria-hidden="true"></span>
@@ -1284,41 +1284,24 @@
         </header>
 
         <div class="note-workspace" id="note-workspace">
-          <div class="note-reading-col" id="note-reading-col">
-            <div class="note-body-scroll" id="note-body-scroll">
-              <div class="note-body-inner note-page-width" id="note-body-inner"></div>
-            </div>
+          <div class="note-dock-grid" id="note-dock-grid"></div>
 
-            <button id="btn-back-to-playing" class="btn back-to-playing" type="button" hidden></button>
+          <button id="btn-back-to-playing" class="btn back-to-playing" type="button" hidden></button>
 
-            <!-- Persistent Continuous Audio Player Pill (NEVER stops or resets across tabs!) -->
-            <div id="player-dock" class="player-dock" ${d.tracks && d.tracks.length ? '' : 'hidden'}>
-              <div class="transcript-player">
-                <button id="player-play-btn" class="player-btn" type="button" aria-label="Play" title="Play">${iconSvg('play', 13)}</button>
-                <span id="player-time-cur" class="player-clock start">0:00</span>
-                <input id="player-scrubber" class="scrubber" type="range" min="0" max="100" step="0.1" value="0" aria-label="Playback position" />
-                <span id="player-time-dur" class="player-clock end">0:00</span>
-                <button id="player-speed-btn" class="player-speed-btn" type="button" title="Playback speed">1×</button>
-                <div class="chip-anchor">
-                  <button id="player-more-btn" class="icon-btn-sm" type="button" title="Audio options">${iconSvg('ellipsis', 15)}</button>
-                  <div id="player-menu-popover" class="popover-card align-end menu-popover" style="top:auto;bottom:calc(100% + 8px);" role="menu" hidden></div>
-                </div>
+          <!-- Persistent Continuous Audio Player Pill (NEVER stops or resets across tabs or layouts!) -->
+          <div id="player-dock" class="player-dock" ${d.tracks && d.tracks.length ? '' : 'hidden'}>
+            <div class="transcript-player">
+              <button id="player-play-btn" class="player-btn" type="button" aria-label="Play" title="Play">${iconSvg('play', 13)}</button>
+              <span id="player-time-cur" class="player-clock start">0:00</span>
+              <input id="player-scrubber" class="scrubber" type="range" min="0" max="100" step="0.1" value="0" aria-label="Playback position" />
+              <span id="player-time-dur" class="player-clock end">0:00</span>
+              <button id="player-speed-btn" class="player-speed-btn" type="button" title="Playback speed">1×</button>
+              <div class="chip-anchor">
+                <button id="player-more-btn" class="icon-btn-sm" type="button" title="Audio options">${iconSvg('ellipsis', 15)}</button>
+                <div id="player-menu-popover" class="popover-card align-end menu-popover" style="top:auto;bottom:calc(100% + 8px);" role="menu" hidden></div>
               </div>
             </div>
           </div>
-
-          <div id="docked-splitter" class="docked-splitter" hidden></div>
-          <aside id="docked-notes-pane" class="docked-notes-pane" aria-label="My notes" hidden>
-            <div class="docked-notes-header">
-              <span class="docked-notes-title">My notes</span>
-              <span id="docked-notes-status" class="floating-notes-status"></span>
-              <div class="floating-notes-actions">
-                <button id="btn-docked-to-float" class="icon-btn-sm" type="button" title="Pop out as floating window">${iconSvg('floatPanel', 14)}</button>
-                <button id="btn-docked-close" class="icon-btn-sm" type="button" title="Return to tab bar">${iconSvg('x', 14)}</button>
-              </div>
-            </div>
-            <div id="docked-notes-body" class="docked-notes-body"></div>
-          </aside>
         </div>
 
         <footer class="note-footer">
@@ -1353,18 +1336,9 @@
     renderNoteTitle(false);
     renderNoteMetadata();
     wireShareMenu();
-    wireTabsAndDragNotes();
+    wireNoteTabs();
     wireAudioPlayerUI();
-    wireDockedSplitter();
 
-    // Track user manual scroll on Transcript so auto-follow stays respectful
-    const bodyScroll = $('note-body-scroll');
-    bodyScroll.addEventListener('wheel', () => {
-      if (state.activeTab === 'transcript' && state.audio && state.audio.playing) {
-        state.userScrolledAway = true;
-        checkAwayDirection(document.querySelector('.seg-wrap[data-playing="true"]'));
-      }
-    }, { passive: true });
     $('btn-back-to-playing').onclick = () => {
       state.userScrolledAway = false;
       state.awayDir = null;
@@ -1372,9 +1346,7 @@
       scrollPlayingIntoView(true);
     };
 
-    renderNoteBody();
-    positionTabIndicator();
-    syncNotesPanelVisibility();
+    renderNotePanels();
     syncAudioDOM();
   }
 
@@ -1916,11 +1888,30 @@
     }
   }
 
-  // --- Tabs + Sliding Indicator + DRAGGABLE 'My notes' TAB (Feature #1!) ---
+  // --- Unified 3-Panel Layout (1/2/3-way Windows-11 Snap Dock + Floating Panels) ---
+  function showSnapPreview(snap) {
+    const el = $('snap-preview');
+    const lbl = $('snap-preview-label');
+    if (!el) return;
+    if (!snap) { el.hidden = true; return; }
+    const p = snap.preview;
+    el.style.left = `${Math.round(p.left)}px`;
+    el.style.top = `${Math.round(p.top)}px`;
+    el.style.width = `${Math.round(p.width)}px`;
+    el.style.height = `${Math.round(p.height)}px`;
+    if (lbl) lbl.textContent = snap.label;
+    el.hidden = false;
+  }
+
+  function hideSnapPreview() {
+    const el = $('snap-preview');
+    if (el) el.hidden = true;
+  }
+
   function positionTabIndicator() {
     const bar = $('note-primary-tabs');
     if (!bar) return;
-    const activeBtn = bar.querySelector(`.note-tab-btn[data-tab="${state.activeTab}"]`);
+    const activeBtn = bar.querySelector(`.note-tab-btn[data-tab="${state.layout.focused}"]`);
     if (!activeBtn) return;
     const barRect = bar.getBoundingClientRect();
     const btnRect = activeBtn.getBoundingClientRect();
@@ -1928,198 +1919,157 @@
     bar.style.setProperty('--tab-width', `${btnRect.width}px`);
   }
 
-  function switchTab(nextTab) {
-    if (state.activeTab === nextTab) return;
-    flushAllNotes().catch(() => {});
-    hideToolbar();
-    state.activeTab = nextTab;
+  function syncNoteTabBar() {
     const bar = $('note-primary-tabs');
-    if (bar) {
-      for (const b of bar.querySelectorAll('.note-tab-btn')) {
-        b.classList.toggle('active', b.dataset.tab === nextTab);
-      }
+    if (!bar) return;
+    const multi = state.layout.docked.length > 1;
+    for (const b of bar.querySelectorAll('.note-tab-btn')) {
+      const id = b.dataset.tab;
+      const isFocused = state.layout.focused === id;
+      const isDocked = state.layout.docked.includes(id);
+      const isFloating = Boolean(state.layout.floating[id]);
+      b.classList.toggle('active', isFocused || isDocked);
+      b.classList.toggle('is-split-open', multi && isDocked);
+      b.classList.toggle('is-floating', isFloating);
+      b.setAttribute('aria-selected', String(isFocused));
     }
     positionTabIndicator();
-    renderNoteBody();
-    updateBackToPlayingBtn();
-    // Audio NEVER stops or resets here — just syncs transcript highlight if returning to transcript!
-    if (state.audio && nextTab === 'transcript') {
-      highlightPlayingSegment(state.audio.currentTime * 1000);
-    }
   }
 
-  function wireTabsAndDragNotes() {
+  // Updates focus & z-index in place without tearing down active editors
+  function focusPanelInDOM(id) {
+    const prev = state.layout;
+    const next = focusPanel(prev, id);
+    state.layout = next;
+    for (const el of document.querySelectorAll('.dock-pane, .floating-pane')) {
+      const pid = el.dataset.panel;
+      el.classList.toggle('focused', pid === next.focused);
+      if (el.classList.contains('floating-pane') && next.floating[pid]) {
+        el.style.zIndex = String(next.floating[pid].z);
+      }
+    }
+    syncNoteTabBar();
+  }
+
+  function applyLayout(nextLayout) {
+    for (const [id, ed] of Object.entries(state.editors)) {
+      if (!state.detail) break;
+      const side = id === 'mine' ? 'mine' : 'enhanced';
+      const cur = ed.getMarkdown();
+      if (cur !== (state.detail.notes[side] || '')) scheduleNoteSave(side, cur);
+    }
+    flushAllNotes().catch(() => {});
+    hideToolbar();
+    state.layout = normalizeLayout(nextLayout);
+    saveLayoutPrefs();
+    renderNotePanels();
+  }
+
+  function startDetachedDrag(panelId, downEvent, onDragged) {
+    if (downEvent.button !== 0) return;
+    const startX = downEvent.clientX;
+    const startY = downEvent.clientY;
+    const ghost = $('panel-drag-ghost');
+    let moved = false;
+    let activeSnap = null;
+
+    const onMove = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+        moved = true;
+        if (onDragged) onDragged();
+        ghost.textContent = PANEL_TITLES[panelId];
+        ghost.hidden = false;
+      }
+      if (!moved) return;
+      ghost.style.left = `${ev.clientX + 12}px`;
+      ghost.style.top = `${ev.clientY + 12}px`;
+      const ws = $('note-workspace');
+      const tabs = $('note-primary-tabs');
+      activeSnap = computeSnapTarget(
+        ev.clientX, ev.clientY,
+        ws ? ws.getBoundingClientRect() : null,
+        tabs ? tabs.getBoundingClientRect() : null,
+        state.layout.docked, panelId, false,
+      );
+      showSnapPreview(activeSnap);
+    };
+
+    const onUp = (ev) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      ghost.hidden = true;
+      hideSnapPreview();
+      if (!moved) return;
+      if (activeSnap?.kind === 'tab') {
+        applyLayout(closePanel(state.layout, panelId));
+      } else if (activeSnap?.kind === 'dock') {
+        applyLayout(dockPanel(state.layout, panelId, activeSnap.index));
+      } else {
+        const prev = state.layout.floating[panelId] || {};
+        const w = prev.w || 420;
+        const h = prev.h || 480;
+        const rect = clampFloatingRect({
+          x: ev.clientX - w / 2,
+          y: Math.max(ev.clientY - 20, 96),
+          w, h,
+        }, window.innerWidth, window.innerHeight);
+        applyLayout(floatPanel(state.layout, panelId, rect));
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  function wireNoteTabs() {
     const bar = $('note-primary-tabs');
     if (!bar) return;
     for (const btn of bar.querySelectorAll('.note-tab-btn')) {
-      const tab = btn.dataset.tab;
-      if (tab !== 'mine') {
-        btn.onclick = () => switchTab(tab);
-        continue;
-      }
-      // Make 'My notes' tab BOTH clickable AND draggable right off the tab bar!
-      let pointerMoved = false;
+      const id = btn.dataset.tab;
+      let dragged = false;
       btn.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
-        const startX = e.clientX;
-        const startY = e.clientY;
-        pointerMoved = false;
-        const ghost = $('notes-drag-ghost');
-
-        const onMove = (ev) => {
-          const dx = ev.clientX - startX;
-          const dy = ev.clientY - startY;
-          if (!pointerMoved && Math.hypot(dx, dy) > 14) {
-            pointerMoved = true;
-            ghost.hidden = false;
-          }
-          if (pointerMoved) {
-            ghost.style.left = `${ev.clientX + 12}px`;
-            ghost.style.top = `${ev.clientY + 12}px`;
-          }
-        };
-        const onUp = (ev) => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-          ghost.hidden = true;
-          if (pointerMoved) {
-            // Dropped near far right edge -> snap docked; otherwise float right where dropped!
-            const nearRightEdge = ev.clientX > window.innerWidth - 70;
-            if (nearRightEdge) {
-              setNotesPanelMode('docked');
-            } else {
-              const w = state.notesPanel.w || 400;
-              const h = state.notesPanel.h || 480;
-              state.notesPanel.x = Math.max(24, Math.min(window.innerWidth - w - 16, ev.clientX - w / 2));
-              state.notesPanel.y = Math.max(56, Math.min(window.innerHeight - h - 20, Math.max(ev.clientY - 20, 120)));
-              setNotesPanelMode('floating');
-            }
-          }
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
+        dragged = false;
+        startDetachedDrag(id, e, () => { dragged = true; });
       });
+      // Supports both pointer clicks and keyboard Enter/Space activation
       btn.onclick = () => {
-        if (pointerMoved) { pointerMoved = false; return; }
-        switchTab('mine');
+        if (dragged) { dragged = false; return; }
+        if (state.layout.docked.includes(id) || state.layout.floating[id]) {
+          focusPanelInDOM(id);
+          saveLayoutPrefs();
+        } else {
+          applyLayout(clickTab(state.layout, id));
+        }
       };
     }
   }
 
-  function setNotesPanelMode(mode) {
-    if (state.editors.panel && state.detail) {
-      const md = state.editors.panel.getMarkdown();
-      if (md !== (state.detail.notes.mine || '')) scheduleNoteSave('mine', md, state.editors.panel);
-      flushNoteSide('mine').catch(() => {});
-    }
-    state.notesPanel.mode = mode;
-    saveNotesPanelPrefs();
-    // If popping out while currently viewing My notes tab, switch main view to Transcript so user sees both!
-    if (mode !== 'tab' && state.activeTab === 'mine' && state.detail) {
-      switchTab(state.detail.segments.length ? 'transcript' : 'summary');
-    }
-    syncNotesPanelVisibility();
-  }
-
-  function hideFloatingNotesPanel() {
-    $('floating-notes').hidden = true;
-  }
-
-  function clampFloatingNotesRect() {
-    const panel = $('floating-notes');
-    const w = Math.max(280, Math.min(window.innerWidth - 32, state.notesPanel.w));
-    const h = Math.max(220, Math.min(window.innerHeight - 72, state.notesPanel.h));
-    let x = state.notesPanel.x;
-    let y = state.notesPanel.y;
-    if (x == null || y == null) {
-      // Default right-side overlay matching Image #1!
-      x = Math.max(24, window.innerWidth - w - 36);
-      y = Math.max(72, Math.min(180, window.innerHeight - h - 56));
-    }
-    x = Math.max(12, Math.min(window.innerWidth - w - 12, x));
-    y = Math.max(52, Math.min(window.innerHeight - h - 12, y));
-    state.notesPanel.x = x;
-    state.notesPanel.y = y;
-    state.notesPanel.w = w;
-    state.notesPanel.h = h;
-    panel.style.left = `${Math.round(x)}px`;
-    panel.style.top = `${Math.round(y)}px`;
-    panel.style.width = `${Math.round(w)}px`;
-    panel.style.height = `${Math.round(h)}px`;
-  }
-
-  function syncNotesPanelVisibility() {
-    const d = state.detail;
-    const floatEl = $('floating-notes');
-    const dockedEl = $('docked-notes-pane');
-    const splitterEl = $('docked-splitter');
-    const mineTabBtn = $('tab-mine');
-
-    if (mineTabBtn) mineTabBtn.classList.toggle('detached', state.notesPanel.mode !== 'tab');
-
-    if (state.editors.panel) {
-      state.editors.panel.destroy();
-      state.editors.panel = null;
-    }
-    if (!d || state.route.view !== 'note' || state.notesPanel.mode === 'tab') {
-      floatEl.hidden = true;
-      if (dockedEl) dockedEl.hidden = true;
-      if (splitterEl) splitterEl.hidden = true;
-      positionTabIndicator();
-      return;
-    }
-
-    if (state.notesPanel.mode === 'floating') {
-      if (dockedEl) dockedEl.hidden = true;
-      if (splitterEl) splitterEl.hidden = true;
-      clampFloatingNotesRect();
-      floatEl.hidden = false;
-      state.editors.panel = createRichEditor($('floating-notes-body'), {
-        markdown: d.notes.mine || '',
-        label: 'My notes',
-        placeholder: 'Write notes while reading the transcript…',
-        compact: true,
-        onChange: (md) => scheduleNoteSave('mine', md, state.editors.panel),
-        onBlur: () => flushNoteSide('mine'),
-        onFlush: (notify) => flushNoteSide('mine', notify),
-      });
-    } else if (state.notesPanel.mode === 'docked' && dockedEl && splitterEl) {
-      floatEl.hidden = true;
-      dockedEl.style.width = `${state.notesPanel.dockWidth}px`;
-      dockedEl.hidden = false;
-      splitterEl.hidden = false;
-      state.editors.panel = createRichEditor($('docked-notes-body'), {
-        markdown: d.notes.mine || '',
-        label: 'My notes',
-        placeholder: 'Write notes while reading the transcript…',
-        compact: true,
-        onChange: (md) => scheduleNoteSave('mine', md, state.editors.panel),
-        onBlur: () => flushNoteSide('mine'),
-        onFlush: (notify) => flushNoteSide('mine', notify),
-      });
-      $('btn-docked-to-float').onclick = () => setNotesPanelMode('floating');
-      $('btn-docked-close').onclick = () => setNotesPanelMode('tab');
-    }
-    positionTabIndicator();
-  }
-
-  function wireDockedSplitter() {
-    const splitter = $('docked-splitter');
-    const pane = $('docked-notes-pane');
-    if (!splitter || !pane) return;
+  function wireDockedSplitter(splitter, leftIdx, grid) {
     splitter.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       splitter.classList.add('active');
+      const panes = [...grid.querySelectorAll(':scope > .dock-pane')];
+      const leftPane = panes[leftIdx];
+      const rightPane = panes[leftIdx + 1];
+      if (!leftPane || !rightPane) return;
       const startX = e.clientX;
-      const startW = pane.getBoundingClientRect().width;
+      const startLeftW = leftPane.getBoundingClientRect().width;
+      const startRightW = rightPane.getBoundingClientRect().width;
+      const pairPx = startLeftW + startRightW;
+      const pairWeight = (state.layout.weights[leftIdx] || 1) + (state.layout.weights[leftIdx + 1] || 1);
+      const minPx = Math.min(220, pairPx * 0.35);
+
       const onMove = (ev) => {
-        const nextW = Math.max(260, Math.min(window.innerWidth * 0.6, startW + (startX - ev.clientX)));
-        state.notesPanel.dockWidth = Math.round(nextW);
-        pane.style.width = `${state.notesPanel.dockWidth}px`;
+        const nextLeftPx = Math.max(minPx, Math.min(pairPx - minPx, startLeftW + (ev.clientX - startX)));
+        const frac = nextLeftPx / Math.max(1, pairPx);
+        state.layout.weights[leftIdx] = +(pairWeight * frac).toFixed(4);
+        state.layout.weights[leftIdx + 1] = +(pairWeight * (1 - frac)).toFixed(4);
+        leftPane.style.flex = `${state.layout.weights[leftIdx]} 1 0`;
+        rightPane.style.flex = `${state.layout.weights[leftIdx + 1]} 1 0`;
       };
       const onUp = () => {
         splitter.classList.remove('active');
-        saveNotesPanelPrefs();
+        saveLayoutPrefs();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
       };
@@ -2128,82 +2078,86 @@
     });
   }
 
-  function wireFloatingNotesChrome() {
-    const panel = $('floating-notes');
-    const header = $('floating-notes-header');
-    $('floating-notes-grip').innerHTML = iconSvg('grip', 14);
-    $('btn-notes-dock-right').innerHTML = iconSvg('dockRight', 14);
-    $('btn-notes-close').innerHTML = iconSvg('x', 14);
+  function wireFloatingPaneEvents(pane, header, id) {
+    pane.addEventListener('pointerdown', () => focusPanelInDOM(id));
 
-    $('btn-notes-dock-right').onclick = () => setNotesPanelMode('docked');
-    $('btn-notes-close').onclick = () => setNotesPanelMode('tab');
-
-    // Drag floating Notes panel smoothly anywhere inside window
     header.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || e.target.closest('input') || e.button !== 0) return;
       e.preventDefault();
-      panel.classList.add('dragging');
+      pane.classList.add('dragging');
       const startX = e.clientX;
       const startY = e.clientY;
-      const origX = state.notesPanel.x ?? panel.getBoundingClientRect().left;
-      const origY = state.notesPanel.y ?? panel.getBoundingClientRect().top;
+      const origRect = pane.getBoundingClientRect();
+      let activeSnap = null;
 
       const onMove = (ev) => {
-        const w = panel.offsetWidth;
-        const h = panel.offsetHeight;
-        state.notesPanel.x = Math.max(8, Math.min(window.innerWidth - w - 8, origX + (ev.clientX - startX)));
-        state.notesPanel.y = Math.max(48, Math.min(window.innerHeight - h - 8, origY + (ev.clientY - startY)));
-        panel.style.left = `${Math.round(state.notesPanel.x)}px`;
-        panel.style.top = `${Math.round(state.notesPanel.y)}px`;
+        const r = state.layout.floating[id];
+        if (!r) return;
+        const w = pane.offsetWidth;
+        const h = pane.offsetHeight;
+        r.x = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, origRect.left + (ev.clientX - startX))));
+        r.y = Math.round(Math.max(48, Math.min(window.innerHeight - h - 8, origRect.top + (ev.clientY - startY))));
+        pane.style.left = `${r.x}px`;
+        pane.style.top = `${r.y}px`;
+
+        const ws = $('note-workspace');
+        const tabs = $('note-primary-tabs');
+        activeSnap = computeSnapTarget(
+          ev.clientX, ev.clientY,
+          ws ? ws.getBoundingClientRect() : null,
+          tabs ? tabs.getBoundingClientRect() : null,
+          state.layout.docked, id, true,
+        );
+        showSnapPreview(activeSnap);
       };
-      const onUp = (ev) => {
-        panel.classList.remove('dragging');
+      const onUp = () => {
+        pane.classList.remove('dragging');
+        hideSnapPreview();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        // Dragging header back onto the tab bar returns Notes to tab; dragging to far right docks split!
-        const tabsBar = $('note-primary-tabs');
-        if (tabsBar) {
-          const tr = tabsBar.getBoundingClientRect();
-          if (ev.clientY >= tr.top - 10 && ev.clientY <= tr.bottom + 14 && ev.clientX >= tr.left && ev.clientX <= tr.right) {
-            setNotesPanelMode('tab');
-            return;
-          }
+        if (activeSnap?.kind === 'tab') {
+          applyLayout(closePanel(state.layout, id));
+        } else if (activeSnap?.kind === 'dock') {
+          applyLayout(dockPanel(state.layout, id, activeSnap.index));
+        } else {
+          saveLayoutPrefs();
         }
-        saveNotesPanelPrefs();
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });
 
-    // Edge & corner resizing
-    for (const handle of panel.querySelectorAll('.floating-notes-resize')) {
+    for (const handle of pane.querySelectorAll('.floating-resize')) {
       handle.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         const dir = handle.dataset.resize;
         const startX = e.clientX;
         const startY = e.clientY;
-        const rect = panel.getBoundingClientRect();
+        const rect = pane.getBoundingClientRect();
         const onMove = (ev) => {
+          const r = state.layout.floating[id];
+          if (!r) return;
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
           let { left, top, width, height } = rect;
-          if (dir.includes('e')) width = Math.max(260, Math.min(window.innerWidth - left - 12, rect.width + dx));
+          if (dir.includes('e')) width = Math.max(280, Math.min(window.innerWidth - left - 12, rect.width + dx));
           if (dir.includes('w')) {
-            const newW = Math.max(260, Math.min(rect.right - 12, rect.width - dx));
-            left = rect.right - newW;
-            width = newW;
+            const nextW = Math.max(280, Math.min(rect.right - 12, rect.width - dx));
+            left = rect.right - nextW;
+            width = nextW;
           }
           if (dir.includes('s')) height = Math.max(220, Math.min(window.innerHeight - top - 12, rect.height + dy));
-          state.notesPanel.x = Math.round(left);
-          state.notesPanel.y = Math.round(top);
-          state.notesPanel.w = Math.round(width);
-          state.notesPanel.h = Math.round(height);
-          panel.style.left = `${state.notesPanel.x}px`;
-          panel.style.width = `${state.notesPanel.w}px`;
-          panel.style.height = `${state.notesPanel.h}px`;
+          r.x = Math.round(left);
+          r.y = Math.round(top);
+          r.w = Math.round(width);
+          r.h = Math.round(height);
+          pane.style.left = `${r.x}px`;
+          pane.style.width = `${r.w}px`;
+          pane.style.height = `${r.h}px`;
         };
         const onUp = () => {
-          saveNotesPanelPrefs();
+          saveLayoutPrefs();
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
         };
@@ -2211,6 +2165,210 @@
         window.addEventListener('pointerup', onUp);
       });
     }
+  }
+
+  function clampAllFloatingPanes() {
+    const host = $('floating-panels-host');
+    if (!host) return;
+    let idx = 0;
+    for (const pane of host.querySelectorAll('.floating-pane')) {
+      const id = pane.dataset.panel;
+      const r = state.layout.floating[id];
+      if (!r) continue;
+      const c = clampFloatingRect(r, window.innerWidth, window.innerHeight, idx++);
+      Object.assign(r, c);
+      pane.style.left = `${c.x}px`;
+      pane.style.top = `${c.y}px`;
+      pane.style.width = `${c.w}px`;
+      pane.style.height = `${c.h}px`;
+    }
+  }
+
+  function createPaneHeader(id, isFloating) {
+    const header = document.createElement('div');
+    header.className = 'pane-header';
+    const modeAction = isFloating
+      ? `<button class="icon-btn-sm" data-pane-dock type="button" title="Snap dock into workspace">${iconSvg('dockRight', 14)}</button>`
+      : `<button class="icon-btn-sm" data-pane-float type="button" title="Pop out as floating window">${iconSvg('floatPanel', 14)}</button>`;
+    header.innerHTML = `
+      <span class="pane-grip" aria-hidden="true">${iconSvg('grip', 13)}</span>
+      <span class="pane-title">${PANEL_TITLES[id]}</span>
+      ${id !== 'transcript' ? '<span class="pane-save-status"></span>' : ''}
+      <div class="pane-tools"></div>
+      <div class="pane-actions">
+        ${modeAction}
+        <button class="icon-btn-sm" data-pane-close type="button" title="Return to tab bar">${iconSvg('x', 14)}</button>
+      </div>
+    `;
+    if (isFloating) {
+      header.querySelector('[data-pane-dock]').onclick = (e) => {
+        e.stopPropagation();
+        applyLayout(dockPanel(state.layout, id, state.layout.docked.length));
+      };
+    } else {
+      header.querySelector('[data-pane-float]').onclick = (e) => {
+        e.stopPropagation();
+        const rect = clampFloatingRect(state.layout.floating[id], window.innerWidth, window.innerHeight, Object.keys(state.layout.floating).length);
+        applyLayout(floatPanel(state.layout, id, rect));
+      };
+    }
+    header.querySelector('[data-pane-close]').onclick = (e) => {
+      e.stopPropagation();
+      applyLayout(closePanel(state.layout, id));
+    };
+    return header;
+  }
+
+  function renderNotePanels() {
+    const d = state.detail;
+    const grid = $('note-dock-grid');
+    const floatHost = $('floating-panels-host');
+    const tabTools = $('note-tab-tools');
+    if (!d || !grid || !floatHost) return;
+
+    // Remember scroll offset of every open panel before re-mounting
+    const savedScroll = {};
+    for (const [id, host] of Object.entries(state.panelHosts)) {
+      if (host.scrollEl) savedScroll[id] = host.scrollEl.scrollTop;
+    }
+
+    destroyAllEditors();
+    state.panelHosts = {};
+    grid.innerHTML = '';
+    floatHost.innerHTML = '';
+    if (tabTools) tabTools.innerHTML = '';
+
+    const { docked, weights, floating, focused } = state.layout;
+    const single = docked.length === 1;
+
+    // 1. Render 1, 2, or 3 docked columns side by side
+    docked.forEach((id, idx) => {
+      if (idx > 0) {
+        const splitter = document.createElement('div');
+        splitter.className = 'dock-splitter';
+        splitter.title = 'Drag to resize panels';
+        wireDockedSplitter(splitter, idx - 1, grid);
+        grid.appendChild(splitter);
+      }
+
+      const pane = document.createElement('section');
+      pane.className = `dock-pane${single ? ' single' : ''}${focused === id ? ' focused' : ''}`;
+      pane.dataset.panel = id;
+      pane.style.flex = `${weights[idx] || 1} 1 0`;
+      pane.addEventListener('pointerdown', () => focusPanelInDOM(id));
+
+      let toolsEl = tabTools;
+      if (!single) {
+        const header = createPaneHeader(id, false);
+        header.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button') || e.target.closest('input')) return;
+          startDetachedDrag(id, e, null);
+        });
+        toolsEl = header.querySelector('.pane-tools');
+        pane.appendChild(header);
+      }
+
+      const scrollEl = document.createElement('div');
+      scrollEl.className = 'dock-pane-scroll';
+      const bodyEl = document.createElement('div');
+      bodyEl.className = `dock-pane-inner${single ? ' note-page-width' : ''}`;
+      scrollEl.appendChild(bodyEl);
+      pane.appendChild(scrollEl);
+      grid.appendChild(pane);
+
+      state.panelHosts[id] = { scrollEl, bodyEl, toolsEl, compact: !single, single };
+      mountPanel(id);
+      if (savedScroll[id]) scrollEl.scrollTop = savedScroll[id];
+    });
+
+    // 2. Render any floating panels
+    let floatIdx = 0;
+    for (const id of PANEL_IDS) {
+      const r = floating[id];
+      if (!r) continue;
+      const c = clampFloatingRect(r, window.innerWidth, window.innerHeight, floatIdx++);
+      Object.assign(r, c);
+
+      const pane = document.createElement('section');
+      pane.className = `floating-pane${focused === id ? ' focused' : ''}`;
+      pane.dataset.panel = id;
+      pane.setAttribute('role', 'dialog');
+      pane.setAttribute('aria-label', PANEL_TITLES[id]);
+      pane.style.left = `${c.x}px`;
+      pane.style.top = `${c.y}px`;
+      pane.style.width = `${c.w}px`;
+      pane.style.height = `${c.h}px`;
+      pane.style.zIndex = String(r.z || 66);
+
+      const header = createPaneHeader(id, true);
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'floating-pane-body';
+      pane.appendChild(header);
+      pane.appendChild(bodyEl);
+
+      for (const dir of ['se', 'sw', 'e', 'w', 's']) {
+        const h = document.createElement('div');
+        h.className = `floating-resize resize-${dir}`;
+        h.dataset.resize = dir;
+        h.setAttribute('aria-hidden', 'true');
+        pane.appendChild(h);
+      }
+      wireFloatingPaneEvents(pane, header, id);
+      floatHost.appendChild(pane);
+
+      state.panelHosts[id] = { scrollEl: bodyEl, bodyEl, toolsEl: header.querySelector('.pane-tools'), compact: true, single: false };
+      mountPanel(id);
+      if (savedScroll[id]) bodyEl.scrollTop = savedScroll[id];
+    }
+
+    syncNoteTabBar();
+    updateBackToPlayingBtn();
+    updateSaveStatusUI();
+  }
+
+  function mountPanel(id) {
+    const d = state.detail;
+    const host = state.panelHosts[id];
+    if (!d || !host) return;
+
+    if (id === 'transcript') {
+      if (!host.scrollEl._wheelWired) {
+        host.scrollEl._wheelWired = true;
+        host.scrollEl.addEventListener('wheel', () => {
+          if (isPanelOpen(state.layout, 'transcript') && state.audio && state.audio.playing) {
+            state.userScrolledAway = true;
+            checkAwayDirection(document.querySelector('.seg-wrap[data-playing="true"]'));
+          }
+        }, { passive: true });
+      }
+      renderTranscriptPanel(d, host.toolsEl, host.bodyEl, host.single);
+      return;
+    }
+
+    const isSummary = id === 'summary';
+    if (host.single && host.toolsEl) {
+      host.toolsEl.innerHTML = `<button id="btn-popout-active" class="icon-btn" type="button" title="Pop out ${PANEL_TITLES[id]} (or drag any tab to snap split)">${iconSvg('popout', 15)}</button>`;
+      $('btn-popout-active').onclick = () => {
+        const rect = clampFloatingRect(state.layout.floating[id], window.innerWidth, window.innerHeight, Object.keys(state.layout.floating).length);
+        applyLayout(floatPanel(state.layout, id, rect));
+      };
+    }
+    if (state.editors[id]) state.editors[id].destroy();
+    state.editors[id] = createRichEditor(host.bodyEl, {
+      markdown: isSummary ? (d.notes.enhanced || '') : (d.notes.mine || ''),
+      enhanced: isSummary,
+      compact: host.compact,
+      label: PANEL_TITLES[id],
+      placeholder: isSummary ? 'Click here to write or edit the summary…' : 'You can add notes here to guide the summary.',
+      onChange: (md) => scheduleNoteSave(isSummary ? 'enhanced' : 'mine', md),
+      onBlur: () => flushNoteSide(isSummary ? 'enhanced' : 'mine'),
+      onFlush: (notify) => flushNoteSide(isSummary ? 'enhanced' : 'mine', notify),
+    });
+  }
+
+  // Re-renders ONLY the transcript panel in-place so open My notes / Summary editors keep focus
+  function rerenderTranscript() {
+    if (state.panelHosts.transcript) mountPanel('transcript');
   }
 
   // --- Persistent Floating Audio Player Wiring ---
@@ -2248,86 +2406,54 @@
       d.tracks = [];
       $('player-dock').hidden = true;
       showToast('Audio deleted');
-      if (state.activeTab === 'transcript') renderNoteBody();
+      rerenderTranscript();
     };
-  }
-
-  // --- Note Body Renderer (Always-Editable Summary/Notes OR Click-to-Edit Transcript) ---
-  function renderNoteBody() {
-    const d = state.detail;
-    if (!d) return;
-    const tools = $('note-tab-tools');
-    const body = $('note-body-inner');
-
-    if (state.editors.tab) {
-      state.editors.tab.destroy();
-      state.editors.tab = null;
-    }
-
-    const popoutTitle = state.notesPanel.mode === 'tab' ? 'Pop out My notes beside transcript (or drag the My notes tab)' : 'Return My notes to tab bar';
-    const popoutBtnHtml = `<button id="btn-toggle-notes-panel" class="icon-btn" type="button" title="${popoutTitle}">${iconSvg(state.notesPanel.mode === 'tab' ? 'popout' : 'dockRight', 15)}</button>`;
-
-    // Summary or My notes -> ALWAYS EDITABLE RICH EDITOR (ZERO "Edit" button!)
-    if (state.activeTab === 'summary' || state.activeTab === 'mine') {
-      const isSummary = state.activeTab === 'summary';
-      tools.innerHTML = popoutBtnHtml;
-      $('btn-toggle-notes-panel').onclick = () => {
-        setNotesPanelMode(state.notesPanel.mode === 'tab' ? 'floating' : 'tab');
-      };
-      state.editors.tab = createRichEditor(body, {
-        markdown: isSummary ? (d.notes.enhanced || '') : (d.notes.mine || ''),
-        enhanced: isSummary,
-        label: isSummary ? 'Summary' : 'My notes',
-        placeholder: isSummary ? 'Click here to write or edit the summary…' : 'You can add notes here to guide the summary.',
-        onChange: (md) => scheduleNoteSave(isSummary ? 'enhanced' : 'mine', md, state.editors.tab),
-        onBlur: () => flushNoteSide(isSummary ? 'enhanced' : 'mine'),
-        onFlush: (notify) => flushNoteSide(isSummary ? 'enhanced' : 'mine', notify),
-      });
-      return;
-    }
-
-    // Transcript Tab: Speech Bubbles + Click Text to Edit Right Away + Speaker Rename + Undo/Redo + Find!
-    renderTranscriptTab(d, tools, body, popoutBtnHtml);
   }
 
   // --- Transcript Inline Editing + Undo/Redo + Speaker Rename ---
-  function renderTranscriptTab(d, tools, body, popoutBtnHtml) {
+  function renderTranscriptPanel(d, tools, body, single) {
     const canUndo = state.transcriptUndo.length > 0;
     const canRedo = state.transcriptRedo.length > 0;
     const showHistory = canUndo || canRedo;
+    const btnCls = single ? 'icon-btn' : 'icon-btn-sm';
 
-    tools.innerHTML = `
-      <button id="btn-tr-undo" class="icon-btn" type="button" title="Undo transcript edit (Ctrl+Z)" ${canUndo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('undo', 14)}</button>
-      <button id="btn-tr-redo" class="icon-btn" type="button" title="Redo transcript edit (Ctrl+Shift+Z)" ${canRedo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('redo', 14)}</button>
-      ${d.hiddenCount > 0 ? `<button id="btn-toggle-echo" class="btn btn-ghost" style="height:28px;font-size:11.5px" type="button">${state.showHiddenEcho ? 'Hide' : 'Show'} echo (${d.hiddenCount})</button>` : ''}
-      ${state.findOpen ? `
-        <div class="tr-find-box">
-          ${iconSvg('search', 14)}
-          <input id="tr-find-input" type="text" value="${esc(state.findQuery)}" placeholder="Search transcript…" autocomplete="off" />
-          <span id="tr-find-count" class="tr-find-count"></span>
-          <button id="tr-find-prev" class="icon-btn-sm" type="button" title="Previous match">${iconSvg('chevronUp', 13)}</button>
-          <button id="tr-find-next" class="icon-btn-sm" type="button" title="Next match">${iconSvg('chevronDown', 13)}</button>
-          <button id="tr-find-close" class="icon-btn-sm" type="button" title="Close (Esc)">${iconSvg('x', 13)}</button>
-        </div>
-      ` : `<button id="btn-find-tr" class="icon-btn" type="button" title="Search transcript (Ctrl+F)">${iconSvg('search', 15)}</button>`}
-      ${popoutBtnHtml}
-    `;
+    if (tools) {
+      tools.innerHTML = `
+        <button id="btn-tr-undo" class="${btnCls}" type="button" title="Undo transcript edit (Ctrl+Z)" ${canUndo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('undo', 14)}</button>
+        <button id="btn-tr-redo" class="${btnCls}" type="button" title="Redo transcript edit (Ctrl+Shift+Z)" ${canRedo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('redo', 14)}</button>
+        ${d.hiddenCount > 0 ? `<button id="btn-toggle-echo" class="btn btn-ghost" style="height:26px;font-size:11px;padding:0 7px" type="button">${state.showHiddenEcho ? 'Hide' : 'Show'} echo (${d.hiddenCount})</button>` : ''}
+        ${state.findOpen ? `
+          <div class="tr-find-box">
+            ${iconSvg('search', 13)}
+            <input id="tr-find-input" type="text" value="${esc(state.findQuery)}" placeholder="Search transcript…" autocomplete="off" />
+            <span id="tr-find-count" class="tr-find-count"></span>
+            <button id="tr-find-prev" class="icon-btn-sm" type="button" title="Previous match">${iconSvg('chevronUp', 13)}</button>
+            <button id="tr-find-next" class="icon-btn-sm" type="button" title="Next match">${iconSvg('chevronDown', 13)}</button>
+            <button id="tr-find-close" class="icon-btn-sm" type="button" title="Close (Esc)">${iconSvg('x', 13)}</button>
+          </div>
+        ` : `<button id="btn-find-tr" class="${btnCls}" type="button" title="Search transcript (Ctrl+F)">${iconSvg('search', 14)}</button>`}
+        ${single ? `<button id="btn-popout-active" class="icon-btn" type="button" title="Pop out Transcript (or drag any tab to snap split)">${iconSvg('popout', 15)}</button>` : ''}
+      `;
 
-    $('btn-toggle-notes-panel').onclick = () => {
-      setNotesPanelMode(state.notesPanel.mode === 'tab' ? 'floating' : 'tab');
-    };
-    if ($('btn-tr-undo')) $('btn-tr-undo').onclick = () => undoTranscript();
-    if ($('btn-tr-redo')) $('btn-tr-redo').onclick = () => redoTranscript();
-    if ($('btn-toggle-echo')) {
-      $('btn-toggle-echo').onclick = () => { state.showHiddenEcho = !state.showHiddenEcho; renderNoteBody(); };
-    }
-    if ($('btn-find-tr')) {
-      $('btn-find-tr').onclick = () => {
-        state.findOpen = true;
-        renderNoteBody();
-        const inp = $('tr-find-input');
-        if (inp) { inp.focus(); inp.select(); }
-      };
+      if ($('btn-popout-active')) {
+        $('btn-popout-active').onclick = () => {
+          const rect = clampFloatingRect(state.layout.floating.transcript, window.innerWidth, window.innerHeight, Object.keys(state.layout.floating).length);
+          applyLayout(floatPanel(state.layout, 'transcript', rect));
+        };
+      }
+      if ($('btn-tr-undo')) $('btn-tr-undo').onclick = () => undoTranscript();
+      if ($('btn-tr-redo')) $('btn-tr-redo').onclick = () => redoTranscript();
+      if ($('btn-toggle-echo')) {
+        $('btn-toggle-echo').onclick = () => { state.showHiddenEcho = !state.showHiddenEcho; rerenderTranscript(); };
+      }
+      if ($('btn-find-tr')) {
+        $('btn-find-tr').onclick = () => {
+          state.findOpen = true;
+          rerenderTranscript();
+          const inp = $('tr-find-input');
+          if (inp) { inp.focus(); inp.select(); }
+        };
+      }
     }
 
     const segs = d.segments.filter((s) => state.showHiddenEcho || !s.hidden);
@@ -2477,17 +2603,17 @@
       input.oninput = () => {
         state.findQuery = input.value;
         state.findIndex = 0;
-        renderNoteBody();
+        rerenderTranscript();
         const i2 = $('tr-find-input');
         if (i2) { i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); }
       };
       input.onkeydown = (e) => {
         if (e.key === 'Enter') { e.preventDefault(); state.findIndex += e.shiftKey ? -1 : 1; updateHit(); }
-        if (e.key === 'Escape') { e.preventDefault(); state.findOpen = false; state.findQuery = ''; renderNoteBody(); }
+        if (e.key === 'Escape') { e.preventDefault(); state.findOpen = false; state.findQuery = ''; rerenderTranscript(); }
       };
       $('tr-find-prev').onclick = () => { state.findIndex--; updateHit(); };
       $('tr-find-next').onclick = () => { state.findIndex++; updateHit(); };
-      $('tr-find-close').onclick = () => { state.findOpen = false; state.findQuery = ''; renderNoteBody(); };
+      $('tr-find-close').onclick = () => { state.findOpen = false; state.findQuery = ''; rerenderTranscript(); };
     }
 
     if (state.audio) highlightPlayingSegment(state.audio.currentTime * 1000);
@@ -2571,7 +2697,7 @@
           const deletedSeg = res.deleted;
           d.segments = d.segments.filter((s) => s.id !== segId);
           pushTranscriptUndo({ kind: 'delete', deleted: deletedSeg });
-          renderNoteBody();
+          rerenderTranscript();
           showToast('Line removed', {
             actionLabel: 'Undo',
             onAction: () => undoTranscript(),
@@ -2603,7 +2729,7 @@
         pushTranscriptUndo({ kind: 'text', segId, before: origText, after: nextText });
         state.saveStatus = 'saved';
         updateSaveStatusUI();
-        if (state.findOpen) renderNoteBody();
+        if (state.findOpen) rerenderTranscript();
         else updateTranscriptUndoButtons();
       } catch {
         seg.text = origText;
@@ -2644,7 +2770,7 @@
   }
 
   function updateTranscriptUndoButtons() {
-    if (state.activeTab !== 'transcript') return;
+    if (!isPanelOpen(state.layout, 'transcript')) return;
     const u = $('btn-tr-undo');
     const r = $('btn-tr-redo');
     const show = state.transcriptUndo.length > 0 || state.transcriptRedo.length > 0;
@@ -2684,7 +2810,7 @@
       if (res.segments) d.segments = res.segments;
       state.transcriptRedo.push(op);
     }
-    renderNoteBody();
+    rerenderTranscript();
   }
 
   async function redoTranscript() {
@@ -2714,7 +2840,7 @@
       if (res.segments) d.segments = res.segments;
       state.transcriptUndo.push(op);
     }
-    renderNoteBody();
+    rerenderTranscript();
   }
 
   // --- Inline Speaker Rename Popover ---
@@ -2791,7 +2917,7 @@
       if (res.segments) d.segments = res.segments;
       if (res.speakerOrder) d.speakerOrder = res.speakerOrder;
       pushTranscriptUndo({ kind: 'speaker', track: turn.track, oldSpeaker: oldSpeaker || null, newSpeaker: next || null, segmentIds: applyAll ? null : segIds });
-      renderNoteBody();
+      rerenderTranscript();
       showToast(next ? `Speaker renamed to ${next}` : 'Speaker reset to Them');
     };
 
@@ -3139,7 +3265,6 @@
 
   function wireEvents() {
     wireStaticIcons();
-    wireFloatingNotesChrome();
 
     $('btn-sidebar-toggle').onclick = () => {
       $('app').classList.toggle('sidebar-collapsed');
@@ -3236,9 +3361,7 @@
 
     window.addEventListener('resize', () => {
       positionTabIndicator();
-      if (state.notesPanel.mode === 'floating' && !$('floating-notes').hidden) {
-        clampFloatingNotesRect();
-      }
+      clampAllFloatingPanes();
     });
 
     window.addEventListener('beforeunload', () => {
@@ -3276,15 +3399,15 @@
       if (mod && e.shiftKey && e.key.toLowerCase() === 'c' && state.route.view === 'note' && state.detail) {
         e.preventDefault();
         flushAllNotes().then(() => {
-          const text = state.activeTab === 'mine' ? state.detail.notes.mine : (state.detail.notes.enhanced || state.detail.notes.mine);
+          const text = state.layout.focused === 'mine' ? state.detail.notes.mine : (state.detail.notes.enhanced || state.detail.notes.mine);
           copyText(text, 'Copied notes');
         });
         return;
       }
-      if (mod && e.key.toLowerCase() === 'f' && state.route.view === 'note' && state.activeTab === 'transcript') {
+      if (mod && e.key.toLowerCase() === 'f' && state.route.view === 'note' && isPanelOpen(state.layout, 'transcript')) {
         e.preventDefault();
         state.findOpen = true;
-        renderNoteBody();
+        rerenderTranscript();
         const inp = $('tr-find-input');
         if (inp) { inp.focus(); inp.select(); }
         return;
@@ -3294,7 +3417,7 @@
         createNewNote(state.route.view === 'folder' ? state.route.id : null);
         return;
       }
-      if (mod && !e.altKey && e.key.toLowerCase() === 'z' && state.route.view === 'note' && state.activeTab === 'transcript' && !inEditable) {
+      if (mod && !e.altKey && e.key.toLowerCase() === 'z' && state.route.view === 'note' && isPanelOpen(state.layout, 'transcript') && !inEditable) {
         e.preventDefault();
         if (e.shiftKey) redoTranscript(); else undoTranscript();
         return;

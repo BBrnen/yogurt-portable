@@ -80,27 +80,10 @@
   <!-- Floating Rich-Text Formatting Bubble Toolbar (matches original EditorToolbar) -->
   <div id="editor-toolbar" class="editor-toolbar" role="toolbar" aria-label="Text formatting" hidden></div>
 
-  <!-- Draggable Floating My Notes Panel (matching Image #1) -->
-  <section id="floating-notes" class="floating-notes" role="dialog" aria-label="My notes" hidden>
-    <div id="floating-notes-header" class="floating-notes-header">
-      <span class="floating-notes-grip" id="floating-notes-grip" aria-hidden="true"></span>
-      <span class="floating-notes-title">My notes</span>
-      <span id="floating-notes-status" class="floating-notes-status"></span>
-      <div class="floating-notes-actions">
-        <button id="btn-notes-dock-right" class="icon-btn-sm" type="button" title="Dock beside transcript"></button>
-        <button id="btn-notes-close" class="icon-btn-sm" type="button" title="Return to tab bar"></button>
-      </div>
-    </div>
-    <div id="floating-notes-body" class="floating-notes-body"></div>
-    <div class="floating-notes-resize resize-se" data-resize="se" aria-hidden="true"></div>
-    <div class="floating-notes-resize resize-sw" data-resize="sw" aria-hidden="true"></div>
-    <div class="floating-notes-resize resize-e" data-resize="e" aria-hidden="true"></div>
-    <div class="floating-notes-resize resize-w" data-resize="w" aria-hidden="true"></div>
-    <div class="floating-notes-resize resize-s" data-resize="s" aria-hidden="true"></div>
-  </section>
-
-  <!-- Drag Ghost when dragging the My notes tab -->
-  <div id="notes-drag-ghost" class="notes-drag-ghost" hidden>My notes</div>
+  <!-- Floating Panels Host, Drag Ghost & Windows-11 Snap Preview -->
+  <div id="floating-panels-host"></div>
+  <div id="snap-preview" class="snap-preview" hidden><span id="snap-preview-label" class="snap-preview-label"></span></div>
+  <div id="panel-drag-ghost" class="panel-drag-ghost" hidden></div>
 
   <!-- Ctrl+K Search Command Palette -->
   <div id="search-modal" class="modal-backdrop" hidden>
@@ -163,6 +146,7 @@
 
   <script src="/icons.js"></script>
   <script src="/editor.js"></script>
+  <script src="/layout.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
