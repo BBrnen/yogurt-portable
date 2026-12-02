@@ -28,6 +28,7 @@ const INDEX_HTML: &str = include_str!("../ui/index.html");
 const STYLES_CSS: &str = include_str!("../ui/styles.css");
 const ICONS_JS: &str = include_str!("../ui/icons.js");
 const EDITOR_JS: &str = include_str!("../ui/editor.js");
+const LAYOUT_JS: &str = include_str!("../ui/layout.js");
 const APP_JS: &str = include_str!("../ui/app.js");
 
 enum UserEvent {
@@ -131,6 +132,7 @@ fn handle_request(state: &AppState, req: Request<Vec<u8>>) -> Response<Vec<u8>> 
             "/styles.css" => return text_response(StatusCode::OK, "text/css; charset=utf-8", STYLES_CSS.as_bytes().to_vec()),
             "/icons.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", ICONS_JS.as_bytes().to_vec()),
             "/editor.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", EDITOR_JS.as_bytes().to_vec()),
+            "/layout.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", LAYOUT_JS.as_bytes().to_vec()),
             "/app.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", APP_JS.as_bytes().to_vec()),
             _ => {}
         }
