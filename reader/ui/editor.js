@@ -26,28 +26,30 @@
 
   function renderInline(text) {
     let out = '';
+    const len = text.length;
     let i = 0;
-    while (i < text.length) {
-      const rest = text.slice(i);
+    while (i < len) {
+      const ch = text[i];
       const prev = i > 0 ? text[i - 1] : ' ';
-      if (rest[0] === '\\' && rest.length > 1 && ESCAPABLE.includes(rest[1])) {
-        out += escHtml(rest[1]);
+      if (ch === '\\' && i + 1 < len && ESCAPABLE.includes(text[i + 1])) {
+        out += escHtml(text[i + 1]);
         i += 2;
         continue;
       }
-      if (rest.startsWith('<mine>')) {
-        const end = findClose(text, '</mine>', i + 6);
-        if (end !== -1) {
-          out += `<span data-mine="" class="mine">${renderInline(text.slice(i + 6, end))}</span>`;
-          i = end + 7;
-          continue;
+      if (ch === '<') {
+        if (text.startsWith('<mine>', i)) {
+          const end = findClose(text, '</mine>', i + 6);
+          if (end !== -1) {
+            out += `<span data-mine="" class="mine">${renderInline(text.slice(i + 6, end))}</span>`;
+            i = end + 7;
+            continue;
+          }
+          out += `<span data-mine="" class="mine">${renderInline(text.slice(i + 6))}</span>`;
+          break;
         }
-        out += `<span data-mine="" class="mine">${renderInline(text.slice(i + 6))}</span>`;
-        break;
+        if (text.startsWith('</mine>', i)) { i += 7; continue; }
       }
-      if (rest.startsWith('</mine>')) { i += 7; continue; }
-
-      if (rest[0] === '`') {
+      if (ch === '`') {
         const end = text.indexOf('`', i + 1);
         if (end > i + 1) {
           out += `<code>${escHtml(text.slice(i + 1, end))}</code>`;
@@ -55,8 +57,8 @@
           continue;
         }
       }
-      if (rest.startsWith('**') || (rest.startsWith('__') && !/\w/.test(prev))) {
-        const d = rest.slice(0, 2);
+      if ((ch === '*' && text[i + 1] === '*') || (ch === '_' && text[i + 1] === '_' && !/\w/.test(prev))) {
+        const d = ch + ch;
         const end = findClose(text, d, i + 2);
         if (end > i + 2) {
           out += `<strong>${renderInline(text.slice(i + 2, end))}</strong>`;
@@ -64,8 +66,8 @@
           continue;
         }
       }
-      if ((rest[0] === '*' && rest[1] !== ' ' && rest[1] !== '*') || (rest[0] === '_' && !/\w/.test(prev) && rest[1] !== '_')) {
-        const d = rest[0];
+      if ((ch === '*' && text[i + 1] !== ' ' && text[i + 1] !== '*') || (ch === '_' && !/\w/.test(prev) && text[i + 1] !== '_')) {
+        const d = ch;
         let end = findClose(text, d, i + 1);
         while (d === '_' && end !== -1 && /\w/.test(text[end + 1] ?? '')) end = findClose(text, d, end + 1);
         if (end > i + 1 && text[end - 1] !== ' ') {
@@ -74,15 +76,15 @@
           continue;
         }
       }
-      if (rest[0] === '[') {
-        const m = /^\[((?:\\.|[^\]\\])+)\]\((https?:\/\/[^)\s]+)\)/.exec(rest);
+      if (ch === '[') {
+        const m = /^\[((?:\\.|[^\]\\])+)\]\((https?:\/\/[^)\s]+)\)/.exec(text.slice(i));
         if (m) {
           out += `<a href="${escHtml(m[2])}" target="_blank" rel="noreferrer">${renderInline(m[1])}</a>`;
           i += m[0].length;
           continue;
         }
       }
-      out += escHtml(text[i]);
+      out += escHtml(ch);
       i++;
     }
     return out;
@@ -319,6 +321,16 @@
   let activeEditor = null;
   let toolbarDismissedKey = null;
   let toolbarEl = null;
+  let toolbarRaf = 0;
+
+  function scheduleToolbarUpdate() {
+    if (!toolbarEl || !activeEditor) return;
+    if (toolbarRaf) return;
+    toolbarRaf = requestAnimationFrame(() => {
+      toolbarRaf = 0;
+      updateToolbar();
+    });
+  }
 
   function initToolbar() {
     toolbarEl = document.getElementById('editor-toolbar');
@@ -347,9 +359,16 @@
       updateToolbar();
     });
 
-    document.addEventListener('selectionchange', () => updateToolbar());
-    window.addEventListener('scroll', () => updateToolbar(), true);
-    window.addEventListener('resize', () => updateToolbar());
+    document.addEventListener('selectionchange', () => {
+      if (activeEditor) scheduleToolbarUpdate();
+    });
+    window.addEventListener('scroll', () => {
+      // Only reposition on scroll when toolbar is actually visible — zero CPU cost while scrolling transcripts/lists
+      if (activeEditor && toolbarEl && !toolbarEl.hidden) scheduleToolbarUpdate();
+    }, { capture: true, passive: true });
+    window.addEventListener('resize', () => {
+      if (activeEditor && toolbarEl && !toolbarEl.hidden) scheduleToolbarUpdate();
+    }, { passive: true });
   }
 
   function applyFormat(editorInst, fmt) {
@@ -453,6 +472,7 @@
     el.dataset.placeholder = opts.placeholder || '';
 
     let lastMd = opts.markdown || '';
+    let emitTimer = null;
     el.innerHTML = mdToHtml(lastMd);
     ensureNonEmpty(el);
 
@@ -464,18 +484,32 @@
       setMarkdown(md) {
         const next = md || '';
         if (next === lastMd) return;
+        clearTimeout(emitTimer);
+        emitTimer = null;
         lastMd = next;
         el.innerHTML = mdToHtml(next);
         ensureNonEmpty(el);
       },
       emitChange() {
+        clearTimeout(emitTimer);
+        emitTimer = null;
         ensureNonEmpty(el);
         const md = htmlToMd(el);
         if (md === lastMd) return;
         lastMd = md;
         if (opts.onChange) opts.onChange(md);
       },
+      scheduleChange() {
+        ensureNonEmpty(el);
+        clearTimeout(emitTimer);
+        emitTimer = setTimeout(() => {
+          emitTimer = null;
+          inst.emitChange();
+        }, 180);
+      },
       destroy() {
+        clearTimeout(emitTimer);
+        emitTimer = null;
         if (activeEditor === inst) {
           activeEditor = null;
           hideToolbar();
@@ -538,7 +572,7 @@
       if (opts.onBlur) opts.onBlur();
     });
     el.addEventListener('input', () => {
-      inst.emitChange();
+      inst.scheduleChange();
     });
     el.addEventListener('keydown', (e) => {
       if (e.isComposing) return;
