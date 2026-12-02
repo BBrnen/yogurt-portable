@@ -1,5 +1,5 @@
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
-import { detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, transcriptionTimingSetting, summaryTimingSetting } from './settings'
+import { detectsMeetings, includesRecordingCredit, loadSettings, localeOf, nativeThemeSource, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, transcriptionTimingSetting, summaryTimingSetting } from './settings'
 import { systemLocale } from './locale'
 import { PERMISSION_KINDS, type PermissionKind, type Permissions } from './permissions'
 import { firstRunPlan, missing, nudge } from '../shared/onboarding'
@@ -96,9 +96,10 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
   }
   ipcMain.handle('settings:summary-language', (_e, v: unknown) => { setSummaryLanguage(v) })
   ipcMain.handle('settings:theme', (_e, v: unknown) => {
-    if (v !== 'light' && v !== 'dark' && v !== 'system') return
+    if (v !== 'light' && v !== 'dark' && v !== 'pink' && v !== 'pink-dark' && v !== 'system') return
     updateSettings(d.file, { theme: v === 'system' ? undefined : v })
-    nativeTheme.themeSource = v
+    nativeTheme.themeSource = nativeThemeSource(v)
+    for (const w of BrowserWindow.getAllWindows?.() ?? []) if (!w.isDestroyed()) w.webContents.send('settings:theme', v)
   })
   // on is the default, so only off is written down
   ipcMain.handle('settings:auto-stop', (_e, on: unknown) => {

@@ -289,6 +289,7 @@ const api: YogurtApi = {
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
     setTheme: (v) => ipcRenderer.invoke('settings:theme', v),
+    onTheme: (cb) => { const f = (_e: unknown, theme: Parameters<typeof cb>[0]) => cb(theme); ipcRenderer.on('settings:theme', f); return () => { ipcRenderer.off('settings:theme', f) } },
     setShowInMenuBar: (on) => ipcRenderer.invoke('settings:menu-bar', on),
     setShowNextMeeting: (on) => ipcRenderer.invoke('settings:next-meeting', on),
     setShowRecordingPill: (on) => ipcRenderer.invoke('settings:recording-pill', on),

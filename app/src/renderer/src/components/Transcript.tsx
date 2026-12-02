@@ -7,6 +7,7 @@ import { ScrollFade } from './ScrollFade'
 import { Loading } from './Loading'
 import { useLoadingState } from '../useLoadingState'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { AudioLines, ArrowDown } from './Icons'
 import type { Segment, TranscriptPartial } from '../../../shared/types'
 import { t } from '../../../shared/i18n'
@@ -180,8 +181,8 @@ const Row = memo(function Row({ line: l, focused, name, playing, playable, focus
  * The meeting's transcript: each turn carries who said it, following new lines
  * while it records; after the meeting a line plays from that moment, and the player sits at the bottom. The header searches it.
  */
-export function Transcript({ id, notice, processing=false, replacing=false, recording, inline = false, active = true, onClose, focus, toolbar }: {
-  id: string; notice?: TranscriptNotice; processing?:boolean; replacing?:boolean; recording: boolean; inline?: boolean; active?: boolean; toolbar?: HTMLElement | null; onClose?: () => void
+export function Transcript({ id, notice, processing=false, replacing=false, recording, inline = false, active = true, onClose, focus, toolbar, playerHost }: {
+  id: string; notice?: TranscriptNotice; processing?:boolean; replacing?:boolean; recording: boolean; inline?: boolean; active?: boolean; toolbar?: HTMLElement | null; playerHost?: HTMLElement | null; onClose?: () => void
   /** a line to show and mark (an answer's source): ms into the meeting; seq: each time it is asked for */
   focus?: { ms: number; match?: string; seq: number }
 }) {
@@ -229,7 +230,7 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
     const observer = new ResizeObserver(measure)
     observer.observe(dock)
     return () => observer.disconnect()
-  }, [playable, active])
+  }, [playable, active, playerHost])
 
   // the line being played: found by a binary search on each tick, drawn only when it changes
   const [shownKey, setShownKey] = useState<string>()
@@ -253,7 +254,7 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
     const controls = attachPlayerVisibility(el, dock)
     visibility.current = controls
     return () => { controls.dispose(); visibility.current = null }
-  }, [id, active, playable])
+  }, [id, active, playable, playerHost])
   const replacementFollow=useRef(true)
   useLayoutEffect(()=>{if(replacing){replacementFollow.current=true;if(list.current)list.current.scrollTop=0}},[id,replacing])
   useLayoutEffect(()=>{
@@ -455,12 +456,15 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
           </button>
         )}
       </div>
-      {active && playable && <div ref={playbackDock} className="transcript-player-dock"><Player ref={player} id={id} tracks={tracks} openTranscript={drawn.runs.length ? () => {
-        const row = rowOf(drawn.runs[0].k)
-        visibility.current?.programmatic()
-        row?.focus({ preventScroll: true })
-        row?.scrollIntoView({ block: 'center' })
-      } : undefined} onTime={onTime} onPlaying={setAudioOn} onBusy={on => visibility.current?.pin(on)} /></div>}
+      {playable && (() => {
+        const dock = <div ref={playbackDock} className="transcript-player-dock"><Player ref={player} id={id} tracks={tracks} openTranscript={drawn.runs.length ? () => {
+          const row = rowOf(drawn.runs[0].k)
+          visibility.current?.programmatic()
+          row?.focus({ preventScroll: true })
+          row?.scrollIntoView({ block: 'center' })
+        } : undefined} onTime={onTime} onPlaying={setAudioOn} onBusy={on => visibility.current?.pin(on)} /></div>
+        return playerHost ? createPortal(dock, playerHost) : dock
+      })()}
     </Surface>
   )
 }

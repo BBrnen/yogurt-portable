@@ -23,6 +23,11 @@ if (Which === App) { installFocusNavigation(document); installScrollActivity(doc
 // everything re-renders in a newly picked language, in every window at once
 function Page() { useLanguage(); return <Which /> }
 const render = () => createRoot(document.getElementById('root')!).render(<StrictMode><RendererGuard><RendererFailureTest><Page /></RendererFailureTest></RendererGuard></StrictMode>)
+const applyThemeAttr = (theme?: string) => {
+  if (theme === 'pink' || theme === 'pink-dark') document.documentElement.dataset.theme = theme
+  else delete document.documentElement.dataset.theme
+}
 window.yogurt.settings.onLanguage(applyLanguage)
+window.yogurt.settings.onTheme?.(applyThemeAttr)
 // the interface language first, so no window flashes English (or the wrong direction)
-window.yogurt.settings.get().then((s) => applyLanguage(s.locale), () => {}).finally(render)
+window.yogurt.settings.get().then((s) => { applyLanguage(s.locale); applyThemeAttr(s.theme) }, () => {}).finally(render)

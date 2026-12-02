@@ -707,3 +707,70 @@
   .corner-mark { forced-color-adjust:none;background:CanvasText; }
   .corner-badge,.corner-row-dot { forced-color-adjust:none;background:Highlight; }
 }
+
+/* Yogurt Pink & Pink Dark themes — quiet layered surfaces matching Yogurt's design philosophy */
+:root:not(.widget)[data-theme="pink"] {
+  --bg: #FFF9FB;
+  --chrome: #F8EBF0;
+  --card: #FCF2F6;
+  --float: #FFFDFE;
+  --ink: #2E1F27;
+  --heading: #281921;
+  --written: #614955;
+  --muted: #7C606E;
+  --line: #EED8E2;
+  --accent: #D6337A;
+  --primary: #D6337A;
+  --primary-hover: #BE2669;
+  --primary-ink: #FFFFFF;
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  --playback-bg: color-mix(in srgb, var(--accent) 15%, var(--bg));
+  --control: #F4E4EB;
+  --control-hover: #ECD5DF;
+  --control-pressed: #E3C5D2;
+  --row-hover: color-mix(in srgb, var(--accent) 6%, transparent);
+  --selected: color-mix(in srgb, var(--accent) 8%, var(--control-hover));
+  --danger: #B83245;
+  --danger-soft: #FCE4E8;
+  --danger-control-ink: #9D2437;
+  --shadow: 0 16px 44px rgba(84, 24, 52, .11), 0 2px 6px rgba(84, 24, 52, .06);
+  --shadow-soft: 0 1px 2px rgba(84, 24, 52, .06);
+}
+:root:not(.widget)[data-theme="pink"] .workspace {
+  --sidebar-field: #FFFDFE;
+  --sidebar-field-edge: #EED7E1;
+  --sidebar-selected: color-mix(in srgb, var(--accent) 9%, var(--chrome));
+}
+:root:not(.widget)[data-theme="pink-dark"] {
+  --bg: #1D161A;
+  --chrome: #261D22;
+  --card: #231A1F;
+  --float: #2D2228;
+  --ink: #F4E9EE;
+  --heading: #F8EFF3;
+  --written: #CFBAC4;
+  --muted: #A98F9C;
+  --line: #3E2F37;
+  --accent: #F472B6;
+  --primary: #E0428D;
+  --primary-hover: #CF357F;
+  --primary-ink: #FFFFFF;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --playback-bg: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  --control: #35272F;
+  --control-hover: #42313B;
+  --control-pressed: #4E3B46;
+  --row-hover: color-mix(in srgb, var(--accent) 8%, transparent);
+  --selected: color-mix(in srgb, var(--accent) 12%, var(--control-hover));
+  --danger: #FF94A8;
+  --danger-ink: #34101C;
+  --danger-soft: #562834;
+  --danger-control-ink: #FFD7DF;
+  --shadow: 0 18px 48px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .25);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, .24);
+}
+:root:not(.widget)[data-theme="pink-dark"] .workspace {
+  --sidebar-field: #32262D;
+  --sidebar-field-edge: #46353F;
+  --sidebar-selected: color-mix(in srgb, var(--accent) 14%, var(--chrome));
+}
