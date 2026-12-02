@@ -8,7 +8,7 @@ pub const DEFAULT_BACKUP_FILE: &str = "Yogurt backup.zip";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReaderSettings {
-    pub theme: String, // "system" | "light" | "dark"
+    pub theme: String, // "system" | "light" | "dark" | "pink" | "pink-dark"
     pub backup_folder: Option<String>,
     pub folder_has_backup: bool,
     pub include_audio: bool,
@@ -79,7 +79,7 @@ pub fn load_settings(data_dir: &Path, portable_mode: bool) -> ReaderSettings {
     let theme = map
         .get("theme")
         .and_then(Value::as_str)
-        .filter(|t| matches!(*t, "system" | "light" | "dark"))
+        .filter(|t| matches!(*t, "system" | "light" | "dark" | "pink" | "pink-dark"))
         .unwrap_or("system")
         .to_string();
 
@@ -135,7 +135,7 @@ pub fn save_settings(
     let mut map = read_raw_map(&path);
 
     if let Some(theme) = &patch.theme {
-        if matches!(theme.as_str(), "system" | "light" | "dark") {
+        if matches!(theme.as_str(), "system" | "light" | "dark" | "pink" | "pink-dark") {
             map.insert("theme".into(), Value::String(theme.clone()));
         }
     }

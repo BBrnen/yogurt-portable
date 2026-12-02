@@ -8,6 +8,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub const FOLDER_COLORS: &[&str] = &[
     "default", "violet", "blue", "teal", "green", "amber", "orange", "rose",
 ];
+pub const FOLDER_ICONS: &[&str] = &[
+    "folder", "star", "heart", "flag", "bookmark", "briefcase", "users", "handshake",
+    "message", "video", "calendar", "clock", "target", "lightbulb", "rocket", "code",
+    "palette", "megaphone", "graduation", "book", "flask", "coffee", "house", "plane",
+];
 pub const SPEAKER_COLOR_COUNT: usize = 7;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -87,6 +92,7 @@ pub struct MeetingDetail {
     pub duration_ms: Option<i64>,
     pub app: Option<String>,
     pub language: Option<String>,
+    pub own_email: Option<String>,
     pub attendees: Vec<Person>,
     pub state: String,
     pub trashed_at: Option<i64>,
@@ -95,6 +101,7 @@ pub struct MeetingDetail {
     pub segments: Vec<SegmentView>,
     pub hidden_count: usize,
     pub tracks: Vec<String>,
+    pub speaker_order: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -159,34 +166,50 @@ impl Store {
         rows.collect()
     }
 
-    pub fn create_folder(&self, raw_name: &str, color: &str) -> rusqlite::Result<Folder> {
+    pub fn create_folder(&self, raw_name: &str, icon: &str, color: &str) -> rusqlite::Result<Folder> {
         let name = clean_folder_name(raw_name);
         if name.is_empty() {
             return Err(rusqlite::Error::InvalidParameterName("Folder name cannot be empty".into()));
         }
+        let icon = if FOLDER_ICONS.contains(&icon) { icon } else { "folder" };
         let color = if FOLDER_COLORS.contains(&color) { color } else { "default" };
         let id = uuid::Uuid::new_v4().to_string();
         let created_at = now_ms();
+        let next_pos: i64 = self
+            .db
+            .query_row("SELECT coalesce(max(position), -1) + 1 FROM folders", [], |r| r.get(0))
+            .unwrap_or(0);
         self.db.execute(
-            "INSERT INTO folders (id, name, created_at, icon, color) VALUES (?1, ?2, ?3, 'folder', ?4)",
-            params![id, name, created_at, color],
+            "INSERT INTO folders (id, name, created_at, icon, color, position) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![id, name, created_at, icon, color, next_pos],
         )?;
         Ok(Folder {
             id,
             name,
-            icon: "folder".into(),
+            icon: icon.into(),
             color: color.into(),
             created_at,
             count: 0,
         })
     }
 
-    pub fn update_folder(&self, id: &str, name: Option<&str>, color: Option<&str>) -> rusqlite::Result<bool> {
+    pub fn update_folder(
+        &self,
+        id: &str,
+        name: Option<&str>,
+        icon: Option<&str>,
+        color: Option<&str>,
+    ) -> rusqlite::Result<bool> {
         let mut changed = false;
         if let Some(raw) = name {
             let clean = clean_folder_name(raw);
             if !clean.is_empty() {
                 changed |= self.db.execute("UPDATE folders SET name = ?1 WHERE id = ?2", params![clean, id])? > 0;
+            }
+        }
+        if let Some(ic) = icon {
+            if FOLDER_ICONS.contains(&ic) {
+                changed |= self.db.execute("UPDATE folders SET icon = ?1 WHERE id = ?2", params![ic, id])? > 0;
             }
         }
         if let Some(c) = color {
@@ -195,6 +218,27 @@ impl Store {
             }
         }
         Ok(changed)
+    }
+
+    pub fn reorder_folders(&self, ids: &[String]) -> rusqlite::Result<bool> {
+        self.db.execute_batch("BEGIN")?;
+        let res = (|| -> rusqlite::Result<bool> {
+            let mut stmt = self.db.prepare("UPDATE folders SET position = ?1 WHERE id = ?2")?;
+            for (idx, id) in ids.iter().enumerate() {
+                stmt.execute(params![idx as i64, id])?;
+            }
+            Ok(true)
+        })();
+        match res {
+            Ok(ok) => {
+                self.db.execute_batch("COMMIT")?;
+                Ok(ok)
+            }
+            Err(e) => {
+                let _ = self.db.execute_batch("ROLLBACK");
+                Err(e)
+            }
+        }
     }
 
     pub fn delete_folder(&self, id: &str) -> rusqlite::Result<bool> {
@@ -214,6 +258,62 @@ impl Store {
             )?;
         }
         Ok(())
+    }
+
+    pub fn set_meetings_folder(&self, meeting_ids: &[String], folder_id: &str, member: bool) -> rusqlite::Result<()> {
+        let at = now_ms();
+        self.db.execute_batch("BEGIN")?;
+        let res = (|| -> rusqlite::Result<()> {
+            for mid in meeting_ids {
+                if member {
+                    self.db.execute(
+                        "INSERT OR IGNORE INTO folder_meetings (folder_id, meeting_id, added_at) VALUES (?1, ?2, ?3)",
+                        params![folder_id, mid, at],
+                    )?;
+                } else {
+                    self.db.execute(
+                        "DELETE FROM folder_meetings WHERE folder_id = ?1 AND meeting_id = ?2",
+                        params![folder_id, mid],
+                    )?;
+                }
+            }
+            Ok(())
+        })();
+        match res {
+            Ok(()) => {
+                self.db.execute_batch("COMMIT")?;
+                Ok(())
+            }
+            Err(e) => {
+                let _ = self.db.execute_batch("ROLLBACK");
+                Err(e)
+            }
+        }
+    }
+
+    pub fn create_meeting(&self, raw_title: Option<&str>, folder_id: Option<&str>) -> rusqlite::Result<String> {
+        let title = raw_title
+            .map(|t| t.split_whitespace().collect::<Vec<_>>().join(" "))
+            .filter(|t| !t.is_empty())
+            .unwrap_or_else(|| "Meeting".to_string())
+            .chars()
+            .take(200)
+            .collect::<String>();
+        let id = uuid::Uuid::new_v4().to_string();
+        let started_at = now_ms();
+        self.db.execute(
+            "INSERT INTO meetings (id, title, started_at, ended_at, attendees, state, title_source, keep_attendees)
+             VALUES (?1, ?2, ?3, ?3, '[]', 'done', 'user', 1)",
+            params![id, title, started_at],
+        )?;
+        self.db.execute(
+            "INSERT INTO notes (meeting_id, mine, enhanced, edited) VALUES (?1, '', NULL, 0)",
+            params![id],
+        )?;
+        if let Some(fid) = folder_id.filter(|s| !s.is_empty()) {
+            let _ = self.set_meeting_folder(&id, fid, true);
+        }
+        Ok(id)
     }
 
     pub fn list_meetings(
@@ -308,7 +408,8 @@ impl Store {
         let row = self.db.query_row(
             "SELECT m.id, m.title, m.started_at, m.ended_at, m.duration_ms, m.app, m.language,
                     m.attendees, m.state, m.trashed_at, coalesce(m.speaker_order, '[]'),
-                    coalesce(n.mine, ''), coalesce(n.enhanced, ''), coalesce(n.edited, 0)
+                    coalesce(n.mine, ''), coalesce(n.enhanced, ''), coalesce(n.edited, 0),
+                    m.own_email
              FROM meetings m
              LEFT JOIN notes n ON n.meeting_id = m.id
              WHERE m.id = ?1",
@@ -329,11 +430,12 @@ impl Store {
                     r.get::<_, String>(11)?,
                     r.get::<_, String>(12)?,
                     r.get::<_, i64>(13)? != 0,
+                    r.get::<_, Option<String>>(14)?,
                 ))
             },
         ).optional()?;
 
-        let Some((id, title, started_at, ended_at, duration_ms, app, language, attendees_raw, state, trashed_at, speaker_order_raw, mine, enhanced, edited)) = row else {
+        let Some((id, title, started_at, ended_at, duration_ms, app, language, attendees_raw, state, trashed_at, speaker_order_raw, mine, enhanced, edited, own_email)) = row else {
             return Ok(None);
         };
 
@@ -428,6 +530,7 @@ impl Store {
             duration_ms,
             app,
             language,
+            own_email,
             attendees,
             state,
             trashed_at,
@@ -436,7 +539,400 @@ impl Store {
             segments,
             hidden_count,
             tracks,
+            speaker_order: order,
         }))
+    }
+
+    // --- Attendees / People editing (parity with Yogurt's People popover & store.ts) ---
+
+    pub fn list_people(&self) -> rusqlite::Result<Vec<Person>> {
+        let people_map = self.load_people_map()?;
+        let mut seen = HashSet::new();
+        let mut out = Vec::new();
+        let mut stmt = self.db.prepare(
+            "SELECT attendees FROM meetings WHERE trashed_at IS NULL ORDER BY started_at DESC, id DESC",
+        )?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        for raw in rows.flatten() {
+            for p in resolve_attendees(&raw, &people_map) {
+                let key = person_key(&p);
+                if !key.is_empty() && seen.insert(key) {
+                    out.push(p);
+                }
+            }
+        }
+        // Also include anyone recorded in the people table
+        let mut p_stmt = self.db.prepare("SELECT email, display_name, seen_names FROM people ORDER BY last_seen DESC")?;
+        let p_rows = p_stmt.query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, String>(2)?))
+        })?;
+        for row in p_rows.flatten() {
+            let (email, display, seen_raw) = row;
+            let key = format!("email:{}", email.trim().to_lowercase());
+            if seen.insert(key) {
+                let seen_names: Vec<String> = serde_json::from_str(&seen_raw).unwrap_or_default();
+                let name = display
+                    .filter(|s| !s.trim().is_empty())
+                    .or_else(|| seen_names.into_iter().find(|n| !n.trim().is_empty()))
+                    .unwrap_or_else(|| email.clone());
+                out.push(Person { name, email: Some(email) });
+            }
+        }
+        Ok(out)
+    }
+
+    fn remember_person(&self, person: &Person) -> rusqlite::Result<()> {
+        let Some(raw_email) = person.email.as_deref() else { return Ok(()); };
+        let Some(email) = normalize_email(raw_email) else { return Ok(()); };
+        let now = now_ms();
+        let existing: Option<String> = self
+            .db
+            .query_row("SELECT seen_names FROM people WHERE email = ?1", params![email], |r| r.get(0))
+            .optional()?;
+        let mut seen: Vec<String> = existing
+            .as_deref()
+            .and_then(|s| serde_json::from_str(s).ok())
+            .unwrap_or_default();
+        if !person.name.trim().is_empty() && !seen.iter().any(|n| n == &person.name) {
+            seen.push(person.name.clone());
+        }
+        let seen_json = serde_json::to_string(&seen).unwrap_or_else(|_| "[]".into());
+        self.db.execute(
+            "INSERT INTO people (email, display_name, seen_names, first_seen, last_seen)
+             VALUES (?1, NULL, ?2, ?3, ?3)
+             ON CONFLICT(email) DO UPDATE SET
+               seen_names = excluded.seen_names,
+               first_seen = min(people.first_seen, excluded.first_seen),
+               last_seen = max(people.last_seen, excluded.last_seen)",
+            params![email, seen_json, now],
+        )?;
+        Ok(())
+    }
+
+    pub fn add_attendee(&self, meeting_id: &str, raw_name: &str, raw_email: Option<&str>, index: Option<usize>) -> rusqlite::Result<bool> {
+        let name = clean_short(raw_name, 200);
+        let email = raw_email.and_then(normalize_email);
+        if name.is_empty() && email.is_none() {
+            return Ok(false);
+        }
+        let final_name = if name.is_empty() { email.clone().unwrap_or_default() } else { name };
+        let Some(att_raw) = self
+            .db
+            .query_row("SELECT attendees FROM meetings WHERE id = ?1", params![meeting_id], |r| r.get::<_, String>(0))
+            .optional()?
+        else {
+            return Ok(false);
+        };
+        let mut people: Vec<Person> = serde_json::from_str(&att_raw).unwrap_or_default();
+        let new_person = Person { name: final_name, email };
+        let key = person_key(&new_person);
+        if people.iter().any(|p| person_key(p) == key) {
+            return Ok(true);
+        }
+        if people.len() >= 100 {
+            return Ok(false);
+        }
+        let pos = index.map(|i| i.min(people.len())).unwrap_or(people.len());
+        self.remember_person(&new_person)?;
+        people.insert(pos, new_person);
+        let json = serde_json::to_string(&people).unwrap_or_else(|_| "[]".into());
+        self.db.execute(
+            "UPDATE meetings SET attendees = ?1, keep_attendees = 1 WHERE id = ?2",
+            params![json, meeting_id],
+        )?;
+        Ok(true)
+    }
+
+    pub fn remove_attendee(&self, meeting_id: &str, index: usize) -> rusqlite::Result<Option<Person>> {
+        let Some(att_raw) = self
+            .db
+            .query_row("SELECT attendees FROM meetings WHERE id = ?1", params![meeting_id], |r| r.get::<_, String>(0))
+            .optional()?
+        else {
+            return Ok(None);
+        };
+        let mut people: Vec<Person> = serde_json::from_str(&att_raw).unwrap_or_default();
+        if index >= people.len() {
+            return Ok(None);
+        }
+        let people_map = self.load_people_map()?;
+        let mut removed = people.remove(index);
+        if let Some(em) = removed.email.as_deref() {
+            if let Some(display) = people_map.get(&em.trim().to_lowercase()) {
+                removed.name = display.clone();
+            }
+        }
+        let json = serde_json::to_string(&people).unwrap_or_else(|_| "[]".into());
+        self.db.execute(
+            "UPDATE meetings SET attendees = ?1, keep_attendees = 1 WHERE id = ?2",
+            params![json, meeting_id],
+        )?;
+        Ok(Some(removed))
+    }
+
+    pub fn rename_attendee(
+        &self,
+        meeting_id: &str,
+        index: usize,
+        raw_name: &str,
+        raw_email: Option<&str>,
+    ) -> rusqlite::Result<bool> {
+        let name = clean_short(raw_name, 200);
+        if name.is_empty() {
+            return Ok(false);
+        }
+        let Some(att_raw) = self
+            .db
+            .query_row("SELECT attendees FROM meetings WHERE id = ?1", params![meeting_id], |r| r.get::<_, String>(0))
+            .optional()?
+        else {
+            return Ok(false);
+        };
+        let mut people: Vec<Person> = serde_json::from_str(&att_raw).unwrap_or_default();
+        if index >= people.len() {
+            return Ok(false);
+        }
+        let prev_email = people[index].email.as_deref().and_then(normalize_email);
+        let next_email = match raw_email {
+            None => None,
+            Some(s) if s.trim().is_empty() => None,
+            Some(s) => match normalize_email(s) {
+                Some(valid) if valid.len() <= 200 => Some(valid),
+                _ => return Ok(false),
+            },
+        };
+
+        let changed_email = next_email != prev_email;
+        if let Some(em) = &next_email {
+            let p = Person { name: name.clone(), email: Some(em.clone()) };
+            self.remember_person(&p)?;
+            self.db.execute("UPDATE people SET display_name = ?1 WHERE email = ?2", params![name, em])?;
+        }
+        if next_email.is_none() || changed_email {
+            if let Some(em) = &next_email {
+                let duplicate = people.iter().enumerate().any(|(i, p)| {
+                    i != index && p.email.as_deref().and_then(normalize_email).as_deref() == Some(em.as_str())
+                });
+                if duplicate {
+                    people.remove(index);
+                } else {
+                    people[index] = Person { name, email: Some(em.clone()) };
+                }
+            } else {
+                people[index] = Person { name, email: None };
+            }
+            let json = serde_json::to_string(&people).unwrap_or_else(|_| "[]".into());
+            self.db.execute(
+                "UPDATE meetings SET attendees = ?1, keep_attendees = 1 WHERE id = ?2",
+                params![json, meeting_id],
+            )?;
+        } else {
+            // Keep meeting row's stored name fresh too while updating display_name in people
+            people[index].name = name;
+            let json = serde_json::to_string(&people).unwrap_or_else(|_| "[]".into());
+            self.db.execute(
+                "UPDATE meetings SET attendees = ?1, keep_attendees = 1 WHERE id = ?2",
+                params![json, meeting_id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    // --- Transcript inline editing (text, delete/restore line, speaker rename, hidden echo) ---
+
+    pub fn update_segment_text(&self, meeting_id: &str, seg_id: i64, raw_text: &str) -> rusqlite::Result<bool> {
+        let text = raw_text.replace(['\r', '\n'], " ");
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            return Ok(false);
+        }
+        Ok(self.db.execute(
+            "UPDATE segments SET text = ?1 WHERE id = ?2 AND meeting_id = ?3",
+            params![trimmed, seg_id, meeting_id],
+        )? > 0)
+    }
+
+    pub fn delete_segment(&self, meeting_id: &str, seg_id: i64) -> rusqlite::Result<Option<SegmentView>> {
+        let existing = self
+            .db
+            .query_row(
+                "SELECT id, track, start_ms, end_ms, text, speaker, coalesce(hidden, 0)
+                 FROM segments WHERE id = ?1 AND meeting_id = ?2",
+                params![seg_id, meeting_id],
+                |r| {
+                    Ok(SegmentView {
+                        id: r.get(0)?,
+                        track: r.get(1)?,
+                        start_ms: r.get(2)?,
+                        end_ms: r.get(3)?,
+                        text: r.get(4)?,
+                        speaker: r.get(5)?,
+                        hidden: r.get::<_, i64>(6)? != 0,
+                        speaker_color: None,
+                    })
+                },
+            )
+            .optional()?;
+        let Some(seg) = existing else {
+            return Ok(None);
+        };
+        self.db.execute(
+            "DELETE FROM segments WHERE id = ?1 AND meeting_id = ?2",
+            params![seg_id, meeting_id],
+        )?;
+        Ok(Some(seg))
+    }
+
+    pub fn restore_segment(
+        &self,
+        meeting_id: &str,
+        track: &str,
+        start_ms: i64,
+        end_ms: i64,
+        text: &str,
+        speaker: Option<&str>,
+        hidden: bool,
+    ) -> rusqlite::Result<SegmentView> {
+        let track = if track == "me" { "me" } else { "them" };
+        let clean_speaker = speaker.map(|s| clean_short(s, 120)).filter(|s| !s.is_empty());
+        self.db.execute(
+            "INSERT INTO segments (meeting_id, track, start_ms, end_ms, text, speaker, hidden)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![meeting_id, track, start_ms, end_ms, text, clean_speaker, if hidden { 1 } else { 0 }],
+        )?;
+        let id = self.db.last_insert_rowid();
+        if hidden {
+            let _ = self.db.execute(
+                "INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', ?1, ?2)",
+                params![id, text],
+            );
+        }
+        Ok(SegmentView {
+            id,
+            track: track.into(),
+            start_ms,
+            end_ms,
+            text: text.into(),
+            speaker: clean_speaker,
+            hidden,
+            speaker_color: None,
+        })
+    }
+
+    pub fn set_segment_hidden(&self, meeting_id: &str, seg_id: i64, hidden: bool) -> rusqlite::Result<bool> {
+        let row: Option<(String, i64)> = self
+            .db
+            .query_row(
+                "SELECT text, coalesce(hidden, 0) FROM segments WHERE id = ?1 AND meeting_id = ?2",
+                params![seg_id, meeting_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((text, cur_hidden)) = row else {
+            return Ok(false);
+        };
+        let want = if hidden { 1 } else { 0 };
+        if cur_hidden == want {
+            return Ok(true);
+        }
+        self.db.execute(
+            "UPDATE segments SET hidden = ?1, echo_confident = 0 WHERE id = ?2 AND meeting_id = ?3",
+            params![want, seg_id, meeting_id],
+        )?;
+        if hidden {
+            let _ = self.db.execute(
+                "INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', ?1, ?2)",
+                params![seg_id, text],
+            );
+        } else {
+            let _ = self.db.execute(
+                "INSERT INTO segments_fts(rowid, text) VALUES (?1, ?2)",
+                params![seg_id, text],
+            );
+        }
+        Ok(true)
+    }
+
+    pub fn rename_speaker(
+        &self,
+        meeting_id: &str,
+        track: &str,
+        old_speaker: Option<&str>,
+        new_speaker: Option<&str>,
+        segment_ids: Option<&[i64]>,
+    ) -> rusqlite::Result<usize> {
+        let clean_new = new_speaker.map(|s| clean_short(s, 120)).filter(|s| !s.is_empty());
+        let updated = if let Some(ids) = segment_ids {
+            let mut count = 0usize;
+            self.db.execute_batch("BEGIN")?;
+            let res = (|| -> rusqlite::Result<usize> {
+                let mut stmt = self.db.prepare(
+                    "UPDATE segments SET speaker = ?1 WHERE id = ?2 AND meeting_id = ?3",
+                )?;
+                for id in ids {
+                    count += stmt.execute(params![clean_new, id, meeting_id])?;
+                }
+                Ok(count)
+            })();
+            match res {
+                Ok(c) => {
+                    self.db.execute_batch("COMMIT")?;
+                    c
+                }
+                Err(e) => {
+                    let _ = self.db.execute_batch("ROLLBACK");
+                    return Err(e);
+                }
+            }
+        } else if let Some(old) = old_speaker.filter(|s| !s.trim().is_empty()) {
+            self.db.execute(
+                "UPDATE segments SET speaker = ?1 WHERE meeting_id = ?2 AND track = ?3 AND speaker = ?4",
+                params![clean_new, meeting_id, track, old],
+            )?
+        } else {
+            self.db.execute(
+                "UPDATE segments SET speaker = ?1 WHERE meeting_id = ?2 AND track = ?3 AND (speaker IS NULL OR trim(speaker) = '')",
+                params![clean_new, meeting_id, track],
+            )?
+        };
+
+        // Keep speaker_order color slot consistent when renaming a speaker across the meeting
+        if track == "them" {
+            if let Ok(raw_order) = self.db.query_row(
+                "SELECT coalesce(speaker_order, '[]') FROM meetings WHERE id = ?1",
+                params![meeting_id],
+                |r| r.get::<_, String>(0),
+            ) {
+                let mut order: Vec<String> = serde_json::from_str(&raw_order).unwrap_or_default();
+                let mut changed = false;
+                if segment_ids.is_none() {
+                    if let (Some(old), Some(new_name)) = (old_speaker.filter(|s| !s.trim().is_empty()), clean_new.as_deref()) {
+                        if let Some(pos) = order.iter().position(|x| x == old) {
+                            if !order.iter().any(|x| x == new_name) {
+                                order[pos] = new_name.to_string();
+                                changed = true;
+                            }
+                        } else if !order.iter().any(|x| x == new_name) {
+                            order.push(new_name.to_string());
+                            changed = true;
+                        }
+                    }
+                } else if let Some(new_name) = clean_new.as_deref() {
+                    if !order.iter().any(|x| x == new_name) {
+                        order.push(new_name.to_string());
+                        changed = true;
+                    }
+                }
+                if changed {
+                    let json = serde_json::to_string(&order).unwrap_or_else(|_| "[]".into());
+                    let _ = self.db.execute(
+                        "UPDATE meetings SET speaker_order = ?1 WHERE id = ?2",
+                        params![json, meeting_id],
+                    );
+                }
+            }
+        }
+        Ok(updated)
     }
 
     pub fn save_notes(&self, meeting_id: &str, side: &str, content: &str) -> rusqlite::Result<bool> {
@@ -972,7 +1468,32 @@ fn ensure_columns(db: &Connection, table: &str, cols: &[(&str, &str)]) -> rusqli
 }
 
 fn clean_folder_name(name: &str) -> String {
-    name.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(200).collect()
+    clean_short(name, 200)
+}
+
+fn clean_short(text: &str, max: usize) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect()
+}
+
+fn normalize_email(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().to_lowercase();
+    if trimmed.is_empty() || trimmed.len() > 200 || trimmed.contains(char::is_whitespace) || trimmed.contains('<') || trimmed.contains('>') {
+        return None;
+    }
+    let (local, domain) = trimmed.split_once('@')?;
+    if local.is_empty() || !domain.contains('.') || domain.starts_with('.') || domain.ends_with('.') || domain.contains('@') {
+        return None;
+    }
+    Some(trimmed)
+}
+
+fn person_key(p: &Person) -> String {
+    if let Some(em) = p.email.as_deref().and_then(normalize_email) {
+        format!("email:{em}")
+    } else {
+        let name = clean_short(&p.name, 200).to_lowercase();
+        if name.is_empty() { String::new() } else { format!("name:{name}") }
+    }
 }
 
 fn resolve_attendees(raw: &str, people_map: &HashMap<String, String>) -> Vec<Person> {
@@ -1143,7 +1664,8 @@ mod tests {
         let db_path = tmp.join("yogurt.db");
         let store = Store::open(&db_path).unwrap();
 
-        let f = store.create_folder("Product", "violet").unwrap();
+        let f = store.create_folder("Product", "rocket", "violet").unwrap();
+        assert_eq!(f.icon, "rocket");
         store.db.execute(
             "INSERT INTO meetings (id, title, started_at, ended_at, attendees, state) VALUES ('m1', 'Q3 Roadmap Sync', 1700000000000, 1700001800000, '[{\"name\":\"Alice\",\"email\":\"alice@example.com\"}]', 'done')",
             [],
@@ -1172,12 +1694,42 @@ mod tests {
         assert_eq!(hits_tr[0].source, "transcript");
         assert!(hits_tr[0].parts.iter().any(|p| p.hit && p.text.eq_ignore_ascii_case("Celeron")));
 
+        // Attendee add / rename / remove
+        assert!(store.add_attendee("m1", "CTO Bob", Some("bob@acme.com"), None).unwrap());
+        assert!(store.rename_attendee("m1", 1, "Bob (CTO)", Some("bob@acme.com")).unwrap());
+        let detail = store.get_meeting_detail(&tmp, "m1").unwrap().unwrap();
+        assert_eq!(detail.attendees.len(), 2);
+        assert_eq!(detail.attendees[1].name, "Bob (CTO)");
+        let removed = store.remove_attendee("m1", 1).unwrap().unwrap();
+        assert_eq!(removed.name, "Bob (CTO)");
+        assert_eq!(store.get_meeting_detail(&tmp, "m1").unwrap().unwrap().attendees.len(), 1);
+
+        // Inline transcript edit, speaker rename, delete & restore
+        let seg_id = detail.segments[0].id;
+        assert!(store.update_segment_text("m1", seg_id, "Performance on budget laptops is vital.").unwrap());
+        assert_eq!(store.search("vital", None, 20).unwrap().len(), 1);
+        assert_eq!(store.rename_speaker("m1", "them", Some("Alice"), Some("Director Alice"), None).unwrap(), 1);
+        let d2 = store.get_meeting_detail(&tmp, "m1").unwrap().unwrap();
+        assert_eq!(d2.segments[0].speaker.as_deref(), Some("Director Alice"));
+        let deleted_seg = store.delete_segment("m1", seg_id).unwrap().unwrap();
+        assert_eq!(store.get_meeting_detail(&tmp, "m1").unwrap().unwrap().segments.len(), 0);
+        let restored = store.restore_segment("m1", &deleted_seg.track, deleted_seg.start_ms, deleted_seg.end_ms, &deleted_seg.text, deleted_seg.speaker.as_deref(), deleted_seg.hidden).unwrap();
+        assert_eq!(restored.text, "Performance on budget laptops is vital.");
+
+        // Folder reorder & new note
+        let f2 = store.create_folder("Board", "briefcase", "rose").unwrap();
+        assert!(store.reorder_folders(&[f2.id.clone(), f.id.clone()]).unwrap());
+        let folders = store.list_folders().unwrap();
+        assert_eq!(folders[0].id, f2.id);
+        let new_id = store.create_meeting(Some("Standup"), Some(&f2.id)).unwrap();
+        assert!(store.get_meeting_detail(&tmp, &new_id).unwrap().is_some());
+
         store.trash_meeting("m1").unwrap();
-        assert_eq!(store.list_meetings(&tmp, None, None, None, 20, false).unwrap().len(), 0);
+        assert_eq!(store.list_meetings(&tmp, None, None, None, 20, false).unwrap().len(), 1);
         assert_eq!(store.list_meetings(&tmp, None, None, None, 20, true).unwrap().len(), 1);
 
         store.restore_meeting("m1").unwrap();
-        assert_eq!(store.list_meetings(&tmp, None, None, None, 20, false).unwrap().len(), 1);
+        assert_eq!(store.list_meetings(&tmp, None, None, None, 20, false).unwrap().len(), 2);
 
         drop(store);
         let _ = std::fs::remove_dir_all(&tmp);

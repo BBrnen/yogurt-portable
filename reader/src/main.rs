@@ -26,6 +26,8 @@ use wry::{WebContext, WebViewBuilder};
 
 const INDEX_HTML: &str = include_str!("../ui/index.html");
 const STYLES_CSS: &str = include_str!("../ui/styles.css");
+const ICONS_JS: &str = include_str!("../ui/icons.js");
+const EDITOR_JS: &str = include_str!("../ui/editor.js");
 const APP_JS: &str = include_str!("../ui/app.js");
 
 enum UserEvent {
@@ -42,8 +44,8 @@ struct AppState {
 
 fn parse_theme(s: &str) -> Option<Theme> {
     match s {
-        "dark" => Some(Theme::Dark),
-        "light" => Some(Theme::Light),
+        "dark" | "pink-dark" => Some(Theme::Dark),
+        "light" | "pink" => Some(Theme::Light),
         _ => None, // System default
     }
 }
@@ -127,6 +129,8 @@ fn handle_request(state: &AppState, req: Request<Vec<u8>>) -> Response<Vec<u8>> 
         match path.as_str() {
             "/" | "/index.html" => return text_response(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML.as_bytes().to_vec()),
             "/styles.css" => return text_response(StatusCode::OK, "text/css; charset=utf-8", STYLES_CSS.as_bytes().to_vec()),
+            "/icons.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", ICONS_JS.as_bytes().to_vec()),
+            "/editor.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", EDITOR_JS.as_bytes().to_vec()),
             "/app.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", APP_JS.as_bytes().to_vec()),
             _ => {}
         }
@@ -188,6 +192,32 @@ fn handle_api(
                 "folders": folders,
             }),
         );
+    }
+
+    // List known people (for attendee autocomplete)
+    if method == Method::GET && path == "/api/people" {
+        let Ok(store) = state.store.lock() else {
+            return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+        };
+        return match store.list_people() {
+            Ok(people) => json_response(StatusCode::OK, json!({ "people": people })),
+            Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+        };
+    }
+
+    // Create a new note/meeting
+    if method == Method::POST && path == "/api/meetings" {
+        #[derive(Deserialize, Default)]
+        #[serde(rename_all = "camelCase")]
+        struct Body { title: Option<String>, folder_id: Option<String> }
+        let b = serde_json::from_slice::<Body>(body).unwrap_or_default();
+        let Ok(store) = state.store.lock() else {
+            return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+        };
+        return match store.create_meeting(b.title.as_deref(), b.folder_id.as_deref()) {
+            Ok(id) => json_response(StatusCode::OK, json!({ "ok": true, "id": id })),
+            Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+        };
     }
 
     // List meetings (active or trashed)
@@ -317,7 +347,151 @@ fn handle_api(
                         Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
                     };
                 }
+                (Method::POST, "attendees") => {
+                    #[derive(Deserialize)]
+                    struct Body {
+                        action: String, // "add" | "remove" | "rename"
+                        index: Option<usize>,
+                        name: Option<String>,
+                        email: Option<String>,
+                    }
+                    let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                        return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+                    };
+                    let Ok(store) = state.store.lock() else {
+                        return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                    };
+                    let ok_res = match b.action.as_str() {
+                        "add" => store
+                            .add_attendee(id, b.name.as_deref().unwrap_or(""), b.email.as_deref(), b.index)
+                            .map(|ok| json!({ "ok": ok })),
+                        "remove" => match b.index {
+                            Some(idx) => store
+                                .remove_attendee(id, idx)
+                                .map(|removed| json!({ "ok": removed.is_some(), "removed": removed })),
+                            None => Ok(json!({ "ok": false, "error": "Missing index" })),
+                        },
+                        "rename" => match b.index {
+                            Some(idx) => store
+                                .rename_attendee(id, idx, b.name.as_deref().unwrap_or(""), b.email.as_deref())
+                                .map(|ok| json!({ "ok": ok })),
+                            None => Ok(json!({ "ok": false, "error": "Missing index" })),
+                        },
+                        _ => Ok(json!({ "ok": false, "error": "Unknown attendee action" })),
+                    };
+                    return match ok_res {
+                        Ok(mut val) => {
+                            if let Ok(Some(detail)) = store.get_meeting_detail(&state.meetings_dir, id) {
+                                if let Some(obj) = val.as_object_mut() {
+                                    obj.insert("attendees".into(), json!(detail.attendees));
+                                }
+                            }
+                            json_response(StatusCode::OK, val)
+                        }
+                        Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                    };
+                }
+                (Method::POST, "speaker") => {
+                    #[derive(Deserialize)]
+                    #[serde(rename_all = "camelCase")]
+                    struct Body {
+                        track: String,
+                        old_speaker: Option<String>,
+                        new_speaker: Option<String>,
+                        segment_ids: Option<Vec<i64>>,
+                    }
+                    let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                        return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+                    };
+                    let Ok(store) = state.store.lock() else {
+                        return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                    };
+                    return match store.rename_speaker(
+                        id,
+                        &b.track,
+                        b.old_speaker.as_deref(),
+                        b.new_speaker.as_deref(),
+                        b.segment_ids.as_deref(),
+                    ) {
+                        Ok(updated) => {
+                            let detail = store.get_meeting_detail(&state.meetings_dir, id).ok().flatten();
+                            json_response(StatusCode::OK, json!({
+                                "ok": true,
+                                "updated": updated,
+                                "segments": detail.as_ref().map(|d| &d.segments),
+                                "speakerOrder": detail.as_ref().map(|d| &d.speaker_order),
+                            }))
+                        }
+                        Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                    };
+                }
                 _ => {}
+            }
+        }
+
+        // Segment-level routes: /api/meeting/<id>/segment/<seg_id|restore>[/hidden]
+        if segs.len() >= 3 && segs[1] == "segment" {
+            if segs.len() == 3 && segs[2] == "restore" && method == Method::POST {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Body {
+                    track: String,
+                    start_ms: i64,
+                    end_ms: i64,
+                    text: String,
+                    speaker: Option<String>,
+                    #[serde(default)]
+                    hidden: bool,
+                }
+                let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                    return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+                };
+                let Ok(store) = state.store.lock() else {
+                    return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                };
+                return match store.restore_segment(id, &b.track, b.start_ms, b.end_ms, &b.text, b.speaker.as_deref(), b.hidden) {
+                    Ok(seg) => json_response(StatusCode::OK, json!({ "ok": true, "segment": seg })),
+                    Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                };
+            }
+            if let Ok(seg_id) = segs[2].parse::<i64>() {
+                if segs.len() == 3 && method == Method::PATCH {
+                    #[derive(Deserialize)]
+                    struct Body { text: String }
+                    let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                        return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+                    };
+                    let Ok(store) = state.store.lock() else {
+                        return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                    };
+                    return match store.update_segment_text(id, seg_id, &b.text) {
+                        Ok(ok) => json_response(StatusCode::OK, json!({ "ok": ok })),
+                        Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                    };
+                }
+                if segs.len() == 3 && method == Method::DELETE {
+                    let Ok(store) = state.store.lock() else {
+                        return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                    };
+                    return match store.delete_segment(id, seg_id) {
+                        Ok(seg) => json_response(StatusCode::OK, json!({ "ok": seg.is_some(), "deleted": seg })),
+                        Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                    };
+                }
+                if segs.len() == 4 && segs[3] == "hidden" && method == Method::POST {
+                    #[derive(Deserialize)]
+                    struct Body { hidden: bool }
+                    let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                        return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+                    };
+                    let Ok(store) = state.store.lock() else {
+                        return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                    };
+                    return match store.set_segment_hidden(id, seg_id, b.hidden) {
+                        Ok(ok) => json_response(StatusCode::OK, json!({ "ok": ok })),
+                        Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+                    };
+                }
             }
         }
     }
@@ -345,37 +519,74 @@ fn handle_api(
     }
     if method == Method::POST && path == "/api/folders" {
         #[derive(Deserialize)]
-        struct Body { name: String, #[serde(default)] color: String }
+        struct Body {
+            name: String,
+            #[serde(default)]
+            icon: String,
+            #[serde(default)]
+            color: String,
+        }
         let Ok(b) = serde_json::from_slice::<Body>(body) else {
             return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
         };
         let Ok(store) = state.store.lock() else {
             return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
         };
-        return match store.create_folder(&b.name, &b.color) {
+        return match store.create_folder(&b.name, &b.icon, &b.color) {
             Ok(folder) => json_response(StatusCode::OK, json!({ "ok": true, "folder": folder })),
             Err(e) => json_response(StatusCode::BAD_REQUEST, json!({ "error": e.to_string() })),
         };
     }
-    if let Some(fid) = path.strip_prefix("/api/folders/") {
+    if method == Method::POST && path == "/api/folders/reorder" {
+        #[derive(Deserialize)]
+        struct Body { ids: Vec<String> }
+        let Ok(b) = serde_json::from_slice::<Body>(body) else {
+            return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+        };
+        let Ok(store) = state.store.lock() else {
+            return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+        };
+        return match store.reorder_folders(&b.ids) {
+            Ok(ok) => json_response(StatusCode::OK, json!({ "ok": ok })),
+            Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+        };
+    }
+    if let Some(rest) = path.strip_prefix("/api/folders/") {
+        let fsegs: Vec<&str> = rest.split('/').collect();
+        let fid = fsegs.first().copied().unwrap_or("");
         if !audio::is_safe_id(fid) {
             return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid folder id" }));
         }
-        if method == Method::PATCH {
+        if fsegs.len() == 2 && fsegs[1] == "meetings" && method == Method::POST {
             #[derive(Deserialize)]
-            struct Body { name: Option<String>, color: Option<String> }
+            #[serde(rename_all = "camelCase")]
+            struct Body { meeting_ids: Vec<String>, member: bool }
             let Ok(b) = serde_json::from_slice::<Body>(body) else {
                 return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
             };
             let Ok(store) = state.store.lock() else {
                 return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
             };
-            return match store.update_folder(fid, b.name.as_deref(), b.color.as_deref()) {
+            return match store.set_meetings_folder(&b.meeting_ids, fid, b.member) {
+                Ok(()) => json_response(StatusCode::OK, json!({ "ok": true })),
+                Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
+            };
+        }
+        if fsegs.len() == 1 && method == Method::PATCH {
+            #[derive(Deserialize)]
+            struct Body { name: Option<String>, icon: Option<String>, color: Option<String> }
+            let Ok(b) = serde_json::from_slice::<Body>(body) else {
+                return json_response(StatusCode::BAD_REQUEST, json!({ "error": "Invalid body" }));
+            };
+            let Ok(store) = state.store.lock() else {
+                return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+            };
+            return match store.update_folder(fid, b.name.as_deref(), b.icon.as_deref(), b.color.as_deref()) {
                 Ok(ok) => json_response(StatusCode::OK, json!({ "ok": ok })),
                 Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
             };
         }
-        if method == Method::DELETE {
+        if fsegs.len() == 1 && method == Method::DELETE {
             let Ok(store) = state.store.lock() else {
                 return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
             };

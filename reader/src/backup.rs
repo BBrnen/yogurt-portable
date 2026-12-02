@@ -722,7 +722,7 @@ mod tests {
         let zip_path = root.join("Yogurt backup.zip");
 
         let src = Store::open(&src_dir.join("yogurt.db")).unwrap();
-        let f = src.create_folder("Work", "blue").unwrap();
+        let f = src.create_folder("Work", "briefcase", "blue").unwrap();
         src.db.execute(
             "INSERT INTO meetings (id, title, started_at, attendees, state) VALUES ('m-1', 'Standup', 1700000000000, '[]', 'done')",
             [],
