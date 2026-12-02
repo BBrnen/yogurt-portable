@@ -48,6 +48,9 @@ output/
 ios/YogurtKit/.build/
 ios/YogurtKit/.swiftpm/
 
+# Native Rust Reader build artifacts
+reader/target/
+
 # plans, specs and agent notes stay local
 docs/superpowers/
 AGENTS.md

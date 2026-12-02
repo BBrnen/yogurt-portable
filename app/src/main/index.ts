@@ -443,8 +443,9 @@ function startDetection() {
   })
   const preferences = loadSettings(join(userDataDir(), 'settings.json'))
   detectionChanged = on => {
-    watcher.setDetectionEnabled(on)
-    if (on) return
+    const active = on && !isReaderMode()
+    watcher.setDetectionEnabled(active)
+    if (active) return
     micWatch?.stop()
     micWatch = undefined
     signals = makeSignals()
@@ -999,6 +1000,7 @@ app.whenReady().then(() => {
       await Promise.all([model.unload().catch(() => {}), embedder.unload().catch(() => {})])
     }
     await setup.setReaderMode(on)
+    detectionChanged(detectsMeetings(loadSettings(settingsFile)))
     if (!on) savedTranscriptions.resume()
     conversations.refresh()
   })
