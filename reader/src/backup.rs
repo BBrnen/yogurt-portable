@@ -4,7 +4,7 @@ use rusqlite::{Connection, OpenFlags, types::Value as SqlValue};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Component, Path};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
@@ -231,6 +231,27 @@ fn is_scratch(name: &str) -> bool {
     name.ends_with(".f32") || name.ends_with(".part")
 }
 
+/// Compares two files in 64 KiB streaming chunks so large audio files never load fully into RAM.
+fn files_equal_streamed(a: &Path, b: &Path) -> std::io::Result<bool> {
+    let mut fa = File::open(a)?;
+    let mut fb = File::open(b)?;
+    let mut ba = [0u8; 64 * 1024];
+    let mut bb = [0u8; 64 * 1024];
+    loop {
+        let na = fa.read(&mut ba)?;
+        let nb = fb.read(&mut bb)?;
+        if na != nb {
+            return Ok(false);
+        }
+        if na == 0 {
+            return Ok(true);
+        }
+        if ba[..na] != bb[..nb] {
+            return Ok(false);
+        }
+    }
+}
+
 fn copy_dir_plain(src: &Path, dest: &Path) -> std::io::Result<bool> {
     if !src.is_dir() {
         return Ok(false);
@@ -259,7 +280,7 @@ fn copy_dir_plain(src: &Path, dest: &Path) -> std::io::Result<bool> {
                 true
             } else {
                 let m2 = fs::metadata(&to_p)?;
-                m2.len() != meta.len() || fs::read(&from_p)? != fs::read(&to_p)?
+                m2.len() != meta.len() || !files_equal_streamed(&from_p, &to_p)?
             };
             if differs {
                 fs::copy(&from_p, &to_p)?;
@@ -634,15 +655,6 @@ pub fn export_backup(
         let count = ids.len();
         drop(snap);
 
-        if include_audio {
-            for id in &ids {
-                let src = meetings_dir.join(id);
-                if src.is_dir() {
-                    let _ = copy_dir_plain(&src, &work.join("meetings").join(id));
-                }
-            }
-        }
-
         let manifest = Manifest {
             format: BACKUP_FORMAT,
             app: env!("CARGO_PKG_VERSION").to_string(),
@@ -657,7 +669,8 @@ pub fn export_backup(
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         let staging = out_path.with_extension("zip.tmp");
-        pack_dir(&work, &staging).map_err(|e| format!("Could not write zip: {e}"))?;
+        let audio_src = if include_audio { Some((meetings_dir, ids.as_slice())) } else { None };
+        pack_dir(&work, audio_src, &staging).map_err(|e| format!("Could not write zip: {e}"))?;
         let _ = fs::remove_file(out_path);
         fs::rename(&staging, out_path).map_err(|e| format!("Could not finalize backup file: {e}"))?;
 
@@ -676,34 +689,72 @@ pub fn export_backup(
     }
 }
 
-fn pack_dir(root: &Path, archive_path: &Path) -> std::io::Result<()> {
+fn is_precompressed_media(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase().as_str(),
+        "ogg" | "m4a" | "mp3" | "opus" | "aac" | "flac" | "zip"
+    )
+}
+
+fn write_file_to_zip(zip: &mut ZipWriter<File>, name: &str, path: &Path) -> std::io::Result<()> {
+    let method = if is_precompressed_media(path) {
+        CompressionMethod::Stored
+    } else {
+        CompressionMethod::Deflated
+    };
+    let options = SimpleFileOptions::default().compression_method(method);
+    zip.start_file(name, options).map_err(std::io::Error::other)?;
+    let mut f = File::open(path)?;
+    std::io::copy(&mut f, zip)?;
+    Ok(())
+}
+
+fn pack_dir(root: &Path, audio_src: Option<(&Path, &[String])>, archive_path: &Path) -> std::io::Result<()> {
     let file = File::create(archive_path)?;
     let mut zip = ZipWriter::new(file);
-    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
-    pack_recursive(root, root, &mut zip, options)?;
-    zip.finish().map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+    pack_recursive(root, root, "", &mut zip)?;
+    if let Some((meetings_dir, ids)) = audio_src {
+        for id in ids {
+            let src = meetings_dir.join(id);
+            if src.is_dir() {
+                let prefix = format!("meetings/{id}/");
+                pack_recursive(&src, &src, &prefix, &mut zip)?;
+            }
+        }
+    }
+    zip.finish().map_err(std::io::Error::other)?;
     Ok(())
 }
 
 fn pack_recursive(
     root: &Path,
     cur: &Path,
+    prefix: &str,
     zip: &mut ZipWriter<File>,
-    options: SimpleFileOptions,
 ) -> std::io::Result<()> {
     for entry in fs::read_dir(cur)? {
         let entry = entry?;
+        let meta = entry.metadata()?;
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        let name_os = entry.file_name();
+        let name_str = name_os.to_string_lossy();
+        if is_scratch(&name_str) {
+            continue;
+        }
         let path = entry.path();
         let rel = path.strip_prefix(root).unwrap_or(&path);
-        let name = rel.to_string_lossy().replace('\\', "/");
-        if path.is_dir() {
-            pack_recursive(root, &path, zip, options)?;
-        } else if path.is_file() {
-            zip.start_file(&name, options).map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
-            let mut f = File::open(&path)?;
-            let mut buf = Vec::new();
-            f.read_to_end(&mut buf)?;
-            zip.write_all(&buf)?;
+        let rel_unix = rel.to_string_lossy().replace('\\', "/");
+        if meta.is_dir() {
+            pack_recursive(root, &path, prefix, zip)?;
+        } else if meta.is_file() {
+            let entry_name = if prefix.is_empty() {
+                rel_unix
+            } else {
+                format!("{prefix}{rel_unix}")
+            };
+            write_file_to_zip(zip, &entry_name, &path)?;
         }
     }
     Ok(())

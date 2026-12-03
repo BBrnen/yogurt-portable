@@ -1,11 +1,14 @@
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 const CLEAN_MIC: &str = "me-clean.wav";
 const AUDIO_EXTS: &[&str] = &["ogg", "m4a", "wav"];
-/// Cap single open-ended range chunk to 1 MiB so even large recordings stream with minimal RAM.
-const MAX_CHUNK_BYTES: u64 = 1024 * 1024;
+/// Cap single open-ended range chunk to 256 KiB so audio starts fast and keeps transient RAM tiny on slow laptops.
+const MAX_CHUNK_BYTES: u64 = 256 * 1024;
+/// Cap initial non-range response to 512 KiB; WebView2 streams subsequent ranges on demand.
+const MAX_INITIAL_BYTES: u64 = 512 * 1024;
 
 pub fn is_safe_id(id: &str) -> bool {
     !id.is_empty()
@@ -49,7 +52,42 @@ pub fn available_tracks(meetings_dir: &Path, meeting_id: &str) -> Vec<String> {
 }
 
 pub fn has_any_audio(meetings_dir: &Path, meeting_id: &str) -> bool {
-    !available_tracks(meetings_dir, meeting_id).is_empty()
+    if !is_safe_id(meeting_id) {
+        return false;
+    }
+    let dir = meetings_dir.join(meeting_id);
+    if !dir.is_dir() {
+        return false;
+    }
+    if dir.join(CLEAN_MIC).is_file() {
+        return true;
+    }
+    for track in ["me", "them"] {
+        for ext in AUDIO_EXTS {
+            if dir.join(format!("{track}.{ext}")).is_file() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Scans `meetings_dir` once and returns all existing meeting subdirectory names so
+/// `list_meetings` skips filesystem probes for meetings without an audio directory.
+pub fn existing_meeting_dirs(meetings_dir: &Path) -> HashSet<String> {
+    let mut out = HashSet::new();
+    let Ok(entries) = fs::read_dir(meetings_dir) else {
+        return out;
+    };
+    for entry in entries.flatten() {
+        if let Ok(ft) = entry.file_type()
+            && ft.is_dir()
+            && let Some(name) = entry.file_name().to_str()
+        {
+            out.insert(name.to_string());
+        }
+    }
+    out
 }
 
 pub fn delete_meeting_audio(meetings_dir: &Path, meeting_id: &str) -> std::io::Result<bool> {
@@ -116,8 +154,8 @@ pub fn read_audio_range(path: &Path, range_header: Option<&str>) -> std::io::Res
         });
     }
 
-    // Without a Range header, serve up to 4 MiB or the whole file; browsers send Range on seek/play.
-    let len = size.min(4 * MAX_CHUNK_BYTES) as usize;
+    // Without a Range header, serve up to 512 KiB or the whole file; WebView2 sends Range on seek/play.
+    let len = size.min(MAX_INITIAL_BYTES) as usize;
     let mut buf = vec![0u8; len];
     file.read_exact(&mut buf)?;
     if (len as u64) < size {

@@ -13,23 +13,68 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use tao::window::{Theme, WindowBuilder};
-use wry::http::header::{ACCEPT_RANGES, CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE};
+use wry::http::header::{ACCEPT_RANGES, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE};
 use wry::http::{Method, Request, Response, StatusCode};
 #[cfg(windows)]
-use wry::WebViewBuilderExtWindows;
-use wry::{WebContext, WebViewBuilder};
+use wry::{MemoryUsageLevel, Theme as WryTheme, WebViewBuilderExtWindows, WebViewExtWindows};
+use wry::{BackgroundThrottlingPolicy, WebContext, WebViewBuilder};
 
-const INDEX_HTML: &str = include_str!("../ui/index.html");
-const STYLES_CSS: &str = include_str!("../ui/styles.css");
-const ICONS_JS: &str = include_str!("../ui/icons.js");
-const EDITOR_JS: &str = include_str!("../ui/editor.js");
-const LAYOUT_JS: &str = include_str!("../ui/layout.js");
-const APP_JS: &str = include_str!("../ui/app.js");
+const INDEX_HTML: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/index.html"));
+const STYLES_CSS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/styles.css"));
+const ICONS_JS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/icons.js"));
+const EDITOR_JS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/editor.js"));
+const LAYOUT_JS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/layout.js"));
+const APP_JS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/app.js"));
+
+#[cfg(windows)]
+const LOW_RAM_WEBVIEW_ARGS_SW: &str = "\
+--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,msEdgeLLM,EdgeShoppingAssistant,msEdgeSidebarV2,msEdgeDiscover,msEdgeCollections,Translate,MediaRouter,OptimizationHints,BackForwardCache,AudioServiceOutOfProcess,StorageServiceOutOfProcess,InterestFeedContentSuggestions,AutofillServerCommunication,HeavyAdIntervention,WebGPU,Vulkan,SkiaGraphite,CalculateNativeWinOcclusion \
+--enable-features=NetworkServiceInProcess \
+--enable-low-end-device-mode \
+--disable-gpu \
+--disable-gpu-compositing \
+--disable-crash-reporter \
+--disable-breakpad \
+--renderer-process-limit=1 \
+--disable-background-networking \
+--disable-component-update \
+--disable-sync \
+--disable-extensions \
+--disable-domain-reliability \
+--disable-client-side-phishing-detection \
+--disable-default-apps \
+--metrics-recording-only \
+--no-first-run \
+--disk-cache-size=1048576 \
+--media-cache-size=1048576 \
+--js-flags=\"--optimize-for-size --max-old-space-size=64\"";
+
+#[cfg(windows)]
+const LOW_RAM_WEBVIEW_ARGS_GPU: &str = "\
+--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,msEdgeLLM,EdgeShoppingAssistant,msEdgeSidebarV2,msEdgeDiscover,msEdgeCollections,Translate,MediaRouter,OptimizationHints,BackForwardCache,AudioServiceOutOfProcess,StorageServiceOutOfProcess,InterestFeedContentSuggestions,AutofillServerCommunication,HeavyAdIntervention,WebGPU,Vulkan,SkiaGraphite,CalculateNativeWinOcclusion \
+--enable-features=NetworkServiceInProcess \
+--enable-low-end-device-mode \
+--disable-crash-reporter \
+--disable-breakpad \
+--renderer-process-limit=1 \
+--disable-background-networking \
+--disable-component-update \
+--disable-sync \
+--disable-extensions \
+--disable-domain-reliability \
+--disable-client-side-phishing-detection \
+--disable-default-apps \
+--metrics-recording-only \
+--no-first-run \
+--disk-cache-size=1048576 \
+--media-cache-size=1048576 \
+--js-flags=\"--optimize-for-size --max-old-space-size=64\"";
 
 enum UserEvent {
     SetTheme(String),
@@ -37,10 +82,249 @@ enum UserEvent {
 
 struct AppState {
     store: Mutex<Store>,
+    read_store: Mutex<Store>,
     data_dir: PathBuf,
     meetings_dir: PathBuf,
     portable_mode: bool,
     proxy: EventLoopProxy<UserEvent>,
+    audio_playing: AtomicBool,
+}
+
+/// Tiny bounded worker pool so API/audio requests never spawn OS threads per request.
+struct WorkerPool {
+    tx: mpsc::Sender<Box<dyn FnOnce() + Send + 'static>>,
+}
+
+impl WorkerPool {
+    fn new(workers: usize) -> Self {
+        let (tx, rx) = mpsc::channel::<Box<dyn FnOnce() + Send + 'static>>();
+        let rx = Arc::new(Mutex::new(rx));
+        for idx in 0..workers.max(1) {
+            let rx_c = Arc::clone(&rx);
+            let _ = std::thread::Builder::new()
+                .name(format!("yr-io-{idx}"))
+                .stack_size(256 * 1024)
+                .spawn(move || loop {
+                    let job = {
+                        let Ok(guard) = rx_c.lock() else { break };
+                        guard.recv()
+                    };
+                    match job {
+                        Ok(f) => f(),
+                        Err(_) => break,
+                    }
+                });
+        }
+        Self { tx }
+    }
+
+    fn execute<F>(&self, f: F)
+    where
+        F: FnOnce() + Send + 'static,
+    {
+        let _ = self.tx.send(Box::new(f));
+    }
+}
+
+#[cfg(windows)]
+struct SingleInstanceGuard {
+    handle: isize,
+}
+
+#[cfg(windows)]
+impl Drop for SingleInstanceGuard {
+    fn drop(&mut self) {
+        unsafe extern "system" {
+            fn CloseHandle(h: isize) -> i32;
+        }
+        if self.handle != 0 {
+            unsafe { CloseHandle(self.handle) };
+        }
+    }
+}
+
+#[cfg(windows)]
+fn acquire_single_instance(data_dir: &std::path::Path) -> Option<SingleInstanceGuard> {
+    if std::env::var("YOGURT_ALLOW_MULTI").ok().as_deref() == Some("1") {
+        return Some(SingleInstanceGuard { handle: 0 });
+    }
+    unsafe extern "system" {
+        fn CreateMutexW(attrs: *const u8, initial_owner: i32, name: *const u16) -> isize;
+        fn GetLastError() -> u32;
+        fn FindWindowW(class_name: *const u16, window_name: *const u16) -> isize;
+        fn ShowWindow(hwnd: isize, cmd: i32) -> i32;
+        fn SetForegroundWindow(hwnd: isize) -> i32;
+    }
+    // FNV-1a 64-bit hash of normalized data_dir so portable installs in separate folders stay independent
+    let key = data_dir.to_string_lossy().to_ascii_lowercase();
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for b in key.as_bytes() {
+        hash ^= *b as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    let name: Vec<u16> = format!("Local\\YogurtReader_{hash:016x}\0").encode_utf16().collect();
+    let handle = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
+    if handle == 0 {
+        return Some(SingleInstanceGuard { handle: 0 });
+    }
+    const ERROR_ALREADY_EXISTS: u32 = 183;
+    const SW_RESTORE: i32 = 9;
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        let title: Vec<u16> = "Yogurt Reader\0".encode_utf16().collect();
+        let hwnd = unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) };
+        if hwnd != 0 {
+            unsafe {
+                ShowWindow(hwnd, SW_RESTORE);
+                SetForegroundWindow(hwnd);
+            }
+        }
+        drop(SingleInstanceGuard { handle });
+        return None;
+    }
+    Some(SingleInstanceGuard { handle })
+}
+
+#[cfg(windows)]
+fn trim_process_working_set() {
+    unsafe extern "system" {
+        fn GetCurrentProcess() -> isize;
+        fn K32EmptyWorkingSet(proc: isize) -> i32;
+    }
+    unsafe {
+        K32EmptyWorkingSet(GetCurrentProcess());
+    }
+}
+
+/// Trims unused working-set pages across `Yogurt-Reader.exe` and its child WebView2 processes
+/// so minimized or idle RAM is immediately available to other apps on low-RAM laptops.
+#[cfg(windows)]
+fn trim_process_tree_working_set() {
+    use std::collections::HashSet;
+
+    #[repr(C)]
+    struct ProcessEntry32W {
+        dw_size: u32,
+        cnt_usage: u32,
+        th32_process_id: u32,
+        th32_default_heap_id: usize,
+        th32_module_id: u32,
+        cnt_threads: u32,
+        th32_parent_process_id: u32,
+        pc_pri_class_base: i32,
+        dw_flags: u32,
+        sz_exe_file: [u16; 260],
+    }
+
+    unsafe extern "system" {
+        fn CreateToolhelp32Snapshot(flags: u32, pid: u32) -> isize;
+        fn Process32FirstW(snap: isize, entry: *mut ProcessEntry32W) -> i32;
+        fn Process32NextW(snap: isize, entry: *mut ProcessEntry32W) -> i32;
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
+        fn K32EmptyWorkingSet(proc: isize) -> i32;
+        fn CloseHandle(h: isize) -> i32;
+    }
+
+    trim_process_working_set();
+
+    const TH32CS_SNAPPROCESS: u32 = 0x0000_0002;
+    const INVALID_HANDLE_VALUE: isize = -1;
+    const PROCESS_SET_QUOTA: u32 = 0x0100;
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+
+    let snap = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
+    if snap == 0 || snap == INVALID_HANDLE_VALUE {
+        return;
+    }
+
+    let mut pairs: Vec<(u32, u32)> = Vec::new();
+    let mut entry = ProcessEntry32W {
+        dw_size: std::mem::size_of::<ProcessEntry32W>() as u32,
+        cnt_usage: 0,
+        th32_process_id: 0,
+        th32_default_heap_id: 0,
+        th32_module_id: 0,
+        cnt_threads: 0,
+        th32_parent_process_id: 0,
+        pc_pri_class_base: 0,
+        dw_flags: 0,
+        sz_exe_file: [0u16; 260],
+    };
+
+    if unsafe { Process32FirstW(snap, &mut entry) } != 0 {
+        loop {
+            pairs.push((entry.th32_process_id, entry.th32_parent_process_id));
+            if unsafe { Process32NextW(snap, &mut entry) } == 0 {
+                break;
+            }
+        }
+    }
+    unsafe { CloseHandle(snap) };
+
+    let my_pid = std::process::id();
+    let mut tree = HashSet::new();
+    tree.insert(my_pid);
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for &(pid, ppid) in &pairs {
+            if tree.contains(&ppid) && tree.insert(pid) {
+                changed = true;
+            }
+        }
+    }
+    tree.remove(&my_pid);
+
+    for pid in tree {
+        let h = unsafe { OpenProcess(PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if h != 0 {
+            unsafe {
+                K32EmptyWorkingSet(h);
+                CloseHandle(h);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn try_suspend_webview(webview: &wry::WebView) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_3;
+    use webview2_com::TrySuspendCompletedHandler;
+    use windows_core::Interface;
+    if let Ok(wv3) = webview.webview().cast::<ICoreWebView2_3>() {
+        let handler = TrySuspendCompletedHandler::create(Box::new(|_err, _ok| {
+            // Once Chromium finishes suspending the renderer, trim untouched pages across the tree
+            trim_process_tree_working_set();
+            Ok(())
+        }));
+        let _ = unsafe { wv3.TrySuspend(&handler) };
+    }
+}
+
+#[cfg(windows)]
+fn resume_webview(webview: &wry::WebView) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_3;
+    use windows_core::Interface;
+    if let Ok(wv3) = webview.webview().cast::<ICoreWebView2_3>() {
+        let _ = unsafe { wv3.Resume() };
+    }
+}
+
+fn theme_bg_rgba(s: &str) -> (u8, u8, u8, u8) {
+    match s {
+        "dark" => (0x1b, 0x1b, 0x1d, 0xff),
+        "pink" => (0xff, 0xf9, 0xfb, 0xff),
+        "pink-dark" => (0x1d, 0x16, 0x1a, 0xff),
+        _ => (0xff, 0xff, 0xff, 0xff),
+    }
+}
+
+#[cfg(windows)]
+fn parse_wry_theme(s: &str) -> WryTheme {
+    match s {
+        "dark" | "pink-dark" => WryTheme::Dark,
+        "light" | "pink" => WryTheme::Light,
+        _ => WryTheme::Auto,
+    }
 }
 
 fn parse_theme(s: &str) -> Option<Theme> {
@@ -120,22 +404,38 @@ fn text_response(status: StatusCode, content_type: &str, body: Vec<u8>) -> Respo
         .unwrap()
 }
 
+fn static_asset(method: &Method, path: &str) -> Option<(&'static str, &'static [u8])> {
+    if *method != Method::GET {
+        return None;
+    }
+    match path {
+        "/" | "/index.html" => Some(("text/html; charset=utf-8", INDEX_HTML)),
+        "/styles.css" => Some(("text/css; charset=utf-8", STYLES_CSS)),
+        "/icons.js" => Some(("application/javascript; charset=utf-8", ICONS_JS)),
+        "/editor.js" => Some(("application/javascript; charset=utf-8", EDITOR_JS)),
+        "/layout.js" => Some(("application/javascript; charset=utf-8", LAYOUT_JS)),
+        "/app.js" => Some(("application/javascript; charset=utf-8", APP_JS)),
+        _ => None,
+    }
+}
+
+fn static_response(content_type: &'static str, body: &'static [u8]) -> Response<Vec<u8>> {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(CONTENT_TYPE, content_type)
+        .header(CACHE_CONTROL, "public, max-age=31536000, immutable")
+        .header(CONTENT_LENGTH, body.len())
+        .body(body.to_vec())
+        .unwrap()
+}
+
 fn handle_request(state: &AppState, req: Request<Vec<u8>>) -> Response<Vec<u8>> {
     let method = req.method().clone();
     let path = req.uri().path().to_string();
     let query = parse_query(req.uri().query());
 
-    // Static UI assets (embedded directly in binary)
-    if method == Method::GET {
-        match path.as_str() {
-            "/" | "/index.html" => return text_response(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML.as_bytes().to_vec()),
-            "/styles.css" => return text_response(StatusCode::OK, "text/css; charset=utf-8", STYLES_CSS.as_bytes().to_vec()),
-            "/icons.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", ICONS_JS.as_bytes().to_vec()),
-            "/editor.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", EDITOR_JS.as_bytes().to_vec()),
-            "/layout.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", LAYOUT_JS.as_bytes().to_vec()),
-            "/app.js" => return text_response(StatusCode::OK, "application/javascript; charset=utf-8", APP_JS.as_bytes().to_vec()),
-            _ => {}
-        }
+    if let Some((ct, bytes)) = static_asset(&method, &path) {
+        return static_response(ct, bytes);
     }
 
     // Audio streaming: GET /audio/<meeting_id>/<track>
@@ -177,11 +477,11 @@ fn handle_api(
     query: &HashMap<String, String>,
     body: &[u8],
 ) -> Response<Vec<u8>> {
-    // Bootstrap: settings + folders + app version
+    // Bootstrap: settings + folders + app version (uses read-only WAL connection)
     if method == Method::GET && path == "/api/bootstrap" {
         let cfg = settings::load_settings(&state.data_dir, state.portable_mode);
         let folders = state
-            .store
+            .read_store
             .lock()
             .ok()
             .and_then(|s| s.list_folders().ok())
@@ -196,9 +496,9 @@ fn handle_api(
         );
     }
 
-    // List known people (for attendee autocomplete)
+    // List known people (for attendee autocomplete — lazy-loaded on People popover open)
     if method == Method::GET && path == "/api/people" {
-        let Ok(store) = state.store.lock() else {
+        let Ok(store) = state.read_store.lock() else {
             return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
         };
         return match store.list_people() {
@@ -222,14 +522,14 @@ fn handle_api(
         };
     }
 
-    // List meetings (active or trashed)
+    // List meetings (active or trashed — read-only WAL connection)
     if method == Method::GET && path == "/api/meetings" {
         let folder = query.get("folder").map(String::as_str).filter(|s| !s.is_empty());
         let before_at = query.get("beforeAt").and_then(|s| s.parse::<i64>().ok());
         let before_id = query.get("beforeId").map(String::as_str).filter(|s| !s.is_empty());
         let limit = query.get("limit").and_then(|s| s.parse::<usize>().ok()).unwrap_or(40);
         let trashed = query.get("trashed").map(|s| s == "1" || s == "true").unwrap_or(false);
-        let Ok(store) = state.store.lock() else {
+        let Ok(store) = state.read_store.lock() else {
             return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
         };
         return match store.list_meetings(&state.meetings_dir, folder, before_at, before_id, limit, trashed) {
@@ -238,11 +538,11 @@ fn handle_api(
         };
     }
 
-    // Search
+    // Search (read-only WAL connection)
     if method == Method::GET && path == "/api/search" {
         let q = query.get("q").map(String::as_str).unwrap_or("");
         let folder = query.get("folder").map(String::as_str).filter(|s| !s.is_empty());
-        let Ok(store) = state.store.lock() else {
+        let Ok(store) = state.read_store.lock() else {
             return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
         };
         return match store.search(q, folder, 40) {
@@ -260,11 +560,19 @@ fn handle_api(
         }
 
         if segs.len() == 1 && method == Method::GET {
-            let Ok(store) = state.store.lock() else {
-                return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+            let detail_res = {
+                let Ok(store) = state.read_store.lock() else {
+                    return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
+                };
+                store.get_meeting_detail(&state.meetings_dir, id)
             };
-            return match store.get_meeting_detail(&state.meetings_dir, id) {
-                Ok(Some(detail)) => json_response(StatusCode::OK, json!(detail)),
+            return match detail_res {
+                Ok(Some(detail)) => {
+                    if let Ok(w) = state.store.try_lock() {
+                        w.touch_last_opened(id);
+                    }
+                    json_response(StatusCode::OK, json!(detail))
+                }
                 Ok(None) => json_response(StatusCode::NOT_FOUND, json!({ "error": "Meeting not found" })),
                 Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
             };
@@ -321,7 +629,10 @@ fn handle_api(
                         return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
                     };
                     return match store.set_meeting_folder(id, &b.folder_id, b.member) {
-                        Ok(()) => json_response(StatusCode::OK, json!({ "ok": true })),
+                        Ok(()) => {
+                            let folders = store.get_meeting_folders(id).unwrap_or_default();
+                            json_response(StatusCode::OK, json!({ "ok": true, "folders": folders }))
+                        }
                         Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
                     };
                 }
@@ -383,9 +694,9 @@ fn handle_api(
                     };
                     return match ok_res {
                         Ok(mut val) => {
-                            if let Ok(Some(detail)) = store.get_meeting_detail(&state.meetings_dir, id) {
+                            if let Ok(Some(attendees)) = store.get_meeting_attendees(id) {
                                 if let Some(obj) = val.as_object_mut() {
-                                    obj.insert("attendees".into(), json!(detail.attendees));
+                                    obj.insert("attendees".into(), json!(attendees));
                                 }
                             }
                             json_response(StatusCode::OK, val)
@@ -416,12 +727,12 @@ fn handle_api(
                         b.segment_ids.as_deref(),
                     ) {
                         Ok(updated) => {
-                            let detail = store.get_meeting_detail(&state.meetings_dir, id).ok().flatten();
+                            let seg_info = store.get_meeting_segments_and_speakers(id).ok().flatten();
                             json_response(StatusCode::OK, json!({
                                 "ok": true,
                                 "updated": updated,
-                                "segments": detail.as_ref().map(|d| &d.segments),
-                                "speakerOrder": detail.as_ref().map(|d| &d.speaker_order),
+                                "segments": seg_info.as_ref().map(|(s, _, _)| s),
+                                "speakerOrder": seg_info.as_ref().map(|(_, o, _)| o),
                             }))
                         }
                         Err(e) => json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": e.to_string() })),
@@ -511,7 +822,7 @@ fn handle_api(
 
     // Folders CRUD
     if method == Method::GET && path == "/api/folders" {
-        let Ok(store) = state.store.lock() else {
+        let Ok(store) = state.read_store.lock() else {
             return json_response(StatusCode::INTERNAL_SERVER_ERROR, json!({ "error": "Database busy" }));
         };
         return match store.list_folders() {
@@ -717,7 +1028,7 @@ fn handle_api(
             };
             PathBuf::from(&folder).join(DEFAULT_BACKUP_FILE)
         } else {
-            let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+            let today = settings::today_ymd();
             let mut dlg = rfd::FileDialog::new()
                 .set_title("Export Yogurt backup")
                 .set_file_name(format!("Yogurt backup {today}.zip"))
@@ -770,9 +1081,19 @@ fn handle_api(
 fn main() -> wry::Result<()> {
     let (data_dir, portable_mode) = settings::resolve_data_dir();
     let _ = fs::create_dir_all(&data_dir);
+
+    #[cfg(windows)]
+    let _single_instance = match acquire_single_instance(&data_dir) {
+        Some(g) => g,
+        None => return Ok(()),
+    };
+
     let db_path = data_dir.join("yogurt.db");
     let meetings_dir = data_dir.join("meetings");
     let store = Store::open(&db_path).expect("Failed to open Yogurt database");
+    let read_store = Store::open_readonly(&db_path).unwrap_or_else(|_| {
+        Store::open(&db_path).expect("Failed to open Yogurt read database")
+    });
     let initial_settings = settings::load_settings(&data_dir, portable_mode);
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -788,21 +1109,42 @@ fn main() -> wry::Result<()> {
 
     let state = Arc::new(AppState {
         store: Mutex::new(store),
+        read_store: Mutex::new(read_store),
         data_dir,
         meetings_dir,
         portable_mode,
         proxy,
+        audio_playing: AtomicBool::new(false),
     });
 
+    let pool = Arc::new(WorkerPool::new(3));
     let webview_dir = settings::resolve_webview_dir();
     let _ = fs::create_dir_all(&webview_dir);
     let mut web_context = WebContext::new(Some(webview_dir));
 
     let state_proto = Arc::clone(&state);
+    let pool_proto = Arc::clone(&pool);
+    let state_ipc = Arc::clone(&state);
     let builder = WebViewBuilder::new_with_web_context(&mut web_context)
+        .with_devtools(cfg!(debug_assertions))
+        .with_background_throttling(BackgroundThrottlingPolicy::Throttle)
+        .with_background_color(theme_bg_rgba(&initial_settings.theme))
+        .with_ipc_handler(move |req| {
+            let msg = req.body().as_str();
+            if msg == "audio:playing" {
+                state_ipc.audio_playing.store(true, Ordering::Relaxed);
+            } else if msg == "audio:paused" {
+                state_ipc.audio_playing.store(false, Ordering::Relaxed);
+            }
+        })
         .with_asynchronous_custom_protocol("yogurt".into(), move |_webview_id, request, responder| {
+            // Serve minified static assets synchronously (zero thread spawn or channel hop)
+            if let Some((ct, bytes)) = static_asset(request.method(), request.uri().path()) {
+                responder.respond(static_response(ct, bytes));
+                return;
+            }
             let st = Arc::clone(&state_proto);
-            std::thread::spawn(move || {
+            pool_proto.execute(move || {
                 let response = handle_request(&st, request);
                 responder.respond(response);
             });
@@ -818,26 +1160,89 @@ fn main() -> wry::Result<()> {
         .with_url("yogurt://localhost");
 
     #[cfg(windows)]
-    let builder = builder.with_https_scheme(true);
+    let builder = {
+        let use_gpu = std::env::var("YOGURT_GPU").ok().as_deref() == Some("1");
+        let args = if use_gpu {
+            LOW_RAM_WEBVIEW_ARGS_GPU
+        } else {
+            LOW_RAM_WEBVIEW_ARGS_SW
+        };
+        builder
+            .with_https_scheme(true)
+            .with_additional_browser_args(args)
+            .with_browser_accelerator_keys(false)
+            .with_theme(parse_wry_theme(&initial_settings.theme))
+    };
 
     #[cfg(any(target_os = "windows", target_os = "macos"))]
-    let _webview = builder.build(&window)?;
+    let webview = builder.build(&window)?;
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let _webview = {
+    let webview = {
         use tao::platform::unix::WindowExtUnix;
         use wry::WebViewBuilderExtUnix;
         let vbox = window.default_vbox().unwrap();
         builder.build_gtk(vbox)?
     };
 
+    #[cfg(windows)]
+    {
+        let _ = webview.set_memory_usage_level(MemoryUsageLevel::Low);
+        // One-shot post-startup working-set trim once WebView2 finishes cold init so untouched
+        // bootstrap/DLL pages return to Windows immediately on low-RAM laptops.
+        let _ = std::thread::Builder::new()
+            .name("yr-trim".into())
+            .stack_size(128 * 1024)
+            .spawn(|| {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                trim_process_tree_working_set();
+            });
+    }
+
+    let mut was_minimized = false;
+    let mut is_suspended = false;
+    let state_loop = Arc::clone(&state);
+
     event_loop.run(move |event, _, control_flow| {
+        #[cfg(windows)]
+        let _keep_guard = &_single_instance;
         *control_flow = ControlFlow::Wait;
         match event {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 *control_flow = ControlFlow::Exit;
             }
+            Event::WindowEvent { event: WindowEvent::Resized(size), .. } => {
+                let minimized = (size.width == 0 && size.height == 0) || window.is_minimized();
+                if minimized != was_minimized {
+                    was_minimized = minimized;
+                    #[cfg(windows)]
+                    {
+                        if minimized {
+                            let _ = webview.set_memory_usage_level(MemoryUsageLevel::Low);
+                            // Suspend WebView2 to release renderer RAM, except while continuous audio plays
+                            if !state_loop.audio_playing.load(Ordering::Relaxed) {
+                                let _ = webview.set_visible(false);
+                                try_suspend_webview(&webview);
+                                is_suspended = true;
+                            }
+                            trim_process_tree_working_set();
+                        } else {
+                            if is_suspended {
+                                resume_webview(&webview);
+                                let _ = webview.set_visible(true);
+                                is_suspended = false;
+                            }
+                            let _ = webview.set_memory_usage_level(MemoryUsageLevel::Low);
+                        }
+                    }
+                }
+            }
             Event::UserEvent(UserEvent::SetTheme(theme)) => {
                 window.set_theme(parse_theme(&theme));
+                let _ = webview.set_background_color(theme_bg_rgba(&theme));
+                #[cfg(windows)]
+                {
+                    let _ = webview.set_theme(parse_wry_theme(&theme));
+                }
             }
             _ => {}
         }

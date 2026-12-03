@@ -270,9 +270,32 @@ kbd {
 }
 [hidden] { display: none !important; }
 
-/* Quiet native thin scrollbars */
-* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
-*:hover, *:focus-within { scrollbar-color: color-mix(in srgb, var(--muted) 28%, transparent) transparent; }
+/* Quiet native thin scrollbars — scoped strictly to scroll containers to avoid universal hover style-recalc */
+.sidebar-scroll,
+.content,
+.dock-pane-scroll,
+.floating-pane-body,
+.people-list,
+.people-suggestions,
+.search-results,
+.add-meetings-list,
+.speaker-suggestions,
+.note-dock-grid {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sidebar-scroll:hover, .sidebar-scroll:focus-within,
+.content:hover, .content:focus-within,
+.dock-pane-scroll:hover, .dock-pane-scroll:focus-within,
+.floating-pane-body:hover, .floating-pane-body:focus-within,
+.people-list:hover, .people-list:focus-within,
+.people-suggestions:hover, .people-suggestions:focus-within,
+.search-results:hover, .search-results:focus-within,
+.add-meetings-list:hover, .add-meetings-list:focus-within,
+.speaker-suggestions:hover, .speaker-suggestions:focus-within,
+.note-dock-grid:hover, .note-dock-grid:focus-within {
+  scrollbar-color: color-mix(in srgb, var(--muted) 28%, transparent) transparent;
+}
 
 /* Workspace Shell */
 .app { display: flex; height: 100%; width: 100%; overflow: hidden; }
@@ -457,6 +480,7 @@ kbd {
   position: relative; display: flex; align-items: center; gap: 12px;
   padding: 9px 10px; margin: 0 -8px; border-radius: 8px; cursor: pointer;
   transition: background-color var(--dur-micro) ease;
+  content-visibility: auto; contain-intrinsic-size: auto 54px; contain: layout style;
 }
 .meeting-row:hover { background: var(--row-hover); }
 .meeting-row.selected { background: var(--accent-soft); }
@@ -717,7 +741,7 @@ kbd {
 .dock-pane {
   flex: 1 1 0; min-width: 220px; min-height: 0;
   display: flex; flex-direction: column; position: relative; overflow: hidden;
-  background: var(--bg);
+  background: var(--bg); contain: layout style;
 }
 .dock-pane.single { min-width: 0; }
 .dock-pane-scroll {
@@ -756,10 +780,10 @@ kbd {
   position: fixed; z-index: 66; min-width: 280px; min-height: 220px;
   display: flex; flex-direction: column;
   border: 1px solid var(--line); border-radius: 12px; background: var(--float);
-  box-shadow: var(--shadow); overflow: hidden;
+  box-shadow: var(--shadow); overflow: hidden; contain: layout style;
 }
 .floating-pane.focused { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.floating-pane.dragging { opacity: 0.94; user-select: none; }
+.floating-pane.dragging { opacity: 0.94; user-select: none; will-change: transform; }
 .floating-pane-body {
   flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 40px; background: var(--float);
 }
@@ -770,14 +794,13 @@ kbd {
 .resize-w  { left: 0; top: 38px; bottom: 14px; width: 6px; cursor: ew-resize; }
 .resize-s  { left: 14px; right: 14px; bottom: 0; height: 6px; cursor: ns-resize; }
 
-/* Windows-11 Style Translucent Snap Preview Overlay */
+/* Windows-11 Style Translucent Snap Preview Overlay (zero backdrop-filter blur for instant low-CPU drag) */
 .snap-preview {
-  position: fixed; z-index: 115; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 115; pointer-events: none;
   border: 2px solid var(--accent); border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   display: flex; align-items: center; justify-content: center;
-  transition: left 90ms ease-out, top 90ms ease-out, width 90ms ease-out, height 90ms ease-out;
+  contain: layout style paint;
 }
 .snap-preview-label {
   padding: 5px 12px; border-radius: 999px;
@@ -785,10 +808,10 @@ kbd {
   font-size: 12px; font-weight: 600; box-shadow: var(--shadow-soft);
 }
 .panel-drag-ghost {
-  position: fixed; z-index: 120; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none;
   padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent);
   background: var(--float); color: var(--ink); font-size: 12.5px; font-weight: 600;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); will-change: transform;
 }
 
 /* ====== ALWAYS-EDITABLE RICH MARKDOWN PROSE (Summary & My notes) ====== */
@@ -842,7 +865,10 @@ kbd {
 .transcript-list {
   list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
 }
-.transcript-turn { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.transcript-turn {
+  display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+  content-visibility: auto; contain-intrinsic-size: auto 72px; contain: layout style;
+}
 .transcript-turn.me { align-items: flex-end; }
 .turn-head {
   display: flex; align-items: baseline; gap: 8px; padding: 0 4px; font-size: 12px; position: relative;
@@ -860,7 +886,7 @@ kbd {
   transition: opacity var(--dur-micro) ease, color var(--dur-micro) ease, background-color var(--dur-micro) ease;
 }
 .transcript-turn:hover .turn-time-btn,
-.transcript-turn:has([data-playing="true"]) .turn-time-btn,
+.transcript-turn.is-playing-turn .turn-time-btn,
 .turn-time-btn:focus-visible { opacity: 1; }
 .turn-time-btn.playable:hover { background: var(--accent-soft); color: var(--accent); }
 

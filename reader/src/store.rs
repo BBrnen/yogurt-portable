@@ -1,5 +1,5 @@
 use crate::audio;
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -130,6 +130,8 @@ pub fn now_ms() -> i64 {
         .unwrap_or(0)
 }
 
+pub type SegmentsSnapshot = (Vec<SegmentView>, Vec<String>, usize);
+
 pub struct Store {
     pub db: Connection,
 }
@@ -144,12 +146,35 @@ impl Store {
         Ok(Self { db })
     }
 
+    /// Opens a lightweight read-only WAL connection so concurrent searches, list loads, and
+    /// meeting opens never stall behind autosave writes or backup exports.
+    pub fn open_readonly(path: &Path) -> rusqlite::Result<Self> {
+        let db = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+        )?;
+        db.execute_batch(
+            "PRAGMA busy_timeout = 5000;
+             PRAGMA temp_store = MEMORY;
+             PRAGMA cache_size = -2000;
+             PRAGMA mmap_size = 0;
+             PRAGMA query_only = ON;",
+        )?;
+        Ok(Self { db })
+    }
+
+    pub fn touch_last_opened(&self, id: &str) {
+        if let Ok(mut stmt) = self.db.prepare_cached("UPDATE meetings SET last_opened_at = ?1 WHERE id = ?2") {
+            let _ = stmt.execute(params![now_ms(), id]);
+        }
+    }
+
     pub fn list_folders(&self) -> rusqlite::Result<Vec<Folder>> {
-        let mut stmt = self.db.prepare(
+        let mut stmt = self.db.prepare_cached(
             "SELECT sp.id, sp.name, sp.icon, sp.color, sp.created_at,
                 (SELECT count(*) FROM folder_meetings x
-                 WHERE x.folder_id = sp.id
-                   AND x.meeting_id NOT IN (SELECT id FROM meetings WHERE trashed_at IS NOT NULL)) AS cnt
+                 JOIN meetings m ON m.id = x.meeting_id
+                 WHERE x.folder_id = sp.id AND m.trashed_at IS NULL) AS cnt
              FROM folders sp
              ORDER BY coalesce(sp.position, 2147483647), sp.created_at ASC, sp.name COLLATE NOCASE ASC",
         )?;
@@ -326,12 +351,12 @@ impl Store {
         trashed: bool,
     ) -> rusqlite::Result<Vec<MeetingCard>> {
         let limit = limit.clamp(1, 200) as i64;
-        let people_map = self.load_people_map()?;
-        let folder_links = self.load_folder_links()?;
 
         let mut sql = String::from(
             "SELECT m.id, m.title, m.started_at, m.ended_at, m.duration_ms, m.app, m.attendees, m.state, m.trashed_at,
-                    coalesce(n.mine, ''), n.enhanced,
+                    substr(coalesce(n.mine, ''), 1, 1024),
+                    substr(coalesce(n.enhanced, ''), 1, 1024),
+                    (length(trim(coalesce(n.enhanced, ''))) > 0) AS has_sum,
                     EXISTS(SELECT 1 FROM segments s WHERE s.meeting_id = m.id AND s.hidden = 0) AS has_tr
              FROM meetings m
              LEFT JOIN notes n ON n.meeting_id = m.id ",
@@ -359,62 +384,217 @@ impl Store {
         }
         params_vec.push(limit.into());
 
-        let mut stmt = self.db.prepare(&sql)?;
-        let rows = stmt.query_map(rusqlite::params_from_iter(params_vec), |r| {
-            let id: String = r.get(0)?;
-            let title: String = r.get(1)?;
-            let started_at: i64 = r.get(2)?;
-            let ended_at: Option<i64> = r.get(3)?;
-            let duration_ms: Option<i64> = r.get(4)?;
-            let app: Option<String> = r.get(5)?;
-            let attendees_raw: String = r.get(6)?;
-            let state: String = r.get(7)?;
-            let trashed_at: Option<i64> = r.get(8)?;
-            let mine: String = r.get(9)?;
-            let enhanced: Option<String> = r.get(10)?;
-            let has_tr: i64 = r.get(11)?;
-            Ok((id, title, started_at, ended_at, duration_ms, app, attendees_raw, state, trashed_at, mine, enhanced, has_tr != 0))
-        })?;
+        struct RawMeetingRow {
+            id: String,
+            title: String,
+            started_at: i64,
+            ended_at: Option<i64>,
+            duration_ms: Option<i64>,
+            app: Option<String>,
+            attendees_raw: String,
+            state: String,
+            trashed_at: Option<i64>,
+            mine_head: String,
+            enh_head: String,
+            has_summary: bool,
+            has_transcript: bool,
+        }
+        let mut stmt = self.db.prepare_cached(&sql)?;
+        let raw_rows: Vec<RawMeetingRow> = stmt
+            .query_map(rusqlite::params_from_iter(params_vec), |r| {
+                Ok(RawMeetingRow {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    started_at: r.get(2)?,
+                    ended_at: r.get(3)?,
+                    duration_ms: r.get(4)?,
+                    app: r.get(5)?,
+                    attendees_raw: r.get(6)?,
+                    state: r.get(7)?,
+                    trashed_at: r.get(8)?,
+                    mine_head: r.get(9)?,
+                    enh_head: r.get(10)?,
+                    has_summary: r.get::<_, i64>(11)? != 0,
+                    has_transcript: r.get::<_, i64>(12)? != 0,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
 
-        let mut out = Vec::new();
-        for item in rows {
-            let (id, title, started_at, ended_at, duration_ms, app, attendees_raw, state, trashed_at, mine, enhanced, has_transcript) = item?;
-            let attendees = resolve_attendees(&attendees_raw, &people_map);
-            let has_summary = enhanced.as_deref().map(|s| !s.trim().is_empty()).unwrap_or(false);
-            let preview = preview_of(enhanced.as_deref(), &mine);
-            let folders = folder_links.get(&id).cloned().unwrap_or_default();
-            let has_audio = audio::has_any_audio(meetings_dir, &id);
+        if raw_rows.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let need_people = raw_rows.iter().any(|r| {
+            let a = r.attendees_raw.trim();
+            !a.is_empty() && a != "[]"
+        });
+        let people_map = if need_people {
+            self.load_people_map()?
+        } else {
+            HashMap::new()
+        };
+
+        let page_ids: Vec<&str> = raw_rows.iter().map(|r| r.id.as_str()).collect();
+        let folder_links = self.load_folder_links_for(&page_ids)?;
+
+        let existing_dirs = if meetings_dir.as_os_str().is_empty() {
+            None
+        } else {
+            Some(audio::existing_meeting_dirs(meetings_dir))
+        };
+
+        let mut out = Vec::with_capacity(raw_rows.len());
+        for row in raw_rows {
+            let attendees = resolve_attendees(&row.attendees_raw, &people_map);
+            let enh_opt = if row.enh_head.trim().is_empty() { None } else { Some(row.enh_head.as_str()) };
+            let preview = preview_of(enh_opt, &row.mine_head);
+            let folders = folder_links.get(&row.id).cloned().unwrap_or_default();
+            let has_audio = match &existing_dirs {
+                Some(dirs) if dirs.contains(&row.id) => audio::has_any_audio(meetings_dir, &row.id),
+                _ => false,
+            };
             out.push(MeetingCard {
-                id,
-                title,
-                started_at,
-                ended_at,
-                duration_ms,
-                app,
+                id: row.id,
+                title: row.title,
+                started_at: row.started_at,
+                ended_at: row.ended_at,
+                duration_ms: row.duration_ms,
+                app: row.app,
                 attendees,
-                state,
-                trashed_at,
+                state: row.state,
+                trashed_at: row.trashed_at,
                 preview,
                 folders,
                 has_audio,
-                has_summary,
-                has_transcript,
+                has_summary: row.has_summary,
+                has_transcript: row.has_transcript,
             });
         }
         Ok(out)
     }
 
+    pub fn get_meeting_folders(&self, id: &str) -> rusqlite::Result<Vec<FolderChip>> {
+        let mut folders_stmt = self.db.prepare_cached(
+            "SELECT f.id, f.name, f.icon, f.color
+             FROM folders f
+             JOIN folder_meetings fm ON fm.folder_id = f.id
+             WHERE fm.meeting_id = ?1
+             ORDER BY f.name COLLATE NOCASE ASC",
+        )?;
+        let rows = folders_stmt.query_map(params![id], |r| {
+            Ok(FolderChip {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                icon: r.get::<_, Option<String>>(2)?.unwrap_or_else(|| "folder".into()),
+                color: r.get::<_, Option<String>>(3)?.unwrap_or_else(|| "default".into()),
+            })
+        })?;
+        rows.collect()
+    }
+
+    pub fn get_meeting_attendees(&self, id: &str) -> rusqlite::Result<Option<Vec<Person>>> {
+        let mut stmt = self.db.prepare_cached("SELECT attendees FROM meetings WHERE id = ?1")?;
+        let Some(att_raw) = stmt.query_row(params![id], |r| r.get::<_, String>(0)).optional()? else {
+            return Ok(None);
+        };
+        if att_raw.trim() == "[]" || att_raw.trim().is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        let people_map = self.load_people_map()?;
+        Ok(Some(resolve_attendees(&att_raw, &people_map)))
+    }
+
+    pub fn get_meeting_segments_and_speakers(&self, id: &str) -> rusqlite::Result<Option<SegmentsSnapshot>> {
+        struct RawSeg {
+            id: i64,
+            track: String,
+            start_ms: i64,
+            end_ms: i64,
+            text: String,
+            speaker: Option<String>,
+            hidden: bool,
+        }
+        let mut ostmt = self.db.prepare_cached("SELECT coalesce(speaker_order, '[]') FROM meetings WHERE id = ?1")?;
+        let Some(speaker_order_raw) = ostmt.query_row(params![id], |r| r.get::<_, String>(0)).optional()? else {
+            return Ok(None);
+        };
+        let mut order: Vec<String> = serde_json::from_str(&speaker_order_raw).unwrap_or_default();
+
+        let mut seg_stmt = self.db.prepare_cached(
+            "SELECT id, track, start_ms, end_ms, text, speaker, coalesce(hidden, 0)
+             FROM segments
+             WHERE meeting_id = ?1
+             ORDER BY start_ms ASC, id ASC",
+        )?;
+        let raw_segments: Vec<RawSeg> = seg_stmt
+            .query_map(params![id], |r| {
+                Ok(RawSeg {
+                    id: r.get(0)?,
+                    track: r.get(1)?,
+                    start_ms: r.get(2)?,
+                    end_ms: r.get(3)?,
+                    text: r.get(4)?,
+                    speaker: r.get(5)?,
+                    hidden: r.get::<_, i64>(6)? != 0,
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+
+        let mut order_index: HashMap<String, usize> = HashMap::with_capacity(order.len() + 4);
+        for (idx, name) in order.iter().enumerate() {
+            order_index.entry(name.clone()).or_insert(idx);
+        }
+        for seg in &raw_segments {
+            if !seg.hidden && seg.track == "them"
+                && let Some(name) = seg.speaker.as_deref().map(str::trim).filter(|s| !s.is_empty())
+                && !order_index.contains_key(name)
+            {
+                let idx = order.len();
+                order.push(name.to_string());
+                order_index.insert(name.to_string(), idx);
+            }
+        }
+
+        let mut hidden_count = 0usize;
+        let mut segments = Vec::with_capacity(raw_segments.len());
+        for seg in raw_segments {
+            if seg.hidden {
+                hidden_count += 1;
+            }
+            let speaker_color = if seg.track == "them" {
+                seg.speaker
+                    .as_deref()
+                    .and_then(|s| order_index.get(s))
+                    .map(|idx| idx % SPEAKER_COLOR_COUNT)
+            } else {
+                None
+            };
+            segments.push(SegmentView {
+                id: seg.id,
+                track: seg.track,
+                start_ms: seg.start_ms,
+                end_ms: seg.end_ms,
+                text: seg.text,
+                speaker: seg.speaker,
+                hidden: seg.hidden,
+                speaker_color,
+            });
+        }
+        Ok(Some((segments, order, hidden_count)))
+    }
+
     pub fn get_meeting_detail(&self, meetings_dir: &Path, id: &str) -> rusqlite::Result<Option<MeetingDetail>> {
-        let row = self.db.query_row(
+        let mut stmt = self.db.prepare_cached(
             "SELECT m.id, m.title, m.started_at, m.ended_at, m.duration_ms, m.app, m.language,
-                    m.attendees, m.state, m.trashed_at, coalesce(m.speaker_order, '[]'),
+                    m.attendees, m.state, m.trashed_at,
                     coalesce(n.mine, ''), coalesce(n.enhanced, ''), coalesce(n.edited, 0),
                     m.own_email
              FROM meetings m
              LEFT JOIN notes n ON n.meeting_id = m.id
              WHERE m.id = ?1",
-            params![id],
-            |r| {
+        )?;
+        let row = stmt
+            .query_row(params![id], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
                     r.get::<_, String>(1)?,
@@ -428,98 +608,27 @@ impl Store {
                     r.get::<_, Option<i64>>(9)?,
                     r.get::<_, String>(10)?,
                     r.get::<_, String>(11)?,
-                    r.get::<_, String>(12)?,
-                    r.get::<_, i64>(13)? != 0,
-                    r.get::<_, Option<String>>(14)?,
+                    r.get::<_, i64>(12)? != 0,
+                    r.get::<_, Option<String>>(13)?,
                 ))
-            },
-        ).optional()?;
+            })
+            .optional()?;
 
-        let Some((id, title, started_at, ended_at, duration_ms, app, language, attendees_raw, state, trashed_at, speaker_order_raw, mine, enhanced, edited, own_email)) = row else {
+        let Some((id, title, started_at, ended_at, duration_ms, app, language, attendees_raw, state, trashed_at, mine, enhanced, edited, own_email)) = row else {
             return Ok(None);
         };
 
-        let _ = self.db.execute("UPDATE meetings SET last_opened_at = ?1 WHERE id = ?2", params![now_ms(), id]);
+        let attendees = if attendees_raw.trim() == "[]" || attendees_raw.trim().is_empty() {
+            Vec::new()
+        } else {
+            let people_map = self.load_people_map()?;
+            resolve_attendees(&attendees_raw, &people_map)
+        };
 
-        let people_map = self.load_people_map()?;
-        let attendees = resolve_attendees(&attendees_raw, &people_map);
-
-        let mut folders_stmt = self.db.prepare(
-            "SELECT f.id, f.name, f.icon, f.color
-             FROM folders f
-             JOIN folder_meetings fm ON fm.folder_id = f.id
-             WHERE fm.meeting_id = ?1
-             ORDER BY f.name COLLATE NOCASE ASC",
-        )?;
-        let folders: Vec<FolderChip> = folders_stmt
-            .query_map(params![id], |r| {
-                Ok(FolderChip {
-                    id: r.get(0)?,
-                    name: r.get(1)?,
-                    icon: r.get::<_, Option<String>>(2)?.unwrap_or_else(|| "folder".into()),
-                    color: r.get::<_, Option<String>>(3)?.unwrap_or_else(|| "default".into()),
-                })
-            })?
-            .collect::<rusqlite::Result<_>>()?;
-
-        let mut order: Vec<String> = serde_json::from_str(&speaker_order_raw).unwrap_or_default();
-
-        let mut seg_stmt = self.db.prepare(
-            "SELECT id, track, start_ms, end_ms, text, speaker, coalesce(hidden, 0)
-             FROM segments
-             WHERE meeting_id = ?1
-             ORDER BY start_ms ASC, id ASC",
-        )?;
-        let raw_segments: Vec<(i64, String, i64, i64, String, Option<String>, bool)> = seg_stmt
-            .query_map(params![id], |r| {
-                Ok((
-                    r.get(0)?,
-                    r.get(1)?,
-                    r.get(2)?,
-                    r.get(3)?,
-                    r.get(4)?,
-                    r.get(5)?,
-                    r.get::<_, i64>(6)? != 0,
-                ))
-            })?
-            .collect::<rusqlite::Result<_>>()?;
-
-        for (_, track, _, _, _, speaker, hidden) in &raw_segments {
-            if !*hidden && track == "them" {
-                if let Some(name) = speaker.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
-                    if !order.iter().any(|x| x == name) {
-                        order.push(name.to_string());
-                    }
-                }
-            }
-        }
-
-        let mut hidden_count = 0usize;
-        let mut segments = Vec::with_capacity(raw_segments.len());
-        for (seg_id, track, start_ms, end_ms, text, speaker, hidden) in raw_segments {
-            if hidden {
-                hidden_count += 1;
-            }
-            let speaker_color = if track == "them" {
-                speaker
-                    .as_deref()
-                    .and_then(|s| order.iter().position(|x| x == s))
-                    .map(|idx| idx % SPEAKER_COLOR_COUNT)
-            } else {
-                None
-            };
-            segments.push(SegmentView {
-                id: seg_id,
-                track,
-                start_ms,
-                end_ms,
-                text,
-                speaker,
-                hidden,
-                speaker_color,
-            });
-        }
-
+        let folders = self.get_meeting_folders(&id)?;
+        let (segments, order, hidden_count) = self
+            .get_meeting_segments_and_speakers(&id)?
+            .unwrap_or_else(|| (Vec::new(), Vec::new(), 0));
         let tracks = audio::available_tracks(meetings_dir, &id);
 
         Ok(Some(MeetingDetail {
@@ -1015,11 +1124,9 @@ impl Store {
     pub fn search(&self, raw_query: &str, folder_id: Option<&str>, limit: usize) -> rusqlite::Result<Vec<SearchHit>> {
         let query = raw_query.trim();
         let limit = limit.clamp(1, 100);
-        let people_map = self.load_people_map()?;
-        let folder_links = self.load_folder_links()?;
 
         if query.is_empty() {
-            // Return recent 8 meetings when search opens empty
+            // Return recent 8 meetings when search opens empty (no duplicate people/folder queries)
             let recent = self.list_meetings(Path::new(""), folder_id, None, None, 8, false)?;
             return Ok(recent
                 .into_iter()
@@ -1035,8 +1142,9 @@ impl Store {
                 .collect());
         }
 
+        let people_map = self.load_people_map()?;
         let allowed_ids: Option<HashSet<String>> = if let Some(fid) = folder_id {
-            let mut s = self.db.prepare("SELECT meeting_id FROM folder_meetings WHERE folder_id = ?1")?;
+            let mut s = self.db.prepare_cached("SELECT meeting_id FROM folder_meetings WHERE folder_id = ?1")?;
             let set: HashSet<String> = s.query_map(params![fid], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
             Some(set)
         } else {
@@ -1045,12 +1153,19 @@ impl Store {
 
         let mut seen = HashSet::new();
         let mut hits: Vec<SearchHit> = Vec::new();
-        let like_pat = format!("%{}%", query.to_lowercase());
         let query_lower = query.to_lowercase();
+        let like_pat = format!("%{query_lower}%");
+
+        // Pre-index emails whose overridden display_name matches query so title/attendee scan skips JSON parsing on non-matches
+        let matching_display_emails: Vec<&str> = people_map
+            .iter()
+            .filter(|(_, disp)| disp.to_lowercase().contains(&query_lower))
+            .map(|(em, _)| em.as_str())
+            .collect();
 
         // 1. Title & attendee matches first (highest signal)
         {
-            let mut stmt = self.db.prepare(
+            let mut stmt = self.db.prepare_cached(
                 "SELECT id, title, started_at, attendees FROM meetings
                  WHERE trashed_at IS NULL
                  ORDER BY started_at DESC",
@@ -1063,15 +1178,25 @@ impl Store {
                 if let Some(allow) = &allowed_ids {
                     if !allow.contains(&id) { continue; }
                 }
-                let attendees = resolve_attendees(&att_raw, &people_map);
                 let title_hit = title.to_lowercase().contains(&query_lower);
-                let person_hit = attendees.iter().any(|p| {
+                let att_trimmed = att_raw.trim();
+                let maybe_att_hit = if att_trimmed.is_empty() || att_trimmed == "[]" {
+                    false
+                } else {
+                    let att_lower = att_trimmed.to_lowercase();
+                    att_lower.contains(&query_lower)
+                        || matching_display_emails.iter().any(|em| att_lower.contains(em))
+                };
+                if !title_hit && !maybe_att_hit {
+                    continue;
+                }
+                let attendees = resolve_attendees(&att_raw, &people_map);
+                let person_hit = maybe_att_hit && attendees.iter().any(|p| {
                     p.name.to_lowercase().contains(&query_lower)
                         || p.email.as_deref().map(|e| e.to_lowercase().contains(&query_lower)).unwrap_or(false)
                 });
                 if title_hit || person_hit {
                     seen.insert(id.clone());
-                    let folder = pick_folder(&folder_links, &id, folder_id);
                     let snippet = if title_hit {
                         highlight_substring(&title, query)
                     } else {
@@ -1083,109 +1208,116 @@ impl Store {
                         title,
                         started_at,
                         attendees,
-                        folder,
+                        folder: None,
                         source: "title".into(),
                         parts: snippet,
                     });
                     if hits.len() >= limit {
-                        return Ok(hits);
+                        break;
                     }
                 }
             }
         }
 
         // 2. FTS5 search on notes (Summary + My Notes)
-        if let Some(fts) = build_fts_query(query) {
-            let mut stmt = self.db.prepare(
-                "SELECT m.id, m.title, m.started_at, m.attendees,
-                        snippet(notes_fts, 1, '\x02', '\x03', '…', 20) AS s_enh,
-                        snippet(notes_fts, 0, '\x02', '\x03', '…', 20) AS s_mine
-                 FROM notes_fts
-                 JOIN notes n ON n.id = notes_fts.rowid
-                 JOIN meetings m ON m.id = n.meeting_id
-                 WHERE notes_fts MATCH ?1 AND m.trashed_at IS NULL
-                 ORDER BY bm25(notes_fts), m.started_at DESC
-                 LIMIT ?2",
-            )?;
-            if let Ok(rows) = stmt.query_map(params![fts, (limit * 2) as i64], |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, i64>(2)?,
-                    r.get::<_, String>(3)?,
-                    r.get::<_, Option<String>>(4)?,
-                    r.get::<_, Option<String>>(5)?,
-                ))
-            }) {
-                for row in rows.flatten() {
-                    let (id, title, started_at, att_raw, s_enh, s_mine) = row;
-                    if seen.contains(&id) { continue; }
-                    if let Some(allow) = &allowed_ids { if !allow.contains(&id) { continue; } }
-                    let (source, raw_snip) = if s_enh.as_deref().map(|s| s.contains('\x02')).unwrap_or(false) {
-                        ("summary", s_enh.unwrap_or_default())
-                    } else {
-                        ("notes", s_mine.or(s_enh).unwrap_or_default())
-                    };
-                    seen.insert(id.clone());
-                    let attendees = resolve_attendees(&att_raw, &people_map);
-                    let folder = pick_folder(&folder_links, &id, folder_id);
-                    hits.push(SearchHit {
-                        meeting_id: id,
-                        title,
-                        started_at,
-                        attendees,
-                        folder,
-                        source: source.into(),
-                        parts: parse_fts_snippet(&raw_snip),
-                    });
-                    if hits.len() >= limit { return Ok(hits); }
+        let fts_opt = build_fts_query(query);
+        if hits.len() < limit {
+            if let Some(fts) = &fts_opt {
+                let mut stmt = self.db.prepare_cached(
+                    "SELECT m.id, m.title, m.started_at, m.attendees,
+                            snippet(notes_fts, 1, '\x02', '\x03', '…', 20) AS s_enh,
+                            snippet(notes_fts, 0, '\x02', '\x03', '…', 20) AS s_mine
+                     FROM notes_fts
+                     JOIN notes n ON n.id = notes_fts.rowid
+                     JOIN meetings m ON m.id = n.meeting_id
+                     WHERE notes_fts MATCH ?1 AND m.trashed_at IS NULL
+                     ORDER BY bm25(notes_fts), m.started_at DESC
+                     LIMIT ?2",
+                )?;
+                if let Ok(rows) = stmt.query_map(params![fts, (limit * 2) as i64], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, String>(1)?,
+                        r.get::<_, i64>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, Option<String>>(4)?,
+                        r.get::<_, Option<String>>(5)?,
+                    ))
+                }) {
+                    for row in rows.flatten() {
+                        let (id, title, started_at, att_raw, s_enh, s_mine) = row;
+                        if seen.contains(&id) { continue; }
+                        if let Some(allow) = &allowed_ids { if !allow.contains(&id) { continue; } }
+                        let (source, raw_snip) = if s_enh.as_deref().map(|s| s.contains('\x02')).unwrap_or(false) {
+                            ("summary", s_enh.unwrap_or_default())
+                        } else {
+                            ("notes", s_mine.or(s_enh).unwrap_or_default())
+                        };
+                        seen.insert(id.clone());
+                        let attendees = resolve_attendees(&att_raw, &people_map);
+                        hits.push(SearchHit {
+                            meeting_id: id,
+                            title,
+                            started_at,
+                            attendees,
+                            folder: None,
+                            source: source.into(),
+                            parts: parse_fts_snippet(&raw_snip),
+                        });
+                        if hits.len() >= limit { break; }
+                    }
                 }
-            }
 
-            // 3. FTS5 search on transcript segments (deduplicated per meeting in Rust)
-            let mut seg_stmt = self.db.prepare(
-                "SELECT m.id, m.title, m.started_at, m.attendees,
-                        snippet(segments_fts, 0, '\x02', '\x03', '…', 20) AS s_tr
-                 FROM segments_fts
-                 JOIN segments s ON s.id = segments_fts.rowid
-                 JOIN meetings m ON m.id = s.meeting_id
-                 WHERE segments_fts MATCH ?1 AND s.hidden = 0 AND m.trashed_at IS NULL
-                 ORDER BY bm25(segments_fts), m.started_at DESC
-                 LIMIT ?2",
-            )?;
-            if let Ok(rows) = seg_stmt.query_map(params![fts, (limit * 6) as i64], |r| {
-                Ok((
-                    r.get::<_, String>(0)?,
-                    r.get::<_, String>(1)?,
-                    r.get::<_, i64>(2)?,
-                    r.get::<_, String>(3)?,
-                    r.get::<_, String>(4)?,
-                ))
-            }) {
-                for row in rows.flatten() {
-                    let (id, title, started_at, att_raw, raw_snip) = row;
-                    if seen.contains(&id) { continue; }
-                    if let Some(allow) = &allowed_ids { if !allow.contains(&id) { continue; } }
-                    seen.insert(id.clone());
-                    let attendees = resolve_attendees(&att_raw, &people_map);
-                    let folder = pick_folder(&folder_links, &id, folder_id);
-                    hits.push(SearchHit {
-                        meeting_id: id,
-                        title,
-                        started_at,
-                        attendees,
-                        folder,
-                        source: "transcript".into(),
-                        parts: parse_fts_snippet(&raw_snip),
-                    });
-                    if hits.len() >= limit { return Ok(hits); }
+                // 3. FTS5 search on transcript segments (deduplicated per meeting in Rust)
+                if hits.len() < limit {
+                    let mut seg_stmt = self.db.prepare_cached(
+                        "SELECT m.id, m.title, m.started_at, m.attendees,
+                                snippet(segments_fts, 0, '\x02', '\x03', '…', 20) AS s_tr
+                         FROM segments_fts
+                         JOIN segments s ON s.id = segments_fts.rowid
+                         JOIN meetings m ON m.id = s.meeting_id
+                         WHERE segments_fts MATCH ?1 AND s.hidden = 0 AND m.trashed_at IS NULL
+                         ORDER BY bm25(segments_fts), m.started_at DESC
+                         LIMIT ?2",
+                    )?;
+                    if let Ok(rows) = seg_stmt.query_map(params![fts, (limit * 6) as i64], |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, i64>(2)?,
+                            r.get::<_, String>(3)?,
+                            r.get::<_, String>(4)?,
+                        ))
+                    }) {
+                        for row in rows.flatten() {
+                            let (id, title, started_at, att_raw, raw_snip) = row;
+                            if seen.contains(&id) { continue; }
+                            if let Some(allow) = &allowed_ids { if !allow.contains(&id) { continue; } }
+                            seen.insert(id.clone());
+                            let attendees = resolve_attendees(&att_raw, &people_map);
+                            hits.push(SearchHit {
+                                meeting_id: id,
+                                title,
+                                started_at,
+                                attendees,
+                                folder: None,
+                                source: "transcript".into(),
+                                parts: parse_fts_snippet(&raw_snip),
+                            });
+                            if hits.len() >= limit { break; }
+                        }
+                    }
                 }
             }
         }
 
-        // 4. LIKE fallback (handles CJK, partial substrings, special characters in notes & transcripts)
-        if hits.len() < limit {
-            let mut stmt = self.db.prepare(
+        // 4. LIKE fallback — only when FTS5 cannot cover the query (CJK, special chars, or zero FTS hits),
+        // avoiding costly full-table scans across hundreds of thousands of transcript lines on every keystroke.
+        let needs_like = fts_opt.is_none()
+            || hits.is_empty()
+            || !query.chars().all(|c| c.is_ascii_alphanumeric() || c.is_ascii_whitespace() || c == '-' || c == '_');
+        if needs_like && hits.len() < limit {
+            let mut stmt = self.db.prepare_cached(
                 "SELECT m.id, m.title, m.started_at, m.attendees, coalesce(n.enhanced, ''), coalesce(n.mine, '')
                  FROM meetings m
                  LEFT JOIN notes n ON n.meeting_id = m.id
@@ -1215,22 +1347,21 @@ impl Store {
                     };
                     seen.insert(id.clone());
                     let attendees = resolve_attendees(&att_raw, &people_map);
-                    let folder = pick_folder(&folder_links, &id, folder_id);
                     hits.push(SearchHit {
                         meeting_id: id,
                         title,
                         started_at,
                         attendees,
-                        folder,
+                        folder: None,
                         source: source.into(),
                         parts: excerpt_around(&text, query),
                     });
-                    if hits.len() >= limit { return Ok(hits); }
+                    if hits.len() >= limit { break; }
                 }
             }
         }
-        if hits.len() < limit {
-            let mut stmt = self.db.prepare(
+        if needs_like && hits.len() < limit {
+            let mut stmt = self.db.prepare_cached(
                 "SELECT m.id, m.title, m.started_at, m.attendees, s.text
                  FROM segments s
                  JOIN meetings m ON m.id = s.meeting_id
@@ -1253,18 +1384,26 @@ impl Store {
                     if let Some(allow) = &allowed_ids { if !allow.contains(&id) { continue; } }
                     seen.insert(id.clone());
                     let attendees = resolve_attendees(&att_raw, &people_map);
-                    let folder = pick_folder(&folder_links, &id, folder_id);
                     hits.push(SearchHit {
                         meeting_id: id,
                         title,
                         started_at,
                         attendees,
-                        folder,
+                        folder: None,
                         source: "transcript".into(),
                         parts: excerpt_around(&text, query),
                     });
-                    if hits.len() >= limit { return Ok(hits); }
+                    if hits.len() >= limit { break; }
                 }
+            }
+        }
+
+        // Attach folder chips ONLY for the matched hits
+        if !hits.is_empty() {
+            let hit_ids: Vec<&str> = hits.iter().map(|h| h.meeting_id.as_str()).collect();
+            let folder_links = self.load_folder_links_for(&hit_ids)?;
+            for hit in &mut hits {
+                hit.folder = pick_folder(&folder_links, &hit.meeting_id, folder_id);
             }
         }
 
@@ -1273,7 +1412,7 @@ impl Store {
 
     fn load_people_map(&self) -> rusqlite::Result<HashMap<String, String>> {
         let mut map = HashMap::new();
-        let mut stmt = self.db.prepare("SELECT email, display_name FROM people WHERE display_name IS NOT NULL AND display_name != ''")?;
+        let mut stmt = self.db.prepare_cached("SELECT email, display_name FROM people WHERE display_name IS NOT NULL AND display_name != ''")?;
         let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
         for row in rows.flatten() {
             map.insert(row.0.to_lowercase(), row.1);
@@ -1281,15 +1420,21 @@ impl Store {
         Ok(map)
     }
 
-    fn load_folder_links(&self) -> rusqlite::Result<HashMap<String, Vec<FolderChip>>> {
+    fn load_folder_links_for(&self, meeting_ids: &[&str]) -> rusqlite::Result<HashMap<String, Vec<FolderChip>>> {
         let mut map: HashMap<String, Vec<FolderChip>> = HashMap::new();
-        let mut stmt = self.db.prepare(
+        if meeting_ids.is_empty() {
+            return Ok(map);
+        }
+        let placeholders = vec!["?"; meeting_ids.len()].join(", ");
+        let sql = format!(
             "SELECT fm.meeting_id, f.id, f.name, f.icon, f.color
              FROM folder_meetings fm
              JOIN folders f ON f.id = fm.folder_id
-             ORDER BY f.name COLLATE NOCASE ASC",
-        )?;
-        let rows = stmt.query_map([], |r| {
+             WHERE fm.meeting_id IN ({placeholders})
+             ORDER BY f.name COLLATE NOCASE ASC"
+        );
+        let mut stmt = self.db.prepare(&sql)?;
+        let rows = stmt.query_map(rusqlite::params_from_iter(meeting_ids.iter().copied()), |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 FolderChip {
@@ -1308,11 +1453,26 @@ impl Store {
 }
 
 pub fn init_schema(db: &Connection) -> rusqlite::Result<()> {
+    // Low-RAM, fast-HDD SQLite pragmas (100% WAL-safe, 4 MiB cache cap, zero giant mmap RSS)
     db.execute_batch(
         "PRAGMA journal_mode = WAL;
+         PRAGMA synchronous = NORMAL;
          PRAGMA foreign_keys = ON;
          PRAGMA busy_timeout = 5000;
-         CREATE TABLE IF NOT EXISTS own_emails (email TEXT PRIMARY KEY);
+         PRAGMA temp_store = MEMORY;
+         PRAGMA cache_size = -4000;
+         PRAGMA mmap_size = 0;",
+    )?;
+
+    // Fast read-only check: if the DB is already initialized at v2 with our tables, covering indexes,
+    // and trigger definitions, skip all DDL and DROP/CREATE TRIGGER write transactions on startup!
+    let user_version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap_or(0);
+    if user_version >= 2 && schema_already_current(db) {
+        return Ok(());
+    }
+
+    db.execute_batch(
+        "CREATE TABLE IF NOT EXISTS own_emails (email TEXT PRIMARY KEY);
          CREATE TABLE IF NOT EXISTS meetings (
            id TEXT PRIMARY KEY, title TEXT NOT NULL, started_at INTEGER NOT NULL, ended_at INTEGER,
            event_id TEXT, app TEXT, attendees TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL, language TEXT
@@ -1437,21 +1597,81 @@ pub fn init_schema(db: &Connection) -> rusqlite::Result<()> {
         ("scope", "TEXT"),
     ])?;
 
+    // Covering partial indexes for instant meeting list pagination and has_transcript checks
     db.execute_batch(
-        "DROP TRIGGER IF EXISTS segments_au;
-         DROP TRIGGER IF EXISTS segments_ad;
-         CREATE TRIGGER segments_ad AFTER DELETE ON segments WHEN old.hidden = 0 BEGIN
-           INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', old.id, old.text); END;
-         CREATE TRIGGER segments_au AFTER UPDATE OF text, speaker ON segments WHEN new.hidden = 0 BEGIN
-           INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', old.id, old.text);
-           INSERT INTO segments_fts(rowid, text) VALUES (new.id, new.text); END;",
+        "CREATE INDEX IF NOT EXISTS meetings_active_started ON meetings(started_at DESC, id DESC) WHERE trashed_at IS NULL;
+         CREATE INDEX IF NOT EXISTS segments_meeting_visible ON segments(meeting_id, start_ms, id) WHERE hidden = 0;",
     )?;
 
-    let user_version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap_or(0);
+    if !triggers_up_to_date(db) {
+        db.execute_batch(
+            "DROP TRIGGER IF EXISTS segments_au;
+             DROP TRIGGER IF EXISTS segments_ad;
+             CREATE TRIGGER segments_ad AFTER DELETE ON segments WHEN old.hidden = 0 BEGIN
+               INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', old.id, old.text); END;
+             CREATE TRIGGER segments_au AFTER UPDATE OF text, speaker ON segments WHEN new.hidden = 0 BEGIN
+               INSERT INTO segments_fts(segments_fts, rowid, text) VALUES ('delete', old.id, old.text);
+               INSERT INTO segments_fts(rowid, text) VALUES (new.id, new.text); END;",
+        )?;
+    }
+
     if user_version < 2 {
         let _ = db.execute_batch("PRAGMA user_version = 2;");
     }
     Ok(())
+}
+
+fn triggers_up_to_date(db: &Connection) -> bool {
+    let ad: Option<String> = db
+        .query_row("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='segments_ad'", [], |r| r.get(0))
+        .optional()
+        .ok()
+        .flatten();
+    let au: Option<String> = db
+        .query_row("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='segments_au'", [], |r| r.get(0))
+        .optional()
+        .ok()
+        .flatten();
+    ad.as_deref().map(|s| s.contains("old.hidden = 0")).unwrap_or(false)
+        && au.as_deref().map(|s| s.contains("UPDATE OF text, speaker") && s.contains("new.hidden = 0")).unwrap_or(false)
+}
+
+fn schema_already_current(db: &Connection) -> bool {
+    let tables_ok: i64 = db
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN (
+                'meetings','segments','notes','segments_fts','notes_fts',
+                'folders','folder_meetings','people','conversations','conversation_turns'
+             )",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    if tables_ok < 10 {
+        return false;
+    }
+    let idxs_ok: i64 = db
+        .query_row(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name IN (
+                'meetings_active_started','segments_meeting_visible'
+             )",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+    if idxs_ok < 2 {
+        return false;
+    }
+    let has_pos: i64 = db
+        .query_row("SELECT count(*) FROM pragma_table_info('folders') WHERE name IN ('icon','color','position')", [], |r| r.get(0))
+        .unwrap_or(0);
+    let has_mt: i64 = db
+        .query_row("SELECT count(*) FROM pragma_table_info('meetings') WHERE name IN ('trashed_at','title_source','speaker_order','duration_ms')", [], |r| r.get(0))
+        .unwrap_or(0);
+    let has_seg: i64 = db
+        .query_row("SELECT count(*) FROM pragma_table_info('segments') WHERE name IN ('hidden','echo_confident')", [], |r| r.get(0))
+        .unwrap_or(0);
+    has_pos == 3 && has_mt == 4 && has_seg == 2 && triggers_up_to_date(db)
 }
 
 fn ensure_columns(db: &Connection, table: &str, cols: &[(&str, &str)]) -> rusqlite::Result<()> {
@@ -1732,6 +1952,74 @@ mod tests {
         assert_eq!(store.list_meetings(&tmp, None, None, None, 20, false).unwrap().len(), 2);
 
         drop(store);
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn readonly_wal_and_large_library_queries_are_fast_and_accurate() {
+        let tmp = std::env::temp_dir().join(format!("yogurt-perf-test-{}", uuid::Uuid::new_v4()));
+        let db_path = tmp.join("yogurt.db");
+        let store = Store::open(&db_path).unwrap();
+
+        // Populate 200 meetings + 1 meeting with 2,000 transcript segments inside a single transaction
+        store.db.execute_batch("BEGIN").unwrap();
+        let f = store.create_folder("Engineering", "code", "blue").unwrap();
+        for i in 0..200i64 {
+            let id = format!("m-{i:04}");
+            store.db.execute(
+                "INSERT INTO meetings (id, title, started_at, ended_at, attendees, state) VALUES (?1, ?2, ?3, ?4, '[]', 'done')",
+                params![id, format!("Weekly Sync #{i}"), 1700000000000i64 + i * 60_000, 1700001800000i64 + i * 60_000],
+            ).unwrap();
+            store.db.execute(
+                "INSERT INTO notes (meeting_id, mine, enhanced, edited) VALUES (?1, ?2, ?3, 0)",
+                params![id, format!("Note {i}"), format!("## Summary\nMeeting {i} discussed budget and roadmap.")],
+            ).unwrap();
+            if i % 4 == 0 {
+                store.db.execute(
+                    "INSERT OR IGNORE INTO folder_meetings (folder_id, meeting_id, added_at) VALUES (?1, ?2, 1)",
+                    params![f.id, id],
+                ).unwrap();
+            }
+        }
+        for s in 0..2000i64 {
+            let text = if s == 1337 {
+                "Special sentinel xylophone benchmark line for FTS5 speed check."
+            } else {
+                "Regular discussion segment about quarterly goals and tasks."
+            };
+            store.db.execute(
+                "INSERT INTO segments (meeting_id, track, start_ms, end_ms, text, speaker, hidden) VALUES ('m-0199', 'them', ?1, ?2, ?3, 'Alex', 0)",
+                params![s * 2000, s * 2000 + 1800, text],
+            ).unwrap();
+        }
+        store.db.execute_batch("COMMIT").unwrap();
+
+        // Re-open exercises fast-path schema_already_current() + read-only WAL connection
+        drop(store);
+        let store2 = Store::open(&db_path).unwrap();
+        let ro = Store::open_readonly(&db_path).unwrap();
+        assert!(schema_already_current(&store2.db));
+
+        let cards = ro.list_meetings(&tmp, None, None, None, 50, false).unwrap();
+        assert_eq!(cards.len(), 50);
+        assert!(cards[0].has_transcript);
+        assert_eq!(ro.get_meeting_folders("m-0196").unwrap().len(), 1);
+
+        let detail = ro.get_meeting_detail(&tmp, "m-0199").unwrap().unwrap();
+        assert_eq!(detail.segments.len(), 2000);
+
+        let hits = ro.search("xylophone", None, 20).unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].meeting_id, "m-0199");
+        assert_eq!(hits[0].source, "transcript");
+
+        // Mid-word substring fallback still works when FTS5 has zero hits
+        let sub_hits = ro.search("ylophon", None, 20).unwrap();
+        assert_eq!(sub_hits.len(), 1);
+        assert_eq!(sub_hits[0].meeting_id, "m-0199");
+
+        drop(ro);
+        drop(store2);
         let _ = std::fs::remove_dir_all(&tmp);
     }
 }

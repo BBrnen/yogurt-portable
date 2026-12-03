@@ -50,10 +50,12 @@
     folders: [],
     foldersExpanded: localStorage.getItem('yogurtReader.foldersExpanded') !== 'false',
     knownPeople: [],
+    peopleLoaded: false,
     route: { view: 'home' },
     history: [],
     future: [],
     cards: [],
+    cardsById: new Map(),
     cardsMore: false,
     selectedIds: new Set(),
     detail: null,
@@ -63,6 +65,12 @@
     saveTimers: {},
     editors: {}, // { mine?: RichEditor, summary?: RichEditor }
     panelHosts: {}, // { [panelId]: { scrollEl, bodyEl, toolsEl, compact, single } }
+    visibleSegments: [],
+    segById: new Map(),
+    segWrapById: new Map(),
+    transcriptTurns: [],
+    highlightedSegIds: new Set(),
+    findHits: [],
     showHiddenEcho: false,
     findOpen: false,
     findQuery: '',
@@ -256,8 +264,19 @@
   }
 
   // --- Persistent Audio Controller (NEVER stops or resets when switching tabs!) ---
+  let lastNotifiedAudioPlaying = false;
+  function notifyAudioPlaying(playing) {
+    const next = Boolean(playing);
+    if (next === lastNotifiedAudioPlaying) return;
+    lastNotifiedAudioPlaying = next;
+    try { window.ipc?.postMessage(next ? 'audio:playing' : 'audio:paused'); } catch {}
+  }
+
   function destroyAudio() {
+    notifyAudioPlaying(false);
     if (!state.audio) return;
+    if (state.audio.activeWrapEl) state.audio.activeWrapEl.removeAttribute('data-playing');
+    if (state.audio.activeTurnEl) state.audio.activeTurnEl.classList.remove('is-playing-turn');
     for (const el of state.audio.els) {
       el.pause();
       el.removeAttribute('src');
@@ -266,7 +285,7 @@
     state.audio = null;
   }
 
-  function syncAudioDOM() {
+  function syncAudioDOM(force = false) {
     const ctrl = state.audio;
     if (!ctrl) return;
     const scrubber = $('player-scrubber');
@@ -277,26 +296,44 @@
 
     const fill = ctrl.duration > 0 ? Math.min(100, (ctrl.currentTime / ctrl.duration) * 100) : 0;
     if (scrubber) {
-      if (ctrl.duration > 0) scrubber.max = String(ctrl.duration);
-      scrubber.value = String(Math.min(ctrl.currentTime, ctrl.duration || ctrl.currentTime));
-      scrubber.style.setProperty('--fill', `${fill}%`);
+      if (ctrl.duration > 0 && (force || ctrl.lastDur !== ctrl.duration)) {
+        scrubber.max = String(ctrl.duration);
+      }
+      if (force || Math.abs(fill - ctrl.lastFill) >= 0.05 || ctrl.currentTime === 0) {
+        scrubber.value = String(Math.min(ctrl.currentTime, ctrl.duration || ctrl.currentTime));
+        scrubber.style.setProperty('--fill', `${fill.toFixed(2)}%`);
+        ctrl.lastFill = fill;
+      }
     }
-    if (curEl) curEl.textContent = formatClock(ctrl.currentTime * 1000);
-    if (durEl) durEl.textContent = formatClock(ctrl.duration * 1000);
-    if (playBtn) {
+    const curStr = formatClock(ctrl.currentTime * 1000);
+    if (curEl && (force || curStr !== ctrl.lastCurStr)) {
+      curEl.textContent = curStr;
+      ctrl.lastCurStr = curStr;
+    }
+    const durStr = formatClock(ctrl.duration * 1000);
+    if (durEl && (force || durStr !== ctrl.lastDurStr)) {
+      durEl.textContent = durStr;
+      ctrl.lastDurStr = durStr;
+    }
+    ctrl.lastDur = ctrl.duration;
+
+    if (playBtn && (force || ctrl.playing !== ctrl.lastBtnPlaying)) {
       playBtn.setAttribute('aria-label', ctrl.playing ? 'Pause' : 'Play');
       playBtn.title = ctrl.playing ? 'Pause' : 'Play';
       playBtn.innerHTML = ctrl.playing ? iconSvg('pause', 13) : iconSvg('play', 13);
+      ctrl.lastBtnPlaying = ctrl.playing;
     }
-    if (speedBtn) {
+    if (speedBtn && (force || ctrl.rate !== ctrl.lastRate)) {
       speedBtn.textContent = `${ctrl.rate}×`;
+      ctrl.lastRate = ctrl.rate;
     }
+    notifyAudioPlaying(ctrl.playing);
     highlightPlayingSegment(ctrl.currentTime * 1000);
   }
 
   function initAudio(meetingId, tracks) {
     if (state.audio && state.audio.meetingId === meetingId) {
-      syncAudioDOM();
+      syncAudioDOM(true);
       return;
     }
     destroyAudio();
@@ -319,6 +356,14 @@
       rate: 1,
       touched: false,
       activeSegId: null,
+      activeWrapEl: null,
+      activeTurnEl: null,
+      lastFill: -1,
+      lastCurStr: '',
+      lastDurStr: '',
+      lastDur: -1,
+      lastBtnPlaying: null,
+      lastRate: -1,
     };
 
     const onMeta = () => {
@@ -378,7 +423,7 @@
         state.awayDir = null;
         updateBackToPlayingBtn();
       }
-      syncAudioDOM();
+      syncAudioDOM(explicit);
       if (explicit) scrollPlayingIntoView(true);
     };
     ctrl.playFrom = (ms) => {
@@ -395,15 +440,28 @@
     state.audio = ctrl;
   }
 
+  function clearActivePlayingEl(ctrl) {
+    if (ctrl.activeWrapEl) {
+      ctrl.activeWrapEl.removeAttribute('data-playing');
+      ctrl.activeWrapEl = null;
+    }
+    if (ctrl.activeTurnEl) {
+      ctrl.activeTurnEl.classList.remove('is-playing-turn');
+      ctrl.activeTurnEl = null;
+    }
+  }
+
   function highlightPlayingSegment(ms) {
     if (!state.detail || !isPanelOpen(state.layout, 'transcript')) return;
     const ctrl = state.audio;
-    const prev = document.querySelector('.seg-wrap[data-playing="true"]');
     if (!ctrl || (!ctrl.playing && !ctrl.touched)) {
-      if (prev) prev.removeAttribute('data-playing');
+      if (ctrl) {
+        clearActivePlayingEl(ctrl);
+        ctrl.activeSegId = null;
+      }
       return;
     }
-    const segs = state.detail.segments.filter((s) => state.showHiddenEcho || !s.hidden);
+    const segs = state.visibleSegments;
     let lo = 0, hi = segs.length - 1, best = -1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
@@ -411,18 +469,23 @@
       else hi = mid - 1;
     }
     const nextId = best >= 0 ? segs[best].id : null;
-    if (prev && Number(prev.dataset.segId) !== nextId) prev.removeAttribute('data-playing');
+    if (ctrl.activeSegId === nextId && ctrl.activeWrapEl && ctrl.activeWrapEl.isConnected) {
+      return;
+    }
+    clearActivePlayingEl(ctrl);
+    ctrl.activeSegId = nextId;
     if (nextId != null) {
-      const el = document.querySelector(`.seg-wrap[data-seg-id="${nextId}"]`);
+      const el = state.segWrapById.get(nextId) || document.querySelector(`.seg-wrap[data-seg-id="${nextId}"]`);
       if (el) {
         el.setAttribute('data-playing', 'true');
-        if (ctrl.activeSegId !== nextId) {
-          ctrl.activeSegId = nextId;
-          if (ctrl.playing && !state.userScrolledAway && !state.findOpen) {
-            scrollPlayingIntoView(false);
-          } else if (ctrl.playing && state.userScrolledAway) {
-            checkAwayDirection(el);
-          }
+        const turnEl = el.closest('.transcript-turn');
+        if (turnEl) turnEl.classList.add('is-playing-turn');
+        ctrl.activeWrapEl = el;
+        ctrl.activeTurnEl = turnEl;
+        if (ctrl.playing && !state.userScrolledAway && !state.findOpen) {
+          scrollPlayingIntoView(false);
+        } else if (ctrl.playing && state.userScrolledAway) {
+          checkAwayDirection(el);
         }
       }
     }
@@ -430,7 +493,9 @@
 
   function scrollPlayingIntoView(force) {
     const scroll = state.panelHosts.transcript?.scrollEl;
-    const el = document.querySelector('.seg-wrap[data-playing="true"]');
+    const el = state.audio?.activeWrapEl?.isConnected
+      ? state.audio.activeWrapEl
+      : document.querySelector('.seg-wrap[data-playing="true"]');
     if (!scroll || !el) return;
     const sRect = scroll.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -533,7 +598,14 @@
     if (host) host.innerHTML = '';
   }
 
+  function flushEditorBuffers() {
+    for (const ed of Object.values(state.editors)) {
+      if (ed && ed.emitChange) ed.emitChange();
+    }
+  }
+
   async function flushAllNotes() {
+    flushEditorBuffers();
     await Promise.all([flushNoteSide('mine'), flushNoteSide('enhanced')]);
   }
 
@@ -556,6 +628,12 @@
       clearFloatingPanels();
       state.panelHosts = {};
       state.detail = null;
+      state.visibleSegments = [];
+      state.segById.clear();
+      state.segWrapById.clear();
+      state.transcriptTurns = [];
+      state.highlightedSegIds.clear();
+      state.findHits = [];
       state.findOpen = false;
       state.findQuery = '';
       state.transcriptUndo = [];
@@ -734,7 +812,13 @@
     try {
       const res = await api('/api/people');
       state.knownPeople = res.people || [];
+      state.peopleLoaded = true;
     } catch {}
+  }
+
+  async function ensureKnownPeople() {
+    if (state.peopleLoaded) return;
+    await refreshKnownPeople();
   }
 
   // --- Load Views ---
@@ -772,7 +856,6 @@
         }
         initAudio(detail.id, detail.tracks);
       }
-      refreshKnownPeople();
       renderNoteView();
     } else if (r.view === 'settings') {
       $('topbar-title').textContent = 'Settings';
@@ -951,61 +1034,91 @@
       };
     }
 
-    for (const row of content.querySelectorAll('.meeting-row')) {
-      const id = row.dataset.id;
-      const card = state.cards.find((c) => c.id === id);
-      const cb = row.querySelector('.meeting-checkbox');
-      if (cb) {
-        cb.onclick = (e) => {
+    state.cardsById = new Map(state.cards.map((c) => [c.id, c]));
+    const listPage = content.querySelector('.list-page');
+    if (listPage) {
+      const toggleRowSelection = (row, id) => {
+        if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+        else state.selectedIds.add(id);
+        const nextCount = state.selectedIds.size;
+        if (nextCount === 0) {
+          renderListView(folder);
+          return;
+        }
+        const selectedNow = state.selectedIds.has(id);
+        row.classList.toggle('selected', selectedNow);
+        const cb = row.querySelector('.meeting-checkbox');
+        if (cb) cb.checked = selectedNow;
+        const countEl = listPage.querySelector('.selection-bar-count');
+        if (countEl) countEl.textContent = `${nextCount} selected`;
+      };
+
+      listPage.onclick = async (e) => {
+        const moreBtn = e.target.closest('[data-act="more"]');
+        if (moreBtn) {
           e.stopPropagation();
-          if (cb.checked) state.selectedIds.add(id);
-          else state.selectedIds.delete(id);
-          renderListView(folder);
-        };
-      }
-      row.onclick = (e) => {
-        if (selCount > 0 && !isTrash) {
-          if (state.selectedIds.has(id)) state.selectedIds.delete(id);
-          else state.selectedIds.add(id);
-          renderListView(folder);
+          const row = moreBtn.closest('.meeting-row');
+          const card = row ? state.cardsById.get(row.dataset.id) : null;
+          if (!card) return;
+          const r = moreBtn.getBoundingClientRect();
+          openMeetingRowMenu(card, r.right - 210, r.bottom + 4, folder);
+          return;
+        }
+        const restoreBtn = e.target.closest('[data-act="restore"]');
+        if (restoreBtn) {
+          e.stopPropagation();
+          const row = restoreBtn.closest('.meeting-row');
+          if (!row) return;
+          await api(`/api/meeting/${encodeURIComponent(row.dataset.id)}/restore`, { method: 'POST' });
+          showToast('Restored');
+          await refreshBootstrap();
+          await loadCurrentView();
+          return;
+        }
+        const delBtn = e.target.closest('[data-act="delete"]');
+        if (delBtn) {
+          e.stopPropagation();
+          const row = delBtn.closest('.meeting-row');
+          if (!row) return;
+          if (!confirm('Delete this meeting permanently?')) return;
+          await api(`/api/meeting/${encodeURIComponent(row.dataset.id)}`, { method: 'DELETE' });
+          showToast('Deleted permanently');
+          await loadCurrentView();
+          return;
+        }
+        const cb = e.target.closest('.meeting-checkbox');
+        if (cb) {
+          e.stopPropagation();
+          const row = cb.closest('.meeting-row');
+          if (!row) return;
+          toggleRowSelection(row, row.dataset.id);
+          return;
+        }
+        const row = e.target.closest('.meeting-row');
+        if (!row) return;
+        const id = row.dataset.id;
+        if (state.selectedIds.size > 0 && !isTrash) {
+          toggleRowSelection(row, id);
           return;
         }
         navigate({ view: 'note', id });
       };
+
       if (!isTrash) {
-        row.ondragstart = (e) => {
+        listPage.ondragstart = (e) => {
+          const row = e.target.closest('.meeting-row');
+          if (!row) return;
+          const id = row.dataset.id;
           const ids = state.selectedIds.has(id) ? [...state.selectedIds] : [id];
           e.dataTransfer.effectAllowed = 'link';
           e.dataTransfer.setData('application/x-yogurt-meetings', JSON.stringify(ids));
         };
-        row.oncontextmenu = (e) => {
+        listPage.oncontextmenu = (e) => {
+          const row = e.target.closest('.meeting-row');
+          if (!row) return;
           e.preventDefault();
-          openMeetingRowMenu(card, e.clientX, e.clientY, folder);
-        };
-        const moreBtn = row.querySelector('[data-act="more"]');
-        if (moreBtn) {
-          moreBtn.onclick = (e) => {
-            e.stopPropagation();
-            const r = moreBtn.getBoundingClientRect();
-            openMeetingRowMenu(card, r.right - 210, r.bottom + 4, folder);
-          };
-        }
-      } else {
-        const restoreBtn = row.querySelector('[data-act="restore"]');
-        if (restoreBtn) restoreBtn.onclick = async (e) => {
-          e.stopPropagation();
-          await api(`/api/meeting/${encodeURIComponent(id)}/restore`, { method: 'POST' });
-          showToast('Restored');
-          await refreshBootstrap();
-          await loadCurrentView();
-        };
-        const delBtn = row.querySelector('[data-act="delete"]');
-        if (delBtn) delBtn.onclick = async (e) => {
-          e.stopPropagation();
-          if (!confirm('Delete this meeting permanently?')) return;
-          await api(`/api/meeting/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          showToast('Deleted permanently');
-          await loadCurrentView();
+          const card = state.cardsById.get(row.dataset.id);
+          if (card) openMeetingRowMenu(card, e.clientX, e.clientY, folder);
         };
       }
     }
@@ -1347,7 +1460,7 @@
     };
 
     renderNotePanels();
-    syncAudioDOM();
+    syncAudioDOM(true);
   }
 
   // --- Inline Click-to-Rename Title ---
@@ -1427,6 +1540,11 @@
       const hasOthers = (d.attendees || []).some((p) => !sameStr(p.name, myNm));
       state.peopleAdding = !hasOthers;
       togglePopover('people');
+      if (!state.peopleLoaded) {
+        ensureKnownPeople().then(() => {
+          if (state.activePopover === 'people') renderPeoplePopover();
+        });
+      }
     };
     $('chip-folder').onclick = (e) => { e.stopPropagation(); togglePopover('folder'); };
 
@@ -1763,10 +1881,9 @@
       btn.onclick = async () => {
         const fid = btn.dataset.fid;
         const member = !memberIds.has(fid);
-        await api(`/api/meeting/${encodeURIComponent(d.id)}/folder`, { method: 'POST', body: { folderId: fid, member } });
+        const res = await api(`/api/meeting/${encodeURIComponent(d.id)}/folder`, { method: 'POST', body: { folderId: fid, member } });
+        if (Array.isArray(res.folders)) d.folders = res.folders;
         await refreshBootstrap();
-        const updated = await api(`/api/meeting/${encodeURIComponent(d.id)}`);
-        d.folders = updated.folders;
         // Only refresh metadata chips + popover — NEVER tear down audio or active editor!
         renderNoteMetadata();
         if (state.activePopover === 'noteMenu') renderNoteMenuPopover();
@@ -1776,10 +1893,9 @@
       closeAllPopovers();
       openFolderModal(null, async (made) => {
         if (made && state.detail && state.detail.id === d.id) {
-          await api(`/api/meeting/${encodeURIComponent(d.id)}/folder`, { method: 'POST', body: { folderId: made.id, member: true } });
+          const res = await api(`/api/meeting/${encodeURIComponent(d.id)}/folder`, { method: 'POST', body: { folderId: made.id, member: true } });
+          if (Array.isArray(res.folders)) d.folders = res.folders;
           await refreshBootstrap();
-          const updated = await api(`/api/meeting/${encodeURIComponent(d.id)}`);
-          d.folders = updated.folders;
           renderNoteMetadata();
         }
       });
@@ -1889,21 +2005,35 @@
   }
 
   // --- Unified 3-Panel Layout (1/2/3-way Windows-11 Snap Dock + Floating Panels) ---
+  let lastSnapKey = '';
   function showSnapPreview(snap) {
     const el = $('snap-preview');
     const lbl = $('snap-preview-label');
     if (!el) return;
-    if (!snap) { el.hidden = true; return; }
+    if (!snap) {
+      if (lastSnapKey !== '') {
+        lastSnapKey = '';
+        el.hidden = true;
+      }
+      return;
+    }
     const p = snap.preview;
-    el.style.left = `${Math.round(p.left)}px`;
-    el.style.top = `${Math.round(p.top)}px`;
-    el.style.width = `${Math.round(p.width)}px`;
-    el.style.height = `${Math.round(p.height)}px`;
-    if (lbl) lbl.textContent = snap.label;
+    const x = Math.round(p.left);
+    const y = Math.round(p.top);
+    const w = Math.round(p.width);
+    const h = Math.round(p.height);
+    const key = `${x},${y},${w},${h},${snap.label}`;
+    if (key === lastSnapKey) return;
+    lastSnapKey = key;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    el.style.width = `${w}px`;
+    el.style.height = `${h}px`;
+    if (lbl && lbl.textContent !== snap.label) lbl.textContent = snap.label;
     el.hidden = false;
   }
 
   function hideSnapPreview() {
+    lastSnapKey = '';
     const el = $('snap-preview');
     if (el) el.hidden = true;
   }
@@ -1970,10 +2100,18 @@
     const startX = downEvent.clientX;
     const startY = downEvent.clientY;
     const ghost = $('panel-drag-ghost');
+    // Cache workspace & tab-bar geometry once per drag so pointermove never forces layout reflow
+    const wsRect = $('note-workspace')?.getBoundingClientRect() || null;
+    const tabsRect = $('note-primary-tabs')?.getBoundingClientRect() || null;
     let moved = false;
     let activeSnap = null;
+    let pendingEv = null;
+    let rafId = 0;
 
-    const onMove = (ev) => {
+    const flushFrame = () => {
+      rafId = 0;
+      const ev = pendingEv;
+      if (!ev) return;
       if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
         moved = true;
         if (onDragged) onDragged();
@@ -1981,20 +2119,23 @@
         ghost.hidden = false;
       }
       if (!moved) return;
-      ghost.style.left = `${ev.clientX + 12}px`;
-      ghost.style.top = `${ev.clientY + 12}px`;
-      const ws = $('note-workspace');
-      const tabs = $('note-primary-tabs');
+      ghost.style.transform = `translate3d(${Math.round(ev.clientX + 12)}px, ${Math.round(ev.clientY + 12)}px, 0)`;
       activeSnap = computeSnapTarget(
         ev.clientX, ev.clientY,
-        ws ? ws.getBoundingClientRect() : null,
-        tabs ? tabs.getBoundingClientRect() : null,
+        wsRect, tabsRect,
         state.layout.docked, panelId, false,
       );
       showSnapPreview(activeSnap);
     };
 
+    const onMove = (ev) => {
+      pendingEv = ev;
+      if (!rafId) rafId = requestAnimationFrame(flushFrame);
+    };
+
     const onUp = (ev) => {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (pendingEv) { pendingEv = ev; flushFrame(); }
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       ghost.hidden = true;
@@ -2017,7 +2158,7 @@
       }
     };
 
-    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerup', onUp);
   }
 
@@ -2058,22 +2199,30 @@
       const pairPx = startLeftW + startRightW;
       const pairWeight = (state.layout.weights[leftIdx] || 1) + (state.layout.weights[leftIdx + 1] || 1);
       const minPx = Math.min(220, pairPx * 0.35);
+      let latestX = startX;
+      let rafId = 0;
 
-      const onMove = (ev) => {
-        const nextLeftPx = Math.max(minPx, Math.min(pairPx - minPx, startLeftW + (ev.clientX - startX)));
+      const applyResize = () => {
+        rafId = 0;
+        const nextLeftPx = Math.max(minPx, Math.min(pairPx - minPx, startLeftW + (latestX - startX)));
         const frac = nextLeftPx / Math.max(1, pairPx);
         state.layout.weights[leftIdx] = +(pairWeight * frac).toFixed(4);
         state.layout.weights[leftIdx + 1] = +(pairWeight * (1 - frac)).toFixed(4);
         leftPane.style.flex = `${state.layout.weights[leftIdx]} 1 0`;
         rightPane.style.flex = `${state.layout.weights[leftIdx + 1]} 1 0`;
       };
+      const onMove = (ev) => {
+        latestX = ev.clientX;
+        if (!rafId) rafId = requestAnimationFrame(applyResize);
+      };
       const onUp = () => {
+        if (rafId) { cancelAnimationFrame(rafId); applyResize(); }
         splitter.classList.remove('active');
         saveLayoutPrefs();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
       };
-      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerup', onUp);
     });
   }
@@ -2088,30 +2237,50 @@
       const startX = e.clientX;
       const startY = e.clientY;
       const origRect = pane.getBoundingClientRect();
+      const paneW = origRect.width;
+      const paneH = origRect.height;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const wsRect = $('note-workspace')?.getBoundingClientRect() || null;
+      const tabsRect = $('note-primary-tabs')?.getBoundingClientRect() || null;
       let activeSnap = null;
+      let latestEv = null;
+      let rafId = 0;
 
-      const onMove = (ev) => {
+      const flushMove = () => {
+        rafId = 0;
+        const ev = latestEv;
+        if (!ev) return;
         const r = state.layout.floating[id];
         if (!r) return;
-        const w = pane.offsetWidth;
-        const h = pane.offsetHeight;
-        r.x = Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, origRect.left + (ev.clientX - startX))));
-        r.y = Math.round(Math.max(48, Math.min(window.innerHeight - h - 8, origRect.top + (ev.clientY - startY))));
-        pane.style.left = `${r.x}px`;
-        pane.style.top = `${r.y}px`;
+        const nextX = Math.round(Math.max(8, Math.min(vw - paneW - 8, origRect.left + (ev.clientX - startX))));
+        const nextY = Math.round(Math.max(48, Math.min(vh - paneH - 8, origRect.top + (ev.clientY - startY))));
+        r.x = nextX;
+        r.y = nextY;
+        // Move via compositor transform during drag — zero layout reflow on every mouse frame!
+        pane.style.transform = `translate3d(${nextX - Math.round(origRect.left)}px, ${nextY - Math.round(origRect.top)}px, 0)`;
 
-        const ws = $('note-workspace');
-        const tabs = $('note-primary-tabs');
         activeSnap = computeSnapTarget(
           ev.clientX, ev.clientY,
-          ws ? ws.getBoundingClientRect() : null,
-          tabs ? tabs.getBoundingClientRect() : null,
+          wsRect, tabsRect,
           state.layout.docked, id, true,
         );
         showSnapPreview(activeSnap);
       };
+
+      const onMove = (ev) => {
+        latestEv = ev;
+        if (!rafId) rafId = requestAnimationFrame(flushMove);
+      };
       const onUp = () => {
+        if (rafId) { cancelAnimationFrame(rafId); flushMove(); }
         pane.classList.remove('dragging');
+        pane.style.transform = '';
+        const r = state.layout.floating[id];
+        if (r) {
+          pane.style.left = `${r.x}px`;
+          pane.style.top = `${r.y}px`;
+        }
         hideSnapPreview();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
@@ -2123,7 +2292,7 @@
           saveLayoutPrefs();
         }
       };
-      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerup', onUp);
     });
 
@@ -2135,19 +2304,27 @@
         const startX = e.clientX;
         const startY = e.clientY;
         const rect = pane.getBoundingClientRect();
-        const onMove = (ev) => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let latestEv = null;
+        let rafId = 0;
+
+        const flushResize = () => {
+          rafId = 0;
+          const ev = latestEv;
+          if (!ev) return;
           const r = state.layout.floating[id];
           if (!r) return;
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
           let { left, top, width, height } = rect;
-          if (dir.includes('e')) width = Math.max(280, Math.min(window.innerWidth - left - 12, rect.width + dx));
+          if (dir.includes('e')) width = Math.max(280, Math.min(vw - left - 12, rect.width + dx));
           if (dir.includes('w')) {
             const nextW = Math.max(280, Math.min(rect.right - 12, rect.width - dx));
             left = rect.right - nextW;
             width = nextW;
           }
-          if (dir.includes('s')) height = Math.max(220, Math.min(window.innerHeight - top - 12, rect.height + dy));
+          if (dir.includes('s')) height = Math.max(220, Math.min(vh - top - 12, rect.height + dy));
           r.x = Math.round(left);
           r.y = Math.round(top);
           r.w = Math.round(width);
@@ -2156,12 +2333,17 @@
           pane.style.width = `${r.w}px`;
           pane.style.height = `${r.h}px`;
         };
+        const onMove = (ev) => {
+          latestEv = ev;
+          if (!rafId) rafId = requestAnimationFrame(flushResize);
+        };
         const onUp = () => {
+          if (rafId) { cancelAnimationFrame(rafId); flushResize(); }
           saveLayoutPrefs();
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
         };
-        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerup', onUp);
       });
     }
@@ -2234,6 +2416,13 @@
 
     destroyAllEditors();
     state.panelHosts = {};
+    state.segWrapById.clear();
+    state.highlightedSegIds.clear();
+    state.findHits = [];
+    if (state.audio) {
+      state.audio.activeWrapEl = null;
+      state.audio.activeTurnEl = null;
+    }
     grid.innerHTML = '';
     floatHost.innerHTML = '';
     if (tabTools) tabTools.innerHTML = '';
@@ -2411,53 +2600,174 @@
   }
 
   // --- Transcript Inline Editing + Undo/Redo + Speaker Rename ---
-  function renderTranscriptPanel(d, tools, body, single) {
+  let trFindTimer = null;
+
+  function highlightTextHtml(text, qLower, counterRef) {
+    if (!qLower) return esc(text);
+    const lower = text.toLowerCase();
+    if (lower.length !== text.length) return esc(text);
+    let out = '', cur = 0;
+    while (true) {
+      const idx = lower.indexOf(qLower, cur);
+      if (idx < 0) { out += esc(text.slice(cur)); break; }
+      out += esc(text.slice(cur, idx));
+      out += `<mark class="find-hit" data-hit="${counterRef.n++}">${esc(text.slice(idx, idx + qLower.length))}</mark>`;
+      cur = idx + qLower.length;
+    }
+    return out;
+  }
+
+  function updateTranscriptFindCursor() {
+    const hits = state.findHits;
+    const countEl = $('tr-find-count');
+    const q = state.findOpen ? state.findQuery.trim() : '';
+    for (const h of hits) h.classList.remove('current');
+    if (!hits.length) {
+      if (countEl) countEl.textContent = q ? '0 of 0' : '';
+      return;
+    }
+    state.findIndex = ((state.findIndex % hits.length) + hits.length) % hits.length;
+    const cur = hits[state.findIndex];
+    if (cur && cur.isConnected) {
+      cur.classList.add('current');
+      cur.scrollIntoView({ block: 'center' });
+    }
+    if (countEl) countEl.textContent = `${state.findIndex + 1} of ${hits.length}`;
+  }
+
+  // Incremental in-place transcript find: NEVER rebuilds the transcript DOM or destroys #tr-find-input while typing!
+  function applyTranscriptFind() {
+    const host = state.panelHosts.transcript;
+    if (!host) return;
+    const q = state.findOpen ? state.findQuery.trim() : '';
+    const qLower = q.toLowerCase();
+
+    // Clear previously highlighted segments back to plain text
+    for (const segId of state.highlightedSegIds) {
+      const wrap = state.segWrapById.get(segId);
+      const span = wrap?.querySelector('.seg-text');
+      const seg = state.segById.get(segId);
+      if (span && seg && span.contentEditable !== 'plaintext-only') {
+        span.textContent = seg.text;
+      }
+    }
+    state.highlightedSegIds.clear();
+    state.findHits = [];
+
+    if (qLower) {
+      const counterRef = { n: 0 };
+      for (const seg of state.visibleSegments) {
+        if (!seg.text.toLowerCase().includes(qLower)) continue;
+        const wrap = state.segWrapById.get(seg.id);
+        const span = wrap?.querySelector('.seg-text');
+        if (!span || span.contentEditable === 'plaintext-only') continue;
+        span.innerHTML = highlightTextHtml(seg.text, qLower, counterRef);
+        state.highlightedSegIds.add(seg.id);
+        for (const m of span.querySelectorAll('mark.find-hit')) state.findHits.push(m);
+      }
+    }
+    updateTranscriptFindCursor();
+  }
+
+  function renderTranscriptToolbar(d, tools, single) {
+    if (!tools) return;
     const canUndo = state.transcriptUndo.length > 0;
     const canRedo = state.transcriptRedo.length > 0;
     const showHistory = canUndo || canRedo;
     const btnCls = single ? 'icon-btn' : 'icon-btn-sm';
 
-    if (tools) {
-      tools.innerHTML = `
-        <button id="btn-tr-undo" class="${btnCls}" type="button" title="Undo transcript edit (Ctrl+Z)" ${canUndo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('undo', 14)}</button>
-        <button id="btn-tr-redo" class="${btnCls}" type="button" title="Redo transcript edit (Ctrl+Shift+Z)" ${canRedo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('redo', 14)}</button>
-        ${d.hiddenCount > 0 ? `<button id="btn-toggle-echo" class="btn btn-ghost" style="height:26px;font-size:11px;padding:0 7px" type="button">${state.showHiddenEcho ? 'Hide' : 'Show'} echo (${d.hiddenCount})</button>` : ''}
-        ${state.findOpen ? `
-          <div class="tr-find-box">
-            ${iconSvg('search', 13)}
-            <input id="tr-find-input" type="text" value="${esc(state.findQuery)}" placeholder="Search transcript…" autocomplete="off" />
-            <span id="tr-find-count" class="tr-find-count"></span>
-            <button id="tr-find-prev" class="icon-btn-sm" type="button" title="Previous match">${iconSvg('chevronUp', 13)}</button>
-            <button id="tr-find-next" class="icon-btn-sm" type="button" title="Next match">${iconSvg('chevronDown', 13)}</button>
-            <button id="tr-find-close" class="icon-btn-sm" type="button" title="Close (Esc)">${iconSvg('x', 13)}</button>
-          </div>
-        ` : `<button id="btn-find-tr" class="${btnCls}" type="button" title="Search transcript (Ctrl+F)">${iconSvg('search', 14)}</button>`}
-        ${single ? `<button id="btn-popout-active" class="icon-btn" type="button" title="Pop out Transcript (or drag any tab to snap split)">${iconSvg('popout', 15)}</button>` : ''}
-      `;
+    tools.innerHTML = `
+      <button id="btn-tr-undo" class="${btnCls}" type="button" title="Undo transcript edit (Ctrl+Z)" ${canUndo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('undo', 14)}</button>
+      <button id="btn-tr-redo" class="${btnCls}" type="button" title="Redo transcript edit (Ctrl+Shift+Z)" ${canRedo ? '' : 'disabled'} ${showHistory ? '' : 'hidden'}>${iconSvg('redo', 14)}</button>
+      ${d.hiddenCount > 0 ? `<button id="btn-toggle-echo" class="btn btn-ghost" style="height:26px;font-size:11px;padding:0 7px" type="button">${state.showHiddenEcho ? 'Hide' : 'Show'} echo (${d.hiddenCount})</button>` : ''}
+      ${state.findOpen ? `
+        <div class="tr-find-box">
+          ${iconSvg('search', 13)}
+          <input id="tr-find-input" type="text" value="${esc(state.findQuery)}" placeholder="Search transcript…" autocomplete="off" />
+          <span id="tr-find-count" class="tr-find-count"></span>
+          <button id="tr-find-prev" class="icon-btn-sm" type="button" title="Previous match">${iconSvg('chevronUp', 13)}</button>
+          <button id="tr-find-next" class="icon-btn-sm" type="button" title="Next match">${iconSvg('chevronDown', 13)}</button>
+          <button id="tr-find-close" class="icon-btn-sm" type="button" title="Close (Esc)">${iconSvg('x', 13)}</button>
+        </div>
+      ` : `<button id="btn-find-tr" class="${btnCls}" type="button" title="Search transcript (Ctrl+F)">${iconSvg('search', 14)}</button>`}
+      ${single ? `<button id="btn-popout-active" class="icon-btn" type="button" title="Pop out Transcript (or drag any tab to snap split)">${iconSvg('popout', 15)}</button>` : ''}
+    `;
 
-      if ($('btn-popout-active')) {
-        $('btn-popout-active').onclick = () => {
-          const rect = clampFloatingRect(state.layout.floating.transcript, window.innerWidth, window.innerHeight, Object.keys(state.layout.floating).length);
-          applyLayout(floatPanel(state.layout, 'transcript', rect));
-        };
-      }
-      if ($('btn-tr-undo')) $('btn-tr-undo').onclick = () => undoTranscript();
-      if ($('btn-tr-redo')) $('btn-tr-redo').onclick = () => redoTranscript();
-      if ($('btn-toggle-echo')) {
-        $('btn-toggle-echo').onclick = () => { state.showHiddenEcho = !state.showHiddenEcho; rerenderTranscript(); };
-      }
-      if ($('btn-find-tr')) {
-        $('btn-find-tr').onclick = () => {
-          state.findOpen = true;
-          rerenderTranscript();
-          const inp = $('tr-find-input');
-          if (inp) { inp.focus(); inp.select(); }
-        };
-      }
+    if ($('btn-popout-active')) {
+      $('btn-popout-active').onclick = () => {
+        const rect = clampFloatingRect(state.layout.floating.transcript, window.innerWidth, window.innerHeight, Object.keys(state.layout.floating).length);
+        applyLayout(floatPanel(state.layout, 'transcript', rect));
+      };
     }
+    if ($('btn-tr-undo')) $('btn-tr-undo').onclick = () => undoTranscript();
+    if ($('btn-tr-redo')) $('btn-tr-redo').onclick = () => redoTranscript();
+    if ($('btn-toggle-echo')) {
+      $('btn-toggle-echo').onclick = () => { state.showHiddenEcho = !state.showHiddenEcho; rerenderTranscript(); };
+    }
+    if ($('btn-find-tr')) {
+      $('btn-find-tr').onclick = () => openTranscriptFind();
+    }
+    if (state.findOpen) {
+      const input = $('tr-find-input');
+      input.oninput = () => {
+        state.findQuery = input.value;
+        state.findIndex = 0;
+        clearTimeout(trFindTimer);
+        trFindTimer = setTimeout(() => applyTranscriptFind(), 70);
+      };
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(trFindTimer);
+          if (state.findQuery !== input.value) { state.findQuery = input.value; applyTranscriptFind(); }
+          state.findIndex += e.shiftKey ? -1 : 1;
+          updateTranscriptFindCursor();
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTranscriptFind();
+        }
+      };
+      $('tr-find-prev').onclick = () => { state.findIndex--; updateTranscriptFindCursor(); };
+      $('tr-find-next').onclick = () => { state.findIndex++; updateTranscriptFindCursor(); };
+      $('tr-find-close').onclick = () => closeTranscriptFind();
+    }
+  }
+
+  function openTranscriptFind() {
+    const host = state.panelHosts.transcript;
+    if (!state.detail || !host) return;
+    if (!state.findOpen) {
+      state.findOpen = true;
+      renderTranscriptToolbar(state.detail, host.toolsEl, host.single);
+      applyTranscriptFind();
+    }
+    const inp = $('tr-find-input');
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function closeTranscriptFind() {
+    clearTimeout(trFindTimer);
+    const host = state.panelHosts.transcript;
+    state.findOpen = false;
+    state.findQuery = '';
+    state.findIndex = 0;
+    applyTranscriptFind();
+    if (state.detail && host) renderTranscriptToolbar(state.detail, host.toolsEl, host.single);
+  }
+
+  function renderTranscriptPanel(d, tools, body, single) {
+    renderTranscriptToolbar(d, tools, single);
 
     const segs = d.segments.filter((s) => state.showHiddenEcho || !s.hidden);
+    state.visibleSegments = segs;
+    state.segById = new Map(d.segments.map((s) => [s.id, s]));
+    state.segWrapById = new Map();
+    state.highlightedSegIds.clear();
+    state.findHits = [];
+
     if (!segs.length) {
+      state.transcriptTurns = [];
       body.innerHTML = `<div class="empty-state" style="margin:48px auto"><div class="empty-tile">${iconSvg('audioLines', 24)}</div><p>No transcript lines saved for this meeting.</p></div>`;
       return;
     }
@@ -2477,24 +2787,7 @@
         turns.push({ track: s.track, speaker: s.speaker, speakerColor: s.speakerColor, startMs: s.startMs, lines: [s] });
       }
     }
-
-    const q = state.findOpen ? state.findQuery.trim() : '';
-    const qLower = q.toLowerCase();
-    let matchCounter = 0;
-    const highlightText = (text) => {
-      if (!qLower) return esc(text);
-      const lower = text.toLowerCase();
-      if (lower.length !== text.length) return esc(text);
-      let out = '', cur = 0;
-      while (true) {
-        const idx = lower.indexOf(qLower, cur);
-        if (idx < 0) { out += esc(text.slice(cur)); break; }
-        out += esc(text.slice(cur, idx));
-        out += `<mark class="find-hit" data-hit="${matchCounter++}">${esc(text.slice(idx, idx + qLower.length))}</mark>`;
-        cur = idx + qLower.length;
-      }
-      return out;
-    };
+    state.transcriptTurns = turns;
 
     const playable = !!(d.tracks && d.tracks.length);
     const myLabel = state.settings?.myName || 'You';
@@ -2516,15 +2809,14 @@
       }
 
       html.push(`<li class="transcript-turn${isMe ? ' me' : ''}" data-turn-idx="${turnIdx}">`);
-      html.push(`
-        <div class="turn-head">
-          ${!isMe
+      html.push(
+        `<div class="turn-head">` +
+          (!isMe
             ? `<button class="turn-speaker-btn" type="button" ${colorName ? `data-folder-color="${colorName}"` : ''} data-speaker-turn="${turnIdx}" data-seg-ids="${turnSegIds.join(',')}" title="Click to rename speaker">${esc(speakerLabel)}</button>`
-            : `<span class="turn-speaker-btn me-speaker">${esc(speakerLabel)}</span>`
-          }
-          <button class="turn-time-btn${playable ? ' playable' : ''}" type="button" data-play-ms="${turn.startMs}" title="${playable ? `Play from ${formatClock(turn.startMs)}` : formatClock(turn.startMs)}">${formatClock(turn.startMs)}</button>
-        </div>
-      `);
+            : `<span class="turn-speaker-btn me-speaker">${esc(speakerLabel)}</span>`) +
+          `<button class="turn-time-btn${playable ? ' playable' : ''}" type="button" data-play-ms="${turn.startMs}" title="${playable ? `Play from ${formatClock(turn.startMs)}` : formatClock(turn.startMs)}">${formatClock(turn.startMs)}</button>` +
+        `</div>`
+      );
 
       for (const b of bubbles) {
         html.push(`<p class="bubble ${isMe ? 'bubble-me' : 'bubble-them'}">`);
@@ -2532,7 +2824,7 @@
           if (li > 0) html.push(' ');
           html.push(
             `<span class="seg-wrap${l.hidden ? ' hidden-echo' : ''}" data-seg-id="${l.id}" data-ms="${l.startMs}">` +
-              `<span class="seg-text" data-seg-id="${l.id}" title="Click to edit${playable ? ' · Click time to play' : ''}">${highlightText(l.text)}</span>` +
+              `<span class="seg-text" data-seg-id="${l.id}" title="Click to edit${playable ? ' · Click time to play' : ''}">${esc(l.text)}</span>` +
               (playable ? `<button class="seg-play-time" type="button" data-play-ms="${l.startMs}" title="Play from ${formatClock(l.startMs)}">${formatClock(l.startMs)}</button>` : '') +
             `</span>`
           );
@@ -2544,79 +2836,57 @@
     html.push('</ol>');
     body.innerHTML = html.join('');
 
-    // Wire click-to-edit on every transcript text span (EXACT Yogurt TranscriptWording UX: click text -> edit right away at caret!)
-    for (const span of body.querySelectorAll('.seg-text')) {
-      span.addEventListener('pointerup', (e) => {
+    // Build O(1) DOM lookup map for playback highlight & incremental Ctrl+F
+    for (const wrap of body.querySelectorAll('.seg-wrap')) {
+      state.segWrapById.set(Number(wrap.dataset.segId), wrap);
+    }
+
+    // Attach 2 delegated listeners instead of thousands of per-segment closures!
+    if (!body._trDelegated) {
+      body._trDelegated = true;
+      body.addEventListener('pointerup', (e) => {
         if (e.button !== 0) return;
-        // Alt+Click plays audio from this segment immediately
-        if (e.altKey && playable && state.audio) {
+        const span = e.target.closest('.seg-text');
+        if (!span || !body.contains(span)) return;
+        const canPlay = !!(state.detail?.tracks && state.detail.tracks.length);
+        if (e.altKey && canPlay && state.audio) {
           const wrap = span.closest('.seg-wrap');
           if (wrap) state.audio.playFrom(Number(wrap.dataset.ms));
           return;
         }
-        // If user dragged a multi-word selection across lines to copy, don't hijack
         const sel = window.getSelection();
         if (sel && !sel.isCollapsed && (!span.contains(sel.anchorNode) || !span.contains(sel.focusNode))) return;
         enterInlineSegmentEdit(span, e);
       });
-    }
-
-    // Wire click-to-play on turn timestamps and inline line timestamps
-    if (playable) {
-      for (const btn of body.querySelectorAll('[data-play-ms]')) {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          if (state.audio) state.audio.playFrom(Number(btn.dataset.playMs));
-        };
-      }
-    }
-
-    // Wire click-to-rename on speaker names
-    for (const btn of body.querySelectorAll('[data-speaker-turn]')) {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const turnIdx = Number(btn.dataset.speakerTurn);
-        const turn = turns[turnIdx];
-        const segIds = btn.dataset.segIds.split(',').map(Number).filter(Boolean);
-        openSpeakerPopover(btn, turn, segIds);
-      };
-    }
-
-    // Wire Find bar
-    if (state.findOpen) {
-      const input = $('tr-find-input');
-      const hits = [...body.querySelectorAll('mark.find-hit')];
-      const updateHit = () => {
-        for (const h of hits) h.classList.remove('current');
-        const countEl = $('tr-find-count');
-        if (!hits.length) {
-          if (countEl) countEl.textContent = q ? '0 of 0' : '';
+      body.addEventListener('click', (e) => {
+        const playBtn = e.target.closest('[data-play-ms]');
+        if (playBtn && body.contains(playBtn)) {
+          const canPlay = !!(state.detail?.tracks && state.detail.tracks.length);
+          if (canPlay && state.audio) {
+            e.stopPropagation();
+            state.audio.playFrom(Number(playBtn.dataset.playMs));
+          }
           return;
         }
-        state.findIndex = ((state.findIndex % hits.length) + hits.length) % hits.length;
-        const cur = hits[state.findIndex];
-        cur.classList.add('current');
-        cur.scrollIntoView({ block: 'center' });
-        if (countEl) countEl.textContent = `${state.findIndex + 1} of ${hits.length}`;
-      };
-      updateHit();
-      input.oninput = () => {
-        state.findQuery = input.value;
-        state.findIndex = 0;
-        rerenderTranscript();
-        const i2 = $('tr-find-input');
-        if (i2) { i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); }
-      };
-      input.onkeydown = (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); state.findIndex += e.shiftKey ? -1 : 1; updateHit(); }
-        if (e.key === 'Escape') { e.preventDefault(); state.findOpen = false; state.findQuery = ''; rerenderTranscript(); }
-      };
-      $('tr-find-prev').onclick = () => { state.findIndex--; updateHit(); };
-      $('tr-find-next').onclick = () => { state.findIndex++; updateHit(); };
-      $('tr-find-close').onclick = () => { state.findOpen = false; state.findQuery = ''; rerenderTranscript(); };
+        const spBtn = e.target.closest('[data-speaker-turn]');
+        if (spBtn && body.contains(spBtn)) {
+          e.stopPropagation();
+          const turnIdx = Number(spBtn.dataset.speakerTurn);
+          const turn = state.transcriptTurns[turnIdx];
+          if (!turn) return;
+          const segIds = spBtn.dataset.segIds.split(',').map(Number).filter(Boolean);
+          openSpeakerPopover(spBtn, turn, segIds);
+        }
+      });
     }
 
-    if (state.audio) highlightPlayingSegment(state.audio.currentTime * 1000);
+    if (state.findOpen && state.findQuery.trim()) applyTranscriptFind();
+    if (state.audio) {
+      state.audio.activeWrapEl = null;
+      state.audio.activeTurnEl = null;
+      state.audio.activeSegId = null;
+      highlightPlayingSegment(state.audio.currentTime * 1000);
+    }
   }
 
   // Click any transcript line -> immediate inline plaintext editing right at clicked caret!
@@ -2624,7 +2894,7 @@
     if (span.contentEditable === 'plaintext-only') return;
     const d = state.detail;
     const segId = Number(span.dataset.segId);
-    const seg = d && d.segments.find((s) => s.id === segId);
+    const seg = state.segById.get(segId) || (d && d.segments.find((s) => s.id === segId));
     if (!seg) return;
 
     // Capture exact click caret offset inside span BEFORE toggling contentEditable
@@ -2729,8 +2999,8 @@
         pushTranscriptUndo({ kind: 'text', segId, before: origText, after: nextText });
         state.saveStatus = 'saved';
         updateSaveStatusUI();
-        if (state.findOpen) rerenderTranscript();
-        else updateTranscriptUndoButtons();
+        if (state.findOpen) applyTranscriptFind();
+        updateTranscriptUndoButtons();
       } catch {
         seg.text = origText;
         span.textContent = origText;
@@ -2947,6 +3217,7 @@
       if (res.updated) parts.push(`${res.updated} updated`);
       if (!res.added && !res.updated) parts.push('Already up to date');
       showToast(`Backup synced: ${parts.join(', ')}`, 4000);
+      state.peopleLoaded = false;
       await refreshBootstrap();
       await loadCurrentView();
     } catch (e) {
@@ -3359,13 +3630,19 @@
       closeContextMenu();
     });
 
+    let resizeRaf = 0;
     window.addEventListener('resize', () => {
-      positionTabIndicator();
-      clampAllFloatingPanes();
-    });
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        positionTabIndicator();
+        clampAllFloatingPanes();
+      });
+    }, { passive: true });
 
     window.addEventListener('beforeunload', () => {
-      // Best-effort flush if user closes window right after typing
+      // Flush any debounced editor text synchronously before beacon save
+      flushEditorBuffers();
       for (const side of ['mine', 'enhanced']) {
         if (state.detail && state.dirtySides[side] !== undefined) {
           navigator.sendBeacon?.(
@@ -3406,10 +3683,7 @@
       }
       if (mod && e.key.toLowerCase() === 'f' && state.route.view === 'note' && isPanelOpen(state.layout, 'transcript')) {
         e.preventDefault();
-        state.findOpen = true;
-        rerenderTranscript();
-        const inp = $('tr-find-input');
-        if (inp) { inp.focus(); inp.select(); }
+        openTranscriptFind();
         return;
       }
       if (mod && !e.altKey && e.key.toLowerCase() === 'n' && (state.route.view === 'home' || state.route.view === 'folder') && !inEditable) {
@@ -3434,11 +3708,22 @@
     });
   }
 
-  // --- Boot ---
+  // --- Boot (parallel bootstrap + initial meetings fetch for 1-round-trip cold paint) ---
   async function boot() {
     wireEvents();
-    await refreshBootstrap();
-    await loadCurrentView();
+    const [bootData, listData] = await Promise.all([
+      api('/api/bootstrap'),
+      api('/api/meetings?limit=50'),
+    ]);
+    state.version = bootData.version;
+    state.settings = bootData.settings;
+    state.folders = bootData.folders || [];
+    applyTheme(state.settings.theme);
+    renderSidebar();
+    $('topbar-title').textContent = 'Meetings';
+    state.cards = listData.cards || [];
+    state.cardsMore = !!listData.more;
+    renderListView(null);
   }
 
   boot().catch((err) => {
